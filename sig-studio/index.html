@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>SIG STUDIO — BJ 시그 · 비트 제작</title>
+<meta name="description" content="AI 티 나지 않는 BJ 시그를 만드는 스튜디오. 장르 4종 시안, 휴머나이즈, 의뢰인 보컬 믹싱, 44.1kHz WAV 납품.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+KR:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<div id="studio">
+  <header class="top">
+    <div class="brand">
+      <span class="mark">SIG</span>
+      <span class="ko">시그 스튜디오</span>
+      <span class="sub">BJ SIGNATURE &amp; BEAT</span>
+    </div>
+    <div class="proj">
+      <label for="projectName">PROJECT</label>
+      <input id="projectName" type="text" value="새 시그" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="top-actions">
+      <span class="state" id="saveState">자동 저장</span>
+      <a class="mode-link" id="clientLink" href="?mode=client" target="_blank" rel="noopener">시안 링크</a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="panel">
+      <section class="block">
+        <div class="bh"><span class="n">01</span><h2>장르 · 컨셉</h2></div>
+        <div class="presets" id="presets" role="radiogroup" aria-label="장르 프리셋"></div>
+        <p class="hint" id="presetHint"></p>
+      </section>
+
+      <section class="block">
+        <div class="bh"><span class="n">02</span><h2>휴머나이즈</h2><span class="val" id="humVal">0</span></div>
+        <div class="slider-row">
+          <span class="lb">타이밍</span>
+          <input id="sTiming" type="range" min="0" max="100" value="72" aria-label="타이밍 흔들림">
+          <span class="vl" id="vTiming">±13ms</span>
+        </div>
+        <div class="slider-row">
+          <span class="lb">강약</span>
+          <input id="sVel" type="range" min="0" max="100" value="66" aria-label="강약 편차">
+          <span class="vl" id="vVel">27%</span>
+        </div>
+        <div class="slider-row">
+          <span class="lb">스윙</span>
+          <input id="sSwing" type="range" min="0" max="100" value="70" aria-label="스윙">
+          <span class="vl" id="vSwing">21%</span>
+        </div>
+        <p class="hint">0이면 칼박자(기계), 100이면 사람 손. 세기를 흔들고 타격을 몇 ms 밀어야 "미디 티"가 사라집니다.</p>
+      </section>
+
+      <section class="block">
+        <div class="bh"><span class="n">03</span><h2>길이</h2><span class="val" id="lenVal">28.1s</span></div>
+        <nav class="seg" id="modeSeg" aria-label="길이">
+          <button type="button" data-mode="broadcast" class="on">방송컷<small>25~30초</small></button>
+          <button type="button" data-mode="full">풀버전<small>50~56초</small></button>
+        </nav>
+      </section>
+
+      <section class="block">
+        <div class="bh"><span class="n">04</span><h2>의뢰인 보컬</h2><span class="val" id="vocalVal">없음</span></div>
+        <button class="drop" id="drop" type="button">
+          <span class="t">목소리 파일 올리기</span>
+          <span class="s">WAV · MP3 · M4A · 5초면 충분</span>
+        </button>
+        <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac" hidden>
+        <div class="file-row" id="fileRow" hidden>
+          <span class="fn" id="fileName"></span>
+          <button class="mini" id="clearVocal" type="button">지우기</button>
+        </div>
+        <div class="slider-row" style="margin-top:6px">
+          <span class="lb">볼륨</span>
+          <input id="sVocal" type="range" min="0" max="100" value="70" aria-label="보컬 볼륨">
+          <span class="vl" id="vVocal">0dB</span>
+        </div>
+        <nav class="seg" id="placeSeg" aria-label="보컬 위치">
+          <button type="button" data-place="drop" class="on">드롭부터</button>
+          <button type="button" data-place="intro">인트로부터</button>
+        </nav>
+        <p class="hint">앞뒤 여백을 자동으로 정리하고, 하이패스·프레즌스·컴프레서·리버브를 겁니다. 반주는 보컬 구간에서 3dB 비켜줍니다.</p>
+      </section>
+
+      <section class="block">
+        <div class="bh"><span class="n">05</span><h2>마스터 · 포맷</h2></div>
+        <nav class="seg" id="lufsSeg" aria-label="라우드니스">
+          <button type="button" data-lufs="-10" class="on">방송<small>-10 LUFS</small></button>
+          <button type="button" data-lufs="-14">스트리밍<small>-14 LUFS</small></button>
+          <button type="button" data-lufs="-8">클럽<small>-8 LUFS</small></button>
+        </nav>
+        <div style="margin-top:8px">
+          <select id="fmt" class="seg" style="width:100%;padding:9px 10px;background:#151513;border:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--ink-2)">
+            <option value="44100-24">44.1kHz · 24bit — 납품 기본</option>
+            <option value="44100-16">44.1kHz · 16bit — 방송·CD 표준</option>
+            <option value="48000-24">48kHz · 24bit — 영상 동기</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="bh"><span class="n">06</span><h2>납품</h2></div>
+        <button class="btn" id="dl" type="button">WAV 내려받기</button>
+        <div class="row2">
+          <button class="btn btn--ghost btn--sm" id="reportBtn" type="button">계측 리포트</button>
+          <button class="btn btn--ghost btn--sm" id="copyLink" type="button">시안 링크 복사</button>
+        </div>
+        <div class="fname" id="fname"></div>
+      </section>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-head">
+        <div>
+          <div class="title"><em id="pTitle">SIG</em><span id="pSub">여캠 · 밝은 텐션</span></div>
+        </div>
+        <div class="meta">
+          <span>BPM <b id="mBpm">128</b></span>
+          <span>KEY <b id="mKey">A minor</b></span>
+          <span>BARS <b id="mBars">15</b></span>
+          <span>LENGTH <b id="mLen">28.1s</b></span>
+          <span>히트 <b id="mEv">0</b></span>
+        </div>
+        <div class="right"><span class="state" id="rState">렌더 대기</span></div>
+      </div>
+
+      <div class="timeline">
+        <div class="sections" id="sections"></div>
+        <div class="wavebox" id="wavebox">
+          <canvas id="wave"></canvas>
+          <div class="wave-hint" id="waveHint">렌더하면 파형이 여기 그려집니다</div>
+          <div class="wave-db">0dB<br>-6<br>-12<br>-24</div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button class="play" id="play" type="button" aria-label="재생">
+          <svg id="playIcon" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1.5v13l11-6.5z"/></svg>
+        </button>
+        <span class="time"><b id="tNow">0:00.0</b> <i>/</i> <span id="tTotal">0:00.0</span></span>
+        <div class="tgroup">
+          <button class="tbtn" id="loopBtn" type="button">LOOP</button>
+          <button class="tbtn" id="abBtn" type="button">A/B 0%</button>
+          <span class="render-note" id="renderNote"></span>
+          <button class="tbtn" id="renderBtn" type="button">RENDER</button>
+        </div>
+      </div>
+
+      <div class="gauges" id="gauges">
+        <div class="gauge" id="gLufs"><div class="k">LUFS</div><div class="v-row"><b>—</b><span class="u">LUFS</span></div><div class="d">방송 기준 −10</div></div>
+        <div class="gauge" id="gTp"><div class="k">TRUE PEAK</div><div class="v-row"><b>—</b><span class="u">dBTP</span></div><div class="d">상한 −1.0</div></div>
+        <div class="gauge" id="gLra"><div class="k">LRA</div><div class="v-row"><b>—</b><span class="u">LU</span></div><div class="d">다이내믹 폭</div></div>
+        <div class="gauge" id="gCrest"><div class="k">CREST</div><div class="v-row"><b>—</b><span class="u">dB</span></div><div class="d">피크/평균</div></div>
+        <div class="gauge" id="gDrop"><div class="k">빌드 → 드롭</div><div class="v-row"><b>—</b><span class="u">dB</span></div><div class="d">낙차 ≥ 6</div></div>
+        <div class="gauge" id="gHum"><div class="k">휴머나이즈</div><div class="v-row"><b>—</b><span class="u">점</span></div><div class="d">자체 계측</div></div>
+      </div>
+
+      <div class="report">
+        <h3>납품 전 계측 — 렌더된 파형 실측<span id="scoreTop"></span></h3>
+        <div class="rows" id="reportRows"></div>
+      </div>
+
+      <div class="motif">
+        <canvas id="motif"></canvas>
+        <div class="txt">
+          <div class="k">SIGNATURE MOTIF</div>
+          <div class="nm" id="motifName">—</div>
+          <div class="n" id="motifNote">시드가 같으면 같은 멜로디가 나옵니다</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="busy" id="busy">
+    <div class="bar"><i id="busyBar"></i></div>
+    <div class="t" id="busyText">렌더 중</div>
+  </div>
+</div>
+
+<div id="client" hidden></div>
+
+<script type="module" src="js/ui/app.js"></script>
+</body>
+</html>
