@@ -118,11 +118,12 @@
     req.repost = REPOST_RE.test(flat);
     req.comment = COMMENT_RE.test(flat);
 
-    // 금지어
-    var bm = flat.match(/(?:금지어|사용\s*금지|포함\s*금지|쓰면\s*안\s*되는)[^:：\n]{0,12}[:：]?\s*([^\n]{2,120})/);
-    if (bm) {
-      req.banned = bm[1].split(/[,，·\/]/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 1 && s.length <= 20; }).slice(0, 12);
-      req.evidence.push({ label: '금지어', snippet: clip(flat, bm.index, 60) });
+    // 금지어 — 한 줄 단위로 읽고, 다음 항목 이름 앞에서 자른다
+    var bLine = labelValue(t, /(?:금지어|사용\s*금지|쓰면\s*안\s*되는)/);
+    if (bLine) {
+      var bSeg = cutAt(bLine.value, /(마감|발표|당첨|문의|경품|상품|응모\s*기간|참여\s*방법)/);
+      req.banned = bSeg.split(/[,，·\/]/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 1 && s.length <= 20; }).slice(0, 12);
+      req.evidence.push({ label: '금지어', snippet: bSeg });
     }
 
     // 필수 문구 (따옴표 안 문구)
@@ -134,13 +135,28 @@
     }
 
     // 경품
-    var pm = flat.match(/(?:경품|상품|추첨\s*상품)[^.\n]{0,10}[:：]?\s*([^.\n]{2,60})/);
-    if (pm) req.prize = pm[1].trim();
+    var pLine = labelValue(t, /(?:경품|추첨\s*상품)/);
+    if (pLine) req.prize = cutAt(pLine.value, /(마감|발표|당첨|문의|응모\s*기간|참여\s*방법)/).slice(0, 60).trim();
 
     req.deadline = parseDeadline(flat);
     if (req.deadline) req.evidence.push({ label: '마감', snippet: req.deadline });
 
     return req;
+  }
+
+
+  function labelValue(text, re) {
+    var lines = normalize(text).split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var m = lines[i].match(re);
+      if (m) return { line: lines[i], value: lines[i].slice(m.index + m[0].length).replace(/^[\s:：\-·]+/, '') };
+    }
+    return null;
+  }
+
+  function cutAt(value, re) {
+    var m = value.match(re);
+    return m ? value.slice(0, m.index).trim() : value.trim();
   }
 
   function clip(s, i, n) {
