@@ -340,6 +340,9 @@
     while (true) {
       var res = await fetchJson(url, 25000);
       if (res.status === 200 && res.body && res.body.primary_result) return fromSsltest(res.body);
+      if (res.status === 200 && res.body && res.body.error) {
+        throw new Error('ssltest: ' + (res.body.error.message || res.body.error));
+      }
       if (res.status === 202 || (res.body && res.body.status === 'processing')) {
         if (Date.now() > deadline) throw new Error('ssltest: 스캔이 끝나지 않음');
         var q = res.body && typeof res.body.queue_position === 'number' ? res.body.queue_position : null;
@@ -347,7 +350,7 @@
         await sleep(3000);
         continue;
       }
-      throw new Error('ssltest: HTTP ' + res.status);
+      throw new Error('ssltest: 리포트 없음 (HTTP ' + res.status + ')');
     }
   }
 
