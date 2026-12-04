@@ -121,6 +121,7 @@ test('보정 비교: 삭제·수정을 구분한다', () => {
   assert.equal(d.removed.length, 2);
   assert.equal(d.added.length, 0);
   assert.ok(d.modified.length >= 1);
+  assert.ok(d.renumbered.length >= 1, '번호 재부여 추적');
 });
 
 test('요약문 생성', () => {

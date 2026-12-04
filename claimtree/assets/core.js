@@ -458,24 +458,84 @@
 
   /* -------------------------------------------------------------- 보정 비교 */
 
+  function bigrams(s) {
+    var t = compact(s);
+    var set = {};
+    for (var i = 0; i < t.length - 1; i++) set[t.slice(i, i + 2)] = true;
+    return set;
+  }
+
+  function dice(setA, setB) {
+    var keysA = Object.keys(setA), keysB = Object.keys(setB);
+    if (!keysA.length && !keysB.length) return 1;
+    if (!keysA.length || !keysB.length) return 0;
+    var inter = 0;
+    for (var i = 0; i < keysA.length; i++) if (setB[keysA[i]]) inter++;
+    return (2 * inter) / (keysA.length + keysB.length);
+  }
+
+  // 번호가 아니라 문장 유사도로 항을 맞춘다. 보정에서 번호가 밀려도 추적되도록.
   function diffClaims(beforeText, afterText) {
     var a = analyze(beforeText).claims;
     var b = analyze(afterText).claims;
-    var mapA = {}, mapB = {};
-    a.forEach(function (c) { mapA[c.no] = c; });
-    b.forEach(function (c) { mapB[c.no] = c; });
-    var added = [], removed = [], modified = [], unchanged = 0;
+    var m = a.length, n = b.length;
+    var bgA = a.map(function (c) { return bigrams(c.body); });
+    var bgB = b.map(function (c) { return bigrams(c.body); });
+    var sim = [];
+    for (var i = 0; i < m; i++) {
+      sim.push([]);
+      for (var j = 0; j < n; j++) sim[i].push(dice(bgA[i], bgB[j]));
+    }
 
-    Object.keys(mapB).map(Number).sort(function (x, y) { return x - y; }).forEach(function (no) {
-      if (!mapA[no]) added.push(mapB[no]);
-      else if (compact(mapA[no].body) !== compact(mapB[no].body)) modified.push({ no: no, before: mapA[no].body, after: mapB[no].body });
-      else unchanged++;
-    });
-    Object.keys(mapA).map(Number).sort(function (x, y) { return x - y; }).forEach(function (no) {
-      if (!mapB[no]) removed.push(mapA[no]);
+    var THRESH = 0.45;
+    var dp = [];
+    for (var x = 0; x <= m; x++) { dp.push(new Array(n + 1).fill(0)); }
+    for (var r = 1; r <= m; r++) {
+      for (var c = 1; c <= n; c++) {
+        var s = sim[r - 1][c - 1] >= THRESH ? sim[r - 1][c - 1] : -1;
+        var best = Math.max(dp[r - 1][c], dp[r][c - 1]);
+        if (s >= 0) best = Math.max(best, dp[r - 1][c - 1] + s);
+        dp[r][c] = best;
+      }
+    }
+
+    var pairs = [];
+    var ri = m, ci = n;
+    while (ri > 0 && ci > 0) {
+      var sc = sim[ri - 1][ci - 1];
+      if (sc >= THRESH && Math.abs(dp[ri][ci] - (dp[ri - 1][ci - 1] + sc)) < 1e-9) {
+        pairs.push([ri - 1, ci - 1]);
+        ri--; ci--;
+      } else if (dp[ri - 1][ci] >= dp[ri][ci - 1]) {
+        ri--;
+      } else {
+        ci--;
+      }
+    }
+    pairs.reverse();
+
+    var matchedA = {}, matchedB = {};
+    var modified = [], renumbered = [], unchanged = 0;
+    pairs.forEach(function (p) {
+      matchedA[p[0]] = true;
+      matchedB[p[1]] = true;
+      var before = a[p[0]], after = b[p[1]];
+      if (compact(before.body) === compact(after.body)) {
+        if (before.no !== after.no) renumbered.push({ no: before.no, afterNo: after.no });
+        else unchanged++;
+      } else {
+        modified.push({ no: before.no, afterNo: after.no, before: before.body, after: after.body });
+      }
     });
 
-    return { added: added, removed: removed, modified: modified, unchanged: unchanged, beforeCount: a.length, afterCount: b.length };
+    var added = [], removed = [];
+    b.forEach(function (c, idx) { if (!matchedB[idx]) added.push(c); });
+    a.forEach(function (c, idx) { if (!matchedA[idx]) removed.push(c); });
+
+    return {
+      added: added, removed: removed, modified: modified, renumbered: renumbered,
+      unchanged: unchanged, beforeCount: m, afterCount: n
+    };
   }
 
   /* -------------------------------------------------------------- 샘플 */

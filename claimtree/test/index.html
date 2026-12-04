@@ -75,7 +75,7 @@
   });
   t('보정 비교: 10항 → 8항, 삭제 2', function () {
     var d = C.diffClaims(C.SAMPLES.revisionBefore.text, C.SAMPLES.revisionAfter.text);
-    eq(d.removed.length, 2); eq(d.afterCount, 8);
+    eq(d.removed.length, 2); eq(d.afterCount, 8); ok(d.renumbered.length >= 1);
   });
   t('외부 요청 없음 (core.js가 fetch/XHR을 쓰지 않음)', function () {
     var src = document.querySelector('script[src$="core.js"]');

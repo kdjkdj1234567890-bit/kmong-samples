@@ -206,11 +206,12 @@
         '<span>삭제 <b>' + d.removed.length + '</b></span>' +
         '<span>추가 <b>' + d.added.length + '</b></span>' +
         '<span>수정 <b>' + d.modified.length + '</b></span>' +
+        '<span>번호만 변경 <b>' + d.renumbered.length + '</b></span>' +
         '<span>그대로 <b>' + d.unchanged + '</b></span>' +
         '<span>관납료 <b>' + sign(deltaGross) + '</b>' + (feeBefore.rate ? ' · 감경 후 ' + sign(deltaNet) : '') + '</span>' +
       '</div>';
 
-    if (!d.removed.length && !d.added.length && !d.modified.length) {
+    if (!d.removed.length && !d.added.length && !d.modified.length && !d.renumbered.length) {
       html += '<div class="no-issue">두 입력의 청구항이 사실상 같습니다.</div>';
     }
     d.removed.forEach(function (c) {
@@ -220,8 +221,12 @@
       html += '<div class="diff-row"><span class="diff-tag add">추가</span><div class="diff-text"><b>청구항 ' + c.no + '</b> ' + esc(trim(c.body, 150)) + '</div></div>';
     });
     d.modified.forEach(function (m) {
-      html += '<div class="diff-row"><span class="diff-tag mod">수정</span><div class="diff-text"><b>청구항 ' + m.no + '</b><br>' +
+      html += '<div class="diff-row"><span class="diff-tag mod">수정</span><div class="diff-text"><b>청구항 ' + m.no +
+        (m.no !== m.afterNo ? ' → ' + m.afterNo : '') + '</b><br>' +
         '<s>' + esc(trim(m.before, 140)) + '</s><br>' + esc(trim(m.after, 140)) + '</div></div>';
+    });
+    d.renumbered.forEach(function (r) {
+      html += '<div class="diff-row"><span class="diff-tag mod">번호</span><div class="diff-text">청구항 ' + r.no + ' → ' + r.afterNo + ' (내용 동일)</div></div>';
     });
     html += '<p class="fee-foot">' + (deltaGross === 0 ? '청구항 수가 같아 관납료 변동이 없습니다.' :
       '청구항이 ' + Math.abs(d.afterCount - d.beforeCount) + '항 ' + (deltaGross < 0 ? '줄어' : '늘어') + ' 관납료가 ' +
