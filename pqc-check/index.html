@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS PQC 진단 — 크롬 2027-03-15 P-256 CA 신뢰 중단 대응</title>
+<meta name="description" content="도메인을 입력하면 실제 TLS 연결로 인증서 체인의 키 알고리즘(ECDSA P-256/P-384, RSA)과 하이브리드 ML-KEM 협상 여부를 읽어 2027년 3월 15일 크롬 신뢰 중단 대상인지 판정합니다.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <span class="brand-mark">PQC</span>
+      <span class="brand-txt">TLS 진단<span class="dim"> / chrome-2027</span></span>
+    </div>
+    <div class="topbar-meta">
+      <span class="pill pill-warn">기준일 2027-03-15</span>
+      <span class="mono dim" id="clock">—</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="intro">
+    <h1>2027년 3월 15일, 이 인증서는 아직 유효한가</h1>
+    <p class="lede">
+      크롬은 2027년 3월 15일부터 <strong>ECDSA P-256 CA 키</strong>로 이어지는 인증서 체인을 신뢰하지 않습니다.
+      도메인을 넣으면 지금 서버가 실제로 내려주는 체인의 키 알고리즘을 읽어서, 교체가 필요한지 바로 판정합니다.
+    </p>
+
+    <form class="scanbar" id="scan-form" autocomplete="off">
+      <label class="sr" for="host">도메인</label>
+      <span class="scanbar-prefix mono">https://</span>
+      <input id="host" name="host" type="text" inputmode="url" spellcheck="false"
+             placeholder="example.co.kr" aria-describedby="host-help">
+      <button type="submit" id="scan-btn">진단</button>
+    </form>
+    <div class="scanhint">
+      <span id="host-help" class="dim">포트까지 쓰려면 <code class="mono">도메인:8443</code> 형태로 넣으세요.</span>
+      <span class="samples">
+        예시
+        <button type="button" class="chip" data-host="letsencrypt.org">letsencrypt.org</button>
+        <button type="button" class="chip" data-host="www.naver.com">www.naver.com</button>
+        <button type="button" class="chip" data-host="google.com">google.com</button>
+      </span>
+    </div>
+  </section>
+
+  <section id="stage" aria-live="polite">
+
+    <div id="idle" class="panel panel-idle">
+      <div class="grid-facts">
+        <div>
+          <div class="fact-k">차단 조건</div>
+          <div class="fact-v">체인에 <b>ECDSA P-256</b> CA 키가 하나라도 있으면 해당</div>
+        </div>
+        <div>
+          <div class="fact-k">차단 대상 아님</div>
+          <div class="fact-v">P-384 ECDSA, RSA 2048/3072/4096 체인은 계속 신뢰</div>
+        </div>
+        <div>
+          <div class="fact-k">별도 권고</div>
+          <div class="fact-v">서버(리프) 키도 P-256 밖으로, 하이브리드 <span class="mono">X25519MLKEM768</span> 적용</div>
+        </div>
+      </div>
+      <p class="fine">
+        진단은 서버에 실제 TLS 1.3 연결을 걸어 받은 체인을 파싱합니다. 브라우저 자바스크립트만으로는 인증서 공개키를 읽을 수 없어,
+        스캔은 공개 TLS 스캐너 API(<span class="mono">api.ssltest.com</span>)가 수행하고 판정은 이 페이지가 직접 계산합니다.
+        사내망·IP 제한 서버는 <a href="#cli">CLI로 직접</a> 확인하세요.
+      </p>
+    </div>
+
+    <div id="loading" class="panel panel-loading" hidden>
+      <div class="loader">
+        <div class="loader-bar"><i></i></div>
+        <div class="loader-txt">
+          <b id="load-host" class="mono">—</b>
+          <span id="load-msg">TLS 핸드셰이크 중…</span>
+        </div>
+        <div class="loader-step mono" id="load-step">01 / 03</div>
+      </div>
+      <ul class="load-list" id="load-list">
+        <li data-step="0">인증서 체인 수집</li>
+        <li data-step="1">공개키 알고리즘·곡선 판독</li>
+        <li data-step="2">하이브리드 ML-KEM 협상 확인</li>
+      </ul>
+    </div>
+
+    <div id="error" class="panel panel-error" hidden>
+      <div class="err-head"><span class="dot dot-red"></span><h2 id="err-title">진단 실패</h2></div>
+      <p id="err-body"></p>
+      <div class="err-actions">
+        <button type="button" class="btn-ghost" id="retry-btn">다시 시도</button>
+        <button type="button" class="btn-ghost" id="cli-link">CLI로 확인하는 방법</button>
+      </div>
+    </div>
+
+    <div id="result" hidden>
+      <div class="verdict" id="verdict">
+        <div class="verdict-left">
+          <div class="v-label">판정</div>
+          <div class="v-main" id="v-main">—</div>
+          <div class="v-sub" id="v-sub"></div>
+        </div>
+        <div class="verdict-right">
+          <div class="v-target mono" id="v-target">—</div>
+          <div class="v-meta" id="v-meta"></div>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="cols">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>인증서 체인</h2>
+            <span class="dim small" id="chain-note">서버가 내려준 순서</span>
+          </div>
+          <div class="table-wrap">
+            <table class="chain">
+              <thead>
+                <tr>
+                  <th class="c-idx">#</th>
+                  <th>주체</th>
+                  <th>발급자</th>
+                  <th>공개키</th>
+                  <th>만료</th>
+                  <th class="c-flag">P-256</th>
+                </tr>
+              </thead>
+              <tbody id="chain-body"></tbody>
+            </table>
+          </div>
+          <div class="chain-legend">
+            <span><b>리프</b> 서버에 설치된 인증서</span>
+            <span><b>CA</b> 체인 상위 인증서 — 여기가 P-256이면 차단</span>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="panel">
+            <div class="panel-head"><h2>조치 사항</h2></div>
+            <ul class="actions" id="actions"></ul>
+          </div>
+          <div class="panel panel-src">
+            <div class="panel-head"><h2>근거</h2></div>
+            <ul class="src">
+              <li>스캔 <span class="mono" id="scan-time">—</span> · 엔진 <span class="mono">ssltest.com</span></li>
+              <li>체인 판독 <span class="mono">X.509 SubjectPublicKeyInfo</span></li>
+              <li><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Chrome Security: Keeping HTTPS Connections Safe (2026-12-03)</a></li>
+              <li><a href="https://letsencrypt.org/2026/12/03/crypto-algorithms.html" target="_blank" rel="noopener">Let's Encrypt: Cryptographic Algorithm Plans (2026-12-03)</a></li>
+            </ul>
+            <p class="fine">
+              판정은 서버가 보낸 체인 기준입니다. 크롬이 대체 체인(alternate chain)으로 다른 루트에 붙으면 결과가 달라질 수 있습니다.
+              만료 임박·중간 인증서 누락은 판정과 별개로 표시합니다.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="panel panel-cli" id="cli">
+        <div class="panel-head">
+          <h2>같은 진단을 내 서버에서 직접</h2>
+          <span class="dim small">사내망·비공개 도메인·대량 점검용</span>
+        </div>
+        <p class="small">이 페이지는 공개 스캐너를 거칩니다. 내부 서버나 수십 개 도메인을 훑을 때는 아래 스크립트가 같은 값을 직접 뽑습니다. OpenSSL 3.5 이상이면 하이브리드 ML-KEM 협상까지 확인합니다.</p>
+        <pre class="code" id="cli-code"><button type="button" class="copy" data-copy="cli-code">복사</button>python3 check_pqc.py example.co.kr --json result.json</pre>
+        <p class="fine">결과는 JSON으로 떨어집니다. <span class="mono">chain[].key.label</span>, <span class="mono">verdict.status</span> 값이 이 페이지와 같습니다.</p>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="cta">
+    <div class="cta-main">
+      <div class="cta-k mono">남은 기간 <b id="dday">—</b></div>
+      <h2>2027년 3월 15일 전에 해야 하는 일은 세 가지입니다</h2>
+      <ol class="steps">
+        <li><span class="n">01</span><div><b>체인 교체</b> — 발급 CA에 P-384 ECDSA 또는 RSA(3072비트 이상) 체인으로 재발급 요청. 무료 인증서는 ACME 클라이언트 설정만 바꾸면 됩니다.</div></li>
+        <li><span class="n">02</span><div><b>서버 키 정리</b> — 리프 키도 P-256에서 P-384/RSA 3072+로. 크롬 권고 사항이지만 같은 김에 처리하는 게 비용이 적습니다.</div></li>
+        <li><span class="n">03</span><div><b>하이브리드 ML-KEM</b> — <span class="mono">X25519MLKEM768</span> 협상 활성화. nginx/Apache는 OpenSSL 3.5 + 그룹 목록 한 줄이면 켜집니다.</div></li>
+      </ol>
+    </div>
+    <div class="cta-side">
+      <div class="cta-box">
+        <div class="cta-box-k">진단·교체 대행</div>
+        <p>도메인 진단 → 발급사 협의 → 설치·검증까지. 서버 구성(nginx·Apache·ALB·IIS)에 맞춰 작업합니다.</p>
+        <a class="btn-solid" href="https://blog.naver.com/kingintheworld_" target="_blank" rel="noopener">문의 남기기</a>
+        <p class="fine">블로그 댓글·쪽지로 도메인과 현재 발급사를 적어 주시면 진단서부터 보내드립니다.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>기준 문서: Chrome Security Blog 2026-12-03 · Let's Encrypt 2026-12-03</span>
+    <span class="dim">진단 결과는 참고용이며, 실제 차단 여부는 크롬 버전·대체 체인·루트 프로그램 정책에 따라 달라질 수 있습니다.</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
