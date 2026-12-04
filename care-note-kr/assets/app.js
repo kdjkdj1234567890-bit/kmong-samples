@@ -151,11 +151,11 @@ window.CareApp = (function () {
         <div class="kakao">
           <div class="kakao-in" id="kakaoBody"><div class="bubble-head"><b>${esc(m.org)}</b><span>오늘 ${esc(m.dateLabel)}</span></div>${esc(rec.message)}</div>
         </div>
-        <div class="kakao-foot">
+        <div class="kakao-foot no-print">
           <button class="btn btn-soft" id="btnCopy2" style="font-size:12px">💬 이 문구 복사</button>
           <span class="cnt">줄바꿈 그대로 카톡에 붙여넣으면 됩니다</span>
         </div>
-        <p style="font-size:10.8px; color:var(--mute); margin:12px 0 0">발송 전 어르신 상태와 맞는지 확인하고, 개인정보가 포함되지 않도록 한 번 더 봐주세요.</p>
+        <p class="no-print" style="font-size:10.8px; color:var(--mute); margin:12px 0 0">발송 전 어르신 상태와 맞는지 확인하고, 개인정보가 포함되지 않도록 한 번 더 봐주세요.</p>
       </div>
     </article>`;
 
