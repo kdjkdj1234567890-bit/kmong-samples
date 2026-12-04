@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Serif+KR:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=1796395769">
+<link rel="stylesheet" href="assets/app.css?v=1796395917">
 </head>
 <body>
 <div class="app">
@@ -64,7 +64,7 @@
             </div>
             <div class="field"><label>파트너스 링크 <b class="tag">수수료</b></label><input id="shopLink" type="text" placeholder="https://link.coupang.com/a/..." autocomplete="off"></div>
             <p class="fine fine--warn" id="shopLinkNote">상품 URL을 그대로 넣으면 수수료가 잡히지 않습니다. 파트너스 대시보드에서 링크를 만들어 붙이십시오.</p>
-            <div class="field"><label>고정댓글 (비우면 링크로 자동 작성)</label><input id="shopComment" type="text" placeholder="부모님 신발 고민이면 여기 → 골드박스 118,100원" autocomplete="off"></div>
+            <div class="field"><label>고정댓글 (비우면 링크로 자동 작성)</label><textarea id="shopComment" rows="2" placeholder="부모님 신발 고민이면 여기 → 골드박스 118,100원"></textarea></div>
             <div class="row2">
               <div class="field"><label>CTA</label><input id="shopCta" type="text" placeholder="고정댓글 링크에서 확인" autocomplete="off"></div>
               <div class="field"><label>계정 표기 (선택)</label><input id="shopHandle" type="text" placeholder="@9999_polesofmoney" autocomplete="off"></div>
@@ -231,6 +231,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/ui/app.js?v=1796395769"></script>
+<script type="module" src="js/ui/app.js?v=1796395917"></script>
 </body>
 </html>

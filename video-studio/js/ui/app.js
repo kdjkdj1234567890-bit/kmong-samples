@@ -1,20 +1,20 @@
 // CUTROOM — 화면·상태·이벤트. 모든 편집은 브라우저 안에서 끝난다.
 
-import { PRESETS, presetById } from '../data/presets.js?v=1796395769';
+import { PRESETS, presetById } from '../data/presets.js?v=1796395917';
 import {
   ASPECTS, THEMES, LOOKS, SUBTITLES, TRANSITIONS, MOTIONS, BGM, SFX, FORMATS,
-} from '../data/style.js?v=1796395769';
-import * as M from '../engine/model.js?v=1796395769';
-import { analyze, fixAll } from '../engine/lint.js?v=1796395769';
-import { MediaRegistry } from '../engine/media.js?v=1796395769';
-import { Mixer } from '../engine/audio.js?v=1796395769';
-import { Player } from '../engine/player.js?v=1796395769';
-import { recordProject, supportedFormats } from '../engine/record.js?v=1796395769';
-import { buildScript, buildSrt, buildGuide } from '../engine/exporters.js?v=1796395769';
-import { buildStoryboard, storyboardBlob } from '../engine/storyboard.js?v=1796395769';
-import { buildShopProject, shopAdvice, HOOK_STYLES } from '../engine/shop.js?v=1796395769';
-import { buildCoupangShorts, buildCoupangKit, linkStatus, COUPANG_TOP5, AFFILIATE_ID } from '../engine/coupang.js?v=1796395769';
-import { makeZip } from '../engine/zip.js?v=1796395769';
+} from '../data/style.js?v=1796395917';
+import * as M from '../engine/model.js?v=1796395917';
+import { analyze, fixAll } from '../engine/lint.js?v=1796395917';
+import { MediaRegistry } from '../engine/media.js?v=1796395917';
+import { Mixer } from '../engine/audio.js?v=1796395917';
+import { Player } from '../engine/player.js?v=1796395917';
+import { recordProject, supportedFormats } from '../engine/record.js?v=1796395917';
+import { buildScript, buildSrt, buildGuide } from '../engine/exporters.js?v=1796395917';
+import { buildStoryboard, storyboardBlob } from '../engine/storyboard.js?v=1796395917';
+import { buildShopProject, shopAdvice, HOOK_STYLES } from '../engine/shop.js?v=1796395917';
+import { buildCoupangShorts, buildCoupangKit, linkStatus, COUPANG_TOP5, AFFILIATE_ID } from '../engine/coupang.js?v=1796395917';
+import { makeZip } from '../engine/zip.js?v=1796395917';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -986,7 +986,7 @@ async function frameBlob() {
   const canvas = document.createElement('canvas');
   canvas.width = size.w;
   canvas.height = size.h;
-  const { drawFrame } = await import('../engine/render.js?v=1796395769');
+  const { drawFrame } = await import('../engine/render.js?v=1796395917');
   drawFrame(canvas.getContext('2d'), proj, state.player.time, { media: state.media, W: size.w, H: size.h });
   return new Promise((res) => canvas.toBlob((b) => res(b), 'image/png'));
 }

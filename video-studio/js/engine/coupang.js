@@ -4,8 +4,8 @@
 // 원칙: 문장을 지어내지 않는다. 사용자가 넣은 사실(상품명·가격·불편·장점)만 배치하고,
 // 훅의 꼬리 한 줄만 톤 뱅크에서 고른다. 상품명에 없는 스펙은 쓰지 않는다.
 
-import { makeClip, newId } from './model.js?v=1796395769';
-import { AFFILIATE_ID, DISCLOSURE, COUPANG_TOP5, topById } from '../data/coupang-top5.js?v=1796395769';
+import { makeClip, newId } from './model.js?v=1796395917';
+import { AFFILIATE_ID, DISCLOSURE, COUPANG_TOP5, topById } from '../data/coupang-top5.js?v=1796395917';
 
 export { AFFILIATE_ID, DISCLOSURE, COUPANG_TOP5, topById };
 
