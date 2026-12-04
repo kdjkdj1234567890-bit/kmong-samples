@@ -2,9 +2,9 @@
    원본 사이트의 글·이미지·구조를 읽어 편집 가능한 문서로 바꿉니다.
    디자인은 버리고 "무엇을 말하는 사이트인지"만 가져옵니다. */
 
-import { readZip, mimeOf, bytesToBase64 } from './zip.js?v=1796389031';
-import { PRESETS } from '../data/presets.js?v=1796389031';
-import { PALETTES } from '../data/palettes.js?v=1796389031';
+import { readZip, mimeOf, bytesToBase64 } from './zip.js?v=1796389109';
+import { PRESETS } from '../data/presets.js?v=1796389109';
+import { PALETTES } from '../data/palettes.js?v=1796389109';
 
 const clean = (s = '') =>
   s.replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim();
@@ -61,6 +61,7 @@ function liToItem(li, i) {
   const h = li.querySelector('h3,h4,strong,b');
   const title = h ? textOf(h) : clean(textOf(li).split(/[.!?。，]/)[0]).slice(0, 40);
   let body = textOf(li);
+  if (body.startsWith(title)) body = clean(body.slice(title.length)).replace(/^[.。!?,]\s*/, '');
   if (h) body = clean(body.slice(body.indexOf(title) === 0 ? title.length : 0));
   return {
     no: String(i + 1).padStart(2, '0'),
@@ -83,7 +84,7 @@ export function htmlToDoc(html, opts = {}) {
 
   const navLinks = [...src.querySelectorAll('header a, nav a')]
     .map(textOf)
-    .filter((t) => t && t.length < 20)
+    .filter((t) => t && t.length < 20 && !/^(홈|home|메뉴|menu|logo)$/i.test(t))
     .slice(0, 4);
 
   /* 본문 요소를 순서대로 훑어 섹션을 만듭니다. */
