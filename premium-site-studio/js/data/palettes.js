@@ -165,9 +165,9 @@ export const TYPES = [
 ];
 
 export const DENSITY = {
-  airy: { pad: 'clamp(84px, 12vw, 172px)', gap: 'clamp(28px, 3.4vw, 52px)' },
-  normal: { pad: 'clamp(64px, 8vw, 120px)', gap: 'clamp(22px, 2.6vw, 40px)' },
-  compact: { pad: 'clamp(48px, 6vw, 88px)', gap: 'clamp(18px, 2vw, 30px)' }
+  airy: { pad: 'clamp(76px, 9.2vw, 144px)', gap: 'clamp(26px, 3.2vw, 48px)' },
+  normal: { pad: 'clamp(58px, 7vw, 104px)', gap: 'clamp(20px, 2.4vw, 36px)' },
+  compact: { pad: 'clamp(44px, 5vw, 76px)', gap: 'clamp(16px, 1.8vw, 28px)' }
 };
 
 export const FONT_LINK =

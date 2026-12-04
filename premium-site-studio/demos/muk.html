@@ -29,8 +29,8 @@
   --disp-w:400;
   --disp-track:-0.014em;
   --disp-lh:1.06;
-  --pad:clamp(84px, 12vw, 172px);
-  --gap:clamp(28px, 3.4vw, 52px);
+  --pad:clamp(76px, 9.2vw, 144px);
+  --gap:clamp(26px, 3.2vw, 48px);
   --max:1240px;
   --gutter:clamp(20px,4.2vw,56px);
   --radius:0px;
@@ -145,6 +145,8 @@ figure{margin:0}
 .hero--full .lede{max-width:44ch;margin-top:22px}
 .hero--full .btn{border-color:#F6F3EC;background:#F6F3EC;color:#141210}
 .hero--full .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hero--full .btn.btn--ghost{background:transparent;color:#F6F3EC;border-color:rgba(246,243,236,.5)}
+.hero--full .btn.btn--ghost:hover{background:#F6F3EC;border-color:#F6F3EC;color:#141210}
 
 /* ── 히어로: centered ──────────────────────────────────── */
 .hero--center{text-align:center;padding-top:clamp(64px,9vw,132px)}
@@ -171,7 +173,7 @@ figure{margin:0}
 /* ── 스테이트먼트 ──────────────────────────────────────── */
 .statement .st-inner{display:grid;grid-template-columns:minmax(120px,1fr) 2.4fr;gap:var(--gap)}
 .statement .sec-title{font-size:clamp(2rem,4.2vw,3.6rem);max-width:20ch}
-.statement .body{margin-top:30px;font-size:1.06rem}
+.statement .body{margin-top:26px;padding-top:26px;border-top:1px solid var(--line);font-size:1.06rem;max-width:54ch}
 em{font-style:normal;color:var(--accent)}
 .display em,.sec-title em,.lede em,.quote em{font-style:normal;color:var(--accent)}
 .statement--with-media .st-media{margin-top:clamp(36px,4vw,64px)}
@@ -253,8 +255,8 @@ em{font-style:normal;color:var(--accent)}
 .cta .actions{justify-content:center;margin-top:40px}
 .cta .btn{background:var(--bg);border-color:var(--bg);color:var(--ink)}
 .cta .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.cta .btn--ghost{background:transparent;color:var(--bg);border-color:transparent;border-bottom:1px solid color-mix(in srgb,var(--bg) 34%,transparent)}
-.cta .btn--ghost:hover{color:var(--accent);border-color:var(--accent)}
+.cta .btn.btn--ghost{background:transparent;color:var(--bg);border-color:transparent;border-bottom:1px solid color-mix(in srgb,var(--bg) 38%,transparent);padding:15px 2px}
+.cta .btn.btn--ghost:hover{background:transparent;color:var(--accent);border-bottom-color:var(--accent)}
 .cta .note{color:var(--bg);opacity:.55;margin-top:30px}
 
 /* ── 푸터 ──────────────────────────────────────────────── */
@@ -335,7 +337,7 @@ body{padding-top:74px}
 .hero-band .hero-caption{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;border-bottom-color:var(--line)}
 .hero--center .actions .btn{background:transparent;color:var(--ink);border-color:var(--line)}
 .hero--center .actions .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.hero--center .actions .btn--ghost{border-color:transparent;border-bottom-color:var(--line)}
+.hero--center .actions .btn--ghost{background:transparent;border-color:transparent;border-bottom-color:var(--line)}
 .sec-title{font-weight:300;letter-spacing:-.005em;line-height:1.28}
 .statement .sec-title{font-size:clamp(1.9rem,4vw,3.3rem)}
 .statement--with-media .st-media img{filter:saturate(.86) brightness(.96)}
@@ -353,7 +355,7 @@ body{padding-top:74px}
 .cta .label,.cta .body,.cta .note{color:var(--muted)}
 .cta .btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .cta .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.cta .btn--ghost{color:var(--ink);border-bottom-color:var(--line)}
+.cta .btn.btn--ghost{background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:15px 2px}
 .footer{border-top:1px solid var(--line)}
 
 
@@ -376,7 +378,7 @@ body{padding-top:74px}
   <div class="mobile-menu" id="mmenu"><a href="#statement">공방</a><a href="#work">컬렉션</a><a href="#services">제품</a><a href="#cta">방문</a></div>
 </header>
 <main id="main">
-<section class="sec hero hero--center" id="hero" data-sec="hero">
+<section class="sec hero hero--center" id="hero">
   <div class="wrap hero-copy">
     <p class="eyebrow">MUK / CERAMIC STUDIO · SINCE 2016</p>
     <h1 class="display" style="margin-top:26px">손끝에서<br>두 번 구워집니다</h1>
@@ -391,7 +393,7 @@ body{padding-top:74px}
     </div>
   </div>
 </section>
-<section class="sec statement statement--with-media" id="statement" data-sec="statement">
+<section class="sec statement statement--with-media" id="statement">
   <div class="wrap rv">
     <div class="st-inner">
       <span class="label">THE MAKER</span>
@@ -403,7 +405,7 @@ body{padding-top:74px}
     <figure class="st-media"><img src="../assets/img/potter.jpg" alt="물레 위에서 그릇을 빚는 손" loading="lazy"></figure>
   </div>
 </section>
-<section class="sec gallery-sec" id="work" data-sec="work">
+<section class="sec gallery-sec" id="work">
   <div class="wrap rv">
     <div class="sec-head">
       <span class="label">COLLECTION 2026</span>
@@ -429,7 +431,7 @@ body{padding-top:74px}
     </div>
   </div>
 </section>
-<section class="sec index" id="services" data-sec="services">
+<section class="sec index" id="services">
   <div class="wrap rv">
     <div class="sec-head">
       <span class="label">PRODUCTS</span>
@@ -463,7 +465,7 @@ body{padding-top:74px}
     </div>
   </div>
 </section>
-<section class="sec quote" id="quote" data-sec="quote">
+<section class="sec quote" id="quote">
   <div class="wrap rv">
     <div class="quote-in">
       <span class="label">CERAMIC STUDIO · 산청</span>
@@ -474,7 +476,7 @@ body{padding-top:74px}
     </div>
   </div>
 </section>
-<section class="sec cta" id="cta" data-sec="cta">
+<section class="sec cta" id="cta">
   <div class="wrap rv">
     <div class="cta-in">
       <span class="label">VISIT</span>

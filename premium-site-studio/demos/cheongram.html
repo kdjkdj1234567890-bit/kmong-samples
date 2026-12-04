@@ -29,8 +29,8 @@
   --disp-w:400;
   --disp-track:-0.014em;
   --disp-lh:1.06;
-  --pad:clamp(84px, 12vw, 172px);
-  --gap:clamp(28px, 3.4vw, 52px);
+  --pad:clamp(76px, 9.2vw, 144px);
+  --gap:clamp(26px, 3.2vw, 48px);
   --max:1240px;
   --gutter:clamp(20px,4.2vw,56px);
   --radius:0px;
@@ -145,6 +145,8 @@ figure{margin:0}
 .hero--full .lede{max-width:44ch;margin-top:22px}
 .hero--full .btn{border-color:#F6F3EC;background:#F6F3EC;color:#141210}
 .hero--full .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hero--full .btn.btn--ghost{background:transparent;color:#F6F3EC;border-color:rgba(246,243,236,.5)}
+.hero--full .btn.btn--ghost:hover{background:#F6F3EC;border-color:#F6F3EC;color:#141210}
 
 /* ── 히어로: centered ──────────────────────────────────── */
 .hero--center{text-align:center;padding-top:clamp(64px,9vw,132px)}
@@ -171,7 +173,7 @@ figure{margin:0}
 /* ── 스테이트먼트 ──────────────────────────────────────── */
 .statement .st-inner{display:grid;grid-template-columns:minmax(120px,1fr) 2.4fr;gap:var(--gap)}
 .statement .sec-title{font-size:clamp(2rem,4.2vw,3.6rem);max-width:20ch}
-.statement .body{margin-top:30px;font-size:1.06rem}
+.statement .body{margin-top:26px;padding-top:26px;border-top:1px solid var(--line);font-size:1.06rem;max-width:54ch}
 em{font-style:normal;color:var(--accent)}
 .display em,.sec-title em,.lede em,.quote em{font-style:normal;color:var(--accent)}
 .statement--with-media .st-media{margin-top:clamp(36px,4vw,64px)}
@@ -253,8 +255,8 @@ em{font-style:normal;color:var(--accent)}
 .cta .actions{justify-content:center;margin-top:40px}
 .cta .btn{background:var(--bg);border-color:var(--bg);color:var(--ink)}
 .cta .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.cta .btn--ghost{background:transparent;color:var(--bg);border-color:transparent;border-bottom:1px solid color-mix(in srgb,var(--bg) 34%,transparent)}
-.cta .btn--ghost:hover{color:var(--accent);border-color:var(--accent)}
+.cta .btn.btn--ghost{background:transparent;color:var(--bg);border-color:transparent;border-bottom:1px solid color-mix(in srgb,var(--bg) 38%,transparent);padding:15px 2px}
+.cta .btn.btn--ghost:hover{background:transparent;color:var(--accent);border-bottom-color:var(--accent)}
 .cta .note{color:var(--bg);opacity:.55;margin-top:30px}
 
 /* ── 푸터 ──────────────────────────────────────────────── */
@@ -367,7 +369,7 @@ body{font-family:var(--font-body)}
   <div class="mobile-menu" id="mmenu"><a href="#services">업무 분야</a><a href="#process">진행 방식</a><a href="#quote">구성원</a><a href="#cta">상담</a></div>
 </header>
 <main id="main">
-<section class="sec hero hero--center" id="hero" data-sec="hero">
+<section class="sec hero hero--center" id="hero">
   <div class="wrap hero-copy">
     <p class="eyebrow">법무법인 청람 / SEOUL · GWANGJU</p>
     <h1 class="display" style="margin-top:26px">판결은 기록에서<br>갈립니다</h1>
@@ -382,7 +384,7 @@ body{font-family:var(--font-body)}
     </div>
   </div>
 </section>
-<section class="sec statement" id="statement" data-sec="statement">
+<section class="sec statement" id="statement">
   <div class="wrap rv">
     <div class="st-inner">
       <span class="label">일하는 방식</span>
@@ -394,7 +396,7 @@ body{font-family:var(--font-body)}
     
   </div>
 </section>
-<section class="sec index" id="services" data-sec="services">
+<section class="sec index" id="services">
   <div class="wrap rv">
     <div class="sec-head">
       <span class="label">PRACTICE</span>
@@ -423,7 +425,7 @@ body{font-family:var(--font-body)}
     </div>
   </div>
 </section>
-<section class="sec stats" id="stats" data-sec="stats">
+<section class="sec stats" id="stats">
   <div class="wrap rv">
     <div class="stats-grid" data-c="4">
       <div class="stat">
@@ -442,7 +444,7 @@ body{font-family:var(--font-body)}
     </div>
   </div>
 </section>
-<section class="sec process" id="process" data-sec="process">
+<section class="sec process" id="process">
   <div class="wrap rv">
     <div class="sec-head">
       <span class="label">PROCESS</span>
@@ -465,7 +467,7 @@ body{font-family:var(--font-body)}
     </div>
   </div>
 </section>
-<section class="sec quote" id="quote" data-sec="quote">
+<section class="sec quote" id="quote">
   <div class="wrap rv">
     <div class="quote-in">
       <span class="label">SEOUL · GWANGJU</span>
@@ -476,7 +478,7 @@ body{font-family:var(--font-body)}
     </div>
   </div>
 </section>
-<section class="sec faq" id="faq" data-sec="faq">
+<section class="sec faq" id="faq">
   <div class="wrap rv">
     <div class="sec-head">
       <span class="label">상담 안내</span>
@@ -496,7 +498,7 @@ body{font-family:var(--font-body)}
     </div>
   </div>
 </section>
-<section class="sec cta" id="cta" data-sec="cta">
+<section class="sec cta" id="cta">
   <div class="wrap rv">
     <div class="cta-in">
       <span class="label">CONTACT</span>
