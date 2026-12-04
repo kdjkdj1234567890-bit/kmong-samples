@@ -1,12 +1,12 @@
 /* ATELIER — 앱 로직
    상태는 doc 하나. 모든 편집은 doc을 바꾸고, 미리보기와 패널이 따라옵니다. */
 
-import { PRESETS, clonePreset } from '../data/presets.js?v=1796388843';
-import { PALETTES, TYPES } from '../data/palettes.js?v=1796388843';
-import { renderDocument } from '../engine/render.js?v=1796388843';
-import { lintDocument, rewriteText, isAutoFixable, getByPath, setByPath } from '../engine/copy.js?v=1796388843';
-import { importFile } from '../engine/importer.js?v=1796388843';
-import { downloadPackage, copyDeck, deliveryGuide, slugify } from '../engine/pkg.js?v=1796388843';
+import { PRESETS, clonePreset } from '../data/presets.js?v=1796388914';
+import { PALETTES, TYPES } from '../data/palettes.js?v=1796388914';
+import { renderDocument } from '../engine/render.js?v=1796388914';
+import { lintDocument, rewriteText, isAutoFixable, getByPath, setByPath } from '../engine/copy.js?v=1796388914';
+import { importFile } from '../engine/importer.js?v=1796388914';
+import { downloadPackage, copyDeck, deliveryGuide, slugify } from '../engine/pkg.js?v=1796388914';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -620,7 +620,7 @@ async function exportZip() {
 
 async function buildStandalone() {
   if (standaloneCache) return standaloneCache;
-  const { buildPackage } = await import('../engine/pkg.js?v=1796388843');
+  const { buildPackage } = await import('../engine/pkg.js?v=1796388914');
   const { files } = await buildPackage(doc, { inlineCSS: true, optimize: true });
   const b64 = (bytes) => {
     let bin = '';
