@@ -65,7 +65,12 @@
           var back = Math.max(18, (x1 - x2) * 0.4);
           d = 'M' + x1 + ' ' + y1 + ' C' + (x1 + 34) + ' ' + y1 + ',' + (x2 - 34) + ' ' + y2 + ',' + x2 + ' ' + y2;
         }
-        var path = el('path', { d: d, 'class': 'g-edge' + ((r >= c.no || !box[r]) ? ' err' : '') });
+        var path = el('path', {
+          d: d,
+          'class': 'g-edge' + ((r >= c.no || !box[r]) ? ' err' : '') + (c.refs.length > 1 ? ' multi' : ''),
+          'data-from': r,
+          'data-to': c.no
+        });
         edgeLayer.appendChild(path);
       });
     });
@@ -79,15 +84,42 @@
       t1.textContent = '청구항 ' + c.no;
       g.appendChild(t1);
       var t2 = el('text', { x: 10, y: 33, 'class': 'tag' });
-      var label = c.dependent ? (c.multi ? '다중 인용' : '종속') + ' ← ' + c.refs.filter(function (r) { return box[r]; }).join(',') : '독립항';
-      if (label.length > 16) label = label.slice(0, 15) + '…';
+      var refs = c.refs.filter(function (r) { return box[r]; });
+      var refText;
+      if (refs.length > 2) {
+        var contiguous = refs.every(function (r, i) { return i === 0 || r === refs[i - 1] + 1; });
+        refText = contiguous ? refs[0] + '–' + refs[refs.length - 1] : refs.join(',');
+      } else {
+        refText = refs.join(',');
+      }
+      var label = c.dependent ? (c.multi ? '다중 ← ' + refText : '종속 ← ' + refText) : '독립항';
+      if (label.length > 17) label = label.slice(0, 16) + '…';
       t2.textContent = label;
       g.appendChild(t2);
       var title = el('title');
       title.textContent = '청구항 ' + c.no + (c.dependent ? ' (종속)' : ' (독립)') + '\n' + c.body.slice(0, 160);
       g.appendChild(title);
+      g.addEventListener('mouseenter', function () { highlight(svg, c.no); });
+      g.addEventListener('mouseleave', function () { clearHighlight(svg); });
       nodeLayer.appendChild(g);
     });
+  }
+
+  function highlight(svg, no) {
+    svg.classList.add('dim');
+    var edges = svg.querySelectorAll('.g-edge');
+    for (var i = 0; i < edges.length; i++) {
+      var e = edges[i];
+      if (Number(e.getAttribute('data-to')) === Number(no) || Number(e.getAttribute('data-from')) === Number(no)) {
+        e.classList.add('hot');
+      }
+    }
+  }
+
+  function clearHighlight(svg) {
+    svg.classList.remove('dim');
+    var edges = svg.querySelectorAll('.g-edge.hot');
+    for (var i = 0; i < edges.length; i++) edges[i].classList.remove('hot');
   }
 
   root.ClaimGraph = { render: render };

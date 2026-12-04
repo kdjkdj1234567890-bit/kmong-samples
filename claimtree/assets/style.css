@@ -351,8 +351,11 @@ details[open] summary::before { content: "－"; }
 .g-node.indep .tag { fill: #c9dcec; }
 .g-node.err rect { stroke: var(--red); stroke-width: 1.8; }
 .g-node.warn rect { stroke: var(--amber); stroke-width: 1.6; }
-.g-edge { fill: none; stroke: #c3ccd6; stroke-width: 1.2; }
-.g-edge.err { stroke: #c76e60; stroke-dasharray: 3 3; }
+.g-edge { fill: none; stroke: #c3ccd6; stroke-width: 1.1; opacity: .85; }
+.g-edge.multi { stroke: #cfd6de; stroke-width: .9; opacity: .55; }
+.g-edge.err { stroke: #c76e60; stroke-dasharray: 3 3; opacity: .9; }
+#graphSvg.dim .g-edge { opacity: .12; }
+#graphSvg.dim .g-edge.hot { opacity: 1; stroke: #123a5e; stroke-width: 1.8; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
 .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 1px; margin-right: 5px; vertical-align: 1px; }
 
