@@ -88,9 +88,10 @@ textarea.inp{resize:vertical; min-height:74px; line-height:1.6}
 }
 .preset:hover{border-color:var(--brand-2); background:#f7fbf9}
 .preset .em{font-size:18px}
-.preset b{display:block; font-size:13px; font-weight:700}
-.preset small{display:block; font-size:11px; color:var(--mute)}
-.preset .go{margin-left:auto; font-size:11px; font-weight:700; color:var(--brand)}
+.preset > span:nth-child(2){flex:1; min-width:0}
+.preset b{display:block; font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.preset small{display:block; font-size:11px; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.preset .go{margin-left:auto; flex:none; font-size:11px; font-weight:700; color:var(--brand)}
 
 /* 칩 */
 .cat{margin-bottom:12px}
