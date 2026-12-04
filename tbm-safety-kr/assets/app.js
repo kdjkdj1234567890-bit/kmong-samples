@@ -282,16 +282,16 @@
       }).join('');
       return '<tr class="' + (g.k === 'crit' ? 'is-crit' : g.k === 'high' ? 'is-high' : '') + '" data-row="' + esc(r.id) + '">' +
         '<td class="n">' + (i + 1) + '</td>' +
-        '<td contenteditable="true" data-col="work">' + esc(r.work) + '</td>' +
-        '<td contenteditable="true" data-col="hazard">' + esc(r.hazard) + '</td>' +
-        '<td contenteditable="true" data-col="type">' + esc(r.type) + '</td>' +
+        '<td contenteditable="true" data-col="work" data-ph="공정">' + esc(r.work) + '</td>' +
+        '<td contenteditable="true" data-col="hazard" data-ph="위험요인">' + esc(r.hazard) + '</td>' +
+        '<td contenteditable="true" data-col="type" data-ph="재해형태">' + esc(r.type) + '</td>' +
         '<td class="mid">' + selF(r.f) + '</td>' +
         '<td class="mid">' + selS(r.s) + '</td>' +
         '<td class="rt">' + g.r + '</td>' +
         '<td class="mid"><span class="grade ' + gradeClass(g.k) + '">' + g.label + '</span></td>' +
-        '<td contenteditable="true" data-col="measures">' + ms + '</td>' +
-        '<td contenteditable="true" data-col="own">' + esc(r.own) + '</td>' +
-        '<td contenteditable="true" data-col="due">' + esc(r.due) + '</td>' +
+        '<td contenteditable="true" data-col="measures" data-ph="감소대책">' + ms + '</td>' +
+        '<td contenteditable="true" data-col="own" data-ph="담당">' + esc(r.own) + '</td>' +
+        '<td contenteditable="true" data-col="due" data-ph="기한">' + esc(r.due) + '</td>' +
         '</tr>';
     }).join('');
 
@@ -572,7 +572,7 @@
 
     $('#btnAddRow').addEventListener('click', function () {
       var row = {
-        id: 'm-' + Date.now(), work: '', hazard: '직접 입력', type: '', f: 2, s: 2,
+        id: 'm-' + Date.now(), work: '', hazard: '', type: '', f: 2, s: 2,
         measures: [{ k: '관리', t: '' }], laws: [], auto: false, own: '', due: ''
       };
       state.manualRows = state.manualRows || [];

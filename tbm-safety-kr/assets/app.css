@@ -219,6 +219,8 @@ table.risk select:hover{border-color:#b9bfba; background:#fff}
 table.risk select:focus{outline:2px solid var(--hazard); outline-offset:0; background:#fff}
 table.risk .rt{font-weight:800; text-align:center; font-size:11px; font-variant-numeric:tabular-nums}
 table.risk [contenteditable]:focus{outline:2px solid var(--hazard); background:#fff; outline-offset:1px}
+table.risk [contenteditable]:empty::before{content:attr(data-ph); color:#b3bab8; font-weight:400}
+table.risk [contenteditable]:empty:focus::before{content:""}
 .rk-summary{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px}
 .rk-summary div{border:1px solid #c9cdc8; padding:6px 10px; font-size:10.5px; color:var(--ink2); background:#f8f9f5}
 .rk-summary b{font-size:15px; font-variant-numeric:tabular-nums; margin-right:3px; color:var(--ink)}
