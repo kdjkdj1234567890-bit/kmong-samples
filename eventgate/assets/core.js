@@ -413,7 +413,16 @@
       if (!map[root]) { map[root] = { key: root, items: [] }; order.push(root); }
       map[root].items.push({ row: e.row, source: e.source });
     });
-    return order.map(function (k) { return map[k]; }).filter(function (g) { return g.items.length > 1; });
+    return order.map(function (k) {
+      var g = map[k];
+      if (g.items.length < 2) return null;
+      var titles = g.items.map(function (i) { return i.row.titleKey; });
+      var urls = g.items.map(function (i) { return i.row.urlKey; });
+      var sameTitle = titles.every(function (t) { return t && t === titles[0]; });
+      var sameUrl = urls.every(function (u) { return u && u === urls[0]; });
+      g.reason = sameUrl ? 'URL 동일' : sameTitle ? '제목 동일' : '제목·URL 혼합';
+      return g;
+    }).filter(Boolean);
   }
 
   function ledgerStats(rows) {

@@ -197,7 +197,7 @@
           '<div class="sev">' + (i.severity === 'error' ? '실격' : '감점') + '</div>' +
           '<div><div class="t">' + esc(i.title) + ' <small>' + esc(i.code) + '</small></div>' +
           '<div class="d">' + esc(i.detail) + '</div>' +
-          '<div class="h">' + esc(i.hint) + '</div></div></div>';
+          '<div class="h">→ ' + esc(i.hint) + '</div></div></div>';
       });
     }
     html += '</div>';
@@ -317,9 +317,9 @@
       html += '<div class="ok-box">같은 이벤트로 묶이는 줄이 없습니다. URL과 제목 모두 겹치지 않습니다.</div>';
     } else {
       dups.forEach(function (g) {
-        html += '<div class="dup-group"><div class="key">' + esc(g.key) + '</div>';
+        html += '<div class="dup-group"><div class="key">' + esc(g.reason || '중복') + ' · ' + g.items.length + '건</div>';
         g.items.forEach(function (it) {
-          html += '<div class="dup-item"><span class="src ' + it.source + '">' + (it.source === 'input' ? '입력' : '원장') + '</span>' +
+          html += '<div class="dup-item"><span class="src ' + it.source + '">' + (it.source === 'input' ? '입력' : '원장') + '</span> ' +
             esc(it.row.title || '(제목 없음)') + ' <span style="color:#a8a194">· ' + esc(it.row.url || '') + '</span></div>';
         });
         html += '</div>';
