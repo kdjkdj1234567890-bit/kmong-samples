@@ -1,12 +1,12 @@
 /* ATELIER — 앱 로직
    상태는 doc 하나. 모든 편집은 doc을 바꾸고, 미리보기와 패널이 따라옵니다. */
 
-import { PRESETS, clonePreset } from '../data/presets.js?v=1796388456';
-import { PALETTES, TYPES } from '../data/palettes.js?v=1796388456';
-import { renderDocument } from '../engine/render.js?v=1796388456';
-import { lintDocument, rewriteText, getByPath, setByPath } from '../engine/copy.js?v=1796388456';
-import { importFile } from '../engine/importer.js?v=1796388456';
-import { downloadPackage, copyDeck, deliveryGuide, slugify } from '../engine/pkg.js?v=1796388456';
+import { PRESETS, clonePreset } from '../data/presets.js?v=1796388589';
+import { PALETTES, TYPES } from '../data/palettes.js?v=1796388589';
+import { renderDocument } from '../engine/render.js?v=1796388589';
+import { lintDocument, rewriteText, isAutoFixable, getByPath, setByPath } from '../engine/copy.js?v=1796388589';
+import { importFile } from '../engine/importer.js?v=1796388589';
+import { downloadPackage, copyDeck, deliveryGuide, slugify } from '../engine/pkg.js?v=1796388589';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -69,7 +69,15 @@ function load() {
     const raw = localStorage.getItem(STORE);
     if (!raw) return null;
     const d = JSON.parse(raw);
-    if (d && d.sections && d.brand) return d;
+    if (d && d.sections && d.brand) {
+      // 예전 저장본에 메뉴 이름이 없으면 프리셋에서 보충합니다.
+      const preset = PRESETS.find((p) => p.theme?.skin === d.theme?.skin);
+      (preset?.nav || []).forEach((n) => {
+        const sec = d.sections.find((s) => '#' + s.id === n.href);
+        if (sec && !sec.navLabel && sec.nav) sec.navLabel = n.label;
+      });
+      return d;
+    }
   } catch (e) { /* noop */ }
   return null;
 }
@@ -524,19 +532,26 @@ function runLint() {
   $('#lintEmpty').hidden = r.entries.length > 0;
   list.innerHTML = r.entries.map((e) => {
     const tags = [...new Set(e.hits.map((h) => h.rule))].slice(0, 4).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+    const can = isAutoFixable(e.source);
     return `<div class="lint-row">
       <div class="top"><span class="lb">${escapeHtml(e.label || '문장')}</span><span class="pen">-${e.penalty}</span></div>
       <div class="src">${escapeHtml(e.source)}</div>
       <div class="tags">${tags}</div>
-      <div class="fix"><button class="mini" type="button" data-lintfix="${e.path}">이 문장 고치기 →</button></div>
+      <div class="fix"><button class="mini" type="button" data-lintfix="${e.path}" data-canfix="${can ? 1 : 0}">${can ? '이 문장 고치기 →' : '편집에서 직접 고치기 →'}</button></div>
     </div>`;
   }).join('');
 
   $$('[data-lintfix]', list).forEach((b) => b.addEventListener('click', () => {
     const path = b.dataset.lintfix;
     const cur = getByPath(doc, path);
+    if (b.dataset.canfix !== '1') {
+      const secIdx = Number((path.match(/^sections\.(\d+)\./) || [])[1]);
+      const sec = doc.sections[secIdx];
+      if (sec) selectSection(sec.id);
+      return toast('자동으로 바꾸면 비문이 됩니다. 직접 고쳐 주십시오.');
+    }
     const out = rewriteText(cur);
-    if (out.text === cur) return toast('자동으로 고칠 표현이 없습니다. 직접 다듬어 주십시오.');
+    if (out.text === cur) return toast('바꿀 표현이 없습니다.');
     snapshot();
     setByPath(doc, path, out.text);
     buildPanel();
@@ -551,15 +566,20 @@ function fixAll() {
   const r = lintDocument(doc);
   if (!r.entries.length) return toast('고칠 문장이 없습니다');
   snapshot();
+  let fixed = 0;
+  let left = 0;
   r.entries.forEach((e) => {
     const cur = getByPath(doc, e.path);
-    if (typeof cur === 'string') setByPath(doc, e.path, rewriteText(cur).text);
+    if (typeof cur !== 'string') return;
+    if (!isAutoFixable(cur)) { left++; return; }
+    setByPath(doc, e.path, rewriteText(cur).text);
+    fixed++;
   });
   buildPanel();
   renderPreview();
   runLint();
   save();
-  toast(`${r.entries.length}개 문장을 다듬었습니다`);
+  toast(left ? `${fixed}개 문장을 다듬었습니다 · ${left}개는 직접 고쳐야 합니다` : `${fixed}개 문장을 다듬었습니다`);
 }
 
 function altHeadline() {
@@ -600,7 +620,7 @@ async function exportZip() {
 
 async function buildStandalone() {
   if (standaloneCache) return standaloneCache;
-  const { buildPackage } = await import('../engine/pkg.js?v=1796388456');
+  const { buildPackage } = await import('../engine/pkg.js?v=1796388589');
   const { files } = await buildPackage(doc, { inlineCSS: true, optimize: true });
   const b64 = (bytes) => {
     let bin = '';

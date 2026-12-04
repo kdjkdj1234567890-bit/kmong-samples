@@ -1,8 +1,8 @@
 /* ATELIER — 문서 모델 → 완성 HTML
    미리보기와 내보내기가 이 함수 하나를 공유합니다. */
 
-import { buildCSS } from './css.js?v=1796388456';
-import { FONT_LINK, PRETENDARD_LINK, TYPES, PALETTES } from '../data/palettes.js?v=1796388456';
+import { buildCSS } from './css.js?v=1796388589';
+import { FONT_LINK, PRETENDARD_LINK, TYPES, PALETTES } from '../data/palettes.js?v=1796388589';
 
 const esc = (s = '') =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -322,7 +322,7 @@ function renderFooter(doc, editable) {
     <div class="foot-top">
       <div>
         <div class="foot-brand">${esc(b.name)}</div>
-        <p class="foot-addr">${esc(b.address)}<br>${esc(b.phone)} · ${esc(b.email)}<br>${esc(b.hours)}</p>
+        <p class="foot-addr">${[b.address, [b.phone, b.email].filter(Boolean).join(' · '), b.hours].filter(Boolean).map(esc).join('<br>')}</p>
       </div>
       <div class="foot-col">
         <span class="label">메뉴</span>

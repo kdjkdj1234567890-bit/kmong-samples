@@ -2,9 +2,9 @@
    원본 사이트의 글·이미지·구조를 읽어 편집 가능한 문서로 바꿉니다.
    디자인은 버리고 "무엇을 말하는 사이트인지"만 가져옵니다. */
 
-import { readZip, mimeOf, bytesToBase64 } from './zip.js?v=1796388456';
-import { PRESETS } from '../data/presets.js?v=1796388456';
-import { PALETTES } from '../data/palettes.js?v=1796388456';
+import { readZip, mimeOf, bytesToBase64 } from './zip.js?v=1796388589';
+import { PRESETS } from '../data/presets.js?v=1796388589';
+import { PALETTES } from '../data/palettes.js?v=1796388589';
 
 const clean = (s = '') =>
   s.replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim();
@@ -52,19 +52,20 @@ function makeSection(type, props) {
 }
 
 function textOf(el) {
-  return clean(el?.textContent || '');
+  if (!el) return '';
+  const html = el.innerHTML || '';
+  return clean(html.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' '));
 }
 
 function liToItem(li, i) {
   const h = li.querySelector('h3,h4,strong,b');
-  const title = h ? textOf(h) : clean(textOf(li).split(/[.!?。]/)[0]).slice(0, 40);
+  const title = h ? textOf(h) : clean(textOf(li).split(/[.!?。，]/)[0]).slice(0, 40);
   let body = textOf(li);
-  if (h) body = body.replace(textOf(h), '').trim();
-  body = body.replace(title === body ? '' : '', '').trim();
+  if (h) body = clean(body.slice(body.indexOf(title) === 0 ? title.length : 0));
   return {
     no: String(i + 1).padStart(2, '0'),
     title: title || `항목 ${i + 1}`,
-    body: body.length > 220 ? body.slice(0, 220) + '…' : body,
+    body: body === title ? '' : body.length > 220 ? body.slice(0, 220) + '…' : body,
     meta: ''
   };
 }
@@ -217,8 +218,10 @@ export function htmlToDoc(html, opts = {}) {
       mark: brandName.slice(0, 1),
       tagline: clean(desc).slice(0, 60) || base.brand.tagline,
       domain: domainOf(src),
-      phone: tel || base.brand.phone,
-      email: mail || base.brand.email
+      phone: tel || '',
+      email: mail || '',
+      address: '',
+      hours: ''
     },
     nav: navLinks.map((n, i) => {
       const target = sections.find((s) => s.nav) || sections[Math.min(i + 1, sections.length - 1)];
@@ -233,10 +236,12 @@ export function htmlToDoc(html, opts = {}) {
     sections
   };
 
-  /* 내비 라벨을 실제 섹션에 반영 */
-  doc.sections.forEach((s, i) => {
-    if (s.nav && doc.nav[i - 1]) s.navLabel = doc.nav[i - 1].label;
+  /* 내비 라벨을 실제 섹션에 순서대로 붙입니다. */
+  const navSecs = doc.sections.filter((s) => s.nav);
+  navLinks.forEach((label, i) => {
+    if (navSecs[i]) navSecs[i].navLabel = label;
   });
+  doc.nav = navSecs.slice(0, 4).map((s) => ({ label: s.navLabel, href: '#' + s.id }));
 
   return doc;
 }
