@@ -64,7 +64,19 @@ export class MediaRegistry {
       duration: isFinite(el.duration) ? el.duration : 0,
       name: name || '영상',
       url,
+      seekable: true,
     };
+    // 구간 이동이 되는 파일인지 한 번 확인한다 (브라우저 녹화물은 인덱스가 없어 안 될 수 있다)
+    try {
+      const target = Math.max(0.5, (rec.duration || 2) * 0.65);
+      const moved = await new Promise((res) => {
+        el.addEventListener('seeked', () => res(true), { once: true });
+        setTimeout(() => res(false), 1500);
+        try { el.currentTime = target; } catch { res(false); }
+      });
+      rec.seekable = moved && Math.abs(el.currentTime - target) < 0.4;
+      try { el.currentTime = 0; } catch { /* noop */ }
+    } catch { rec.seekable = false; }
     this.items.set(url, rec);
     return rec;
   }

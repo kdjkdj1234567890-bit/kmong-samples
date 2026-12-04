@@ -1,8 +1,8 @@
 // 캔버스 렌더러 — 미리보기와 내보내기가 같은 함수를 쓴다.
 // 톤(색감)은 프로젝트 단위로 한 번만, 자막은 컷 위에 한 번만 얹는다.
 
-import { THEMES, LOOKS, SAFE_MARGIN } from '../data/style.js?v=1796392299';
-import { frameSize, locate, clamp, letterboxBars } from './model.js?v=1796392299';
+import { THEMES, LOOKS, SAFE_MARGIN } from '../data/style.js?v=1796393024';
+import { frameSize, locate, clamp, letterboxBars } from './model.js?v=1796393024';
 
 const TYPE = {
   '9:16': { title: 74, caption: 31, kicker: 21, list: 30, margin: 84, bottom: 208, maxTitle: 3 },

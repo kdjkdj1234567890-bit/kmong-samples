@@ -1,19 +1,19 @@
 // CUTROOM — 화면·상태·이벤트. 모든 편집은 브라우저 안에서 끝난다.
 
-import { PRESETS, presetById } from '../data/presets.js?v=1796392299';
+import { PRESETS, presetById } from '../data/presets.js?v=1796393024';
 import {
   ASPECTS, THEMES, LOOKS, SUBTITLES, TRANSITIONS, MOTIONS, BGM, SFX, FORMATS,
-} from '../data/style.js?v=1796392299';
-import * as M from '../engine/model.js?v=1796392299';
-import { analyze, fixAll } from '../engine/lint.js?v=1796392299';
-import { MediaRegistry } from '../engine/media.js?v=1796392299';
-import { Mixer } from '../engine/audio.js?v=1796392299';
-import { Player } from '../engine/player.js?v=1796392299';
-import { recordProject, supportedFormats } from '../engine/record.js?v=1796392299';
-import { buildScript, buildSrt, buildGuide } from '../engine/exporters.js?v=1796392299';
-import { buildStoryboard, storyboardBlob } from '../engine/storyboard.js?v=1796392299';
-import { buildShopProject, shopAdvice, HOOK_STYLES } from '../engine/shop.js?v=1796392299';
-import { makeZip } from '../engine/zip.js?v=1796392299';
+} from '../data/style.js?v=1796393024';
+import * as M from '../engine/model.js?v=1796393024';
+import { analyze, fixAll } from '../engine/lint.js?v=1796393024';
+import { MediaRegistry } from '../engine/media.js?v=1796393024';
+import { Mixer } from '../engine/audio.js?v=1796393024';
+import { Player } from '../engine/player.js?v=1796393024';
+import { recordProject, supportedFormats } from '../engine/record.js?v=1796393024';
+import { buildScript, buildSrt, buildGuide } from '../engine/exporters.js?v=1796393024';
+import { buildStoryboard, storyboardBlob } from '../engine/storyboard.js?v=1796393024';
+import { buildShopProject, shopAdvice, HOOK_STYLES } from '../engine/shop.js?v=1796393024';
+import { makeZip } from '../engine/zip.js?v=1796393024';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -158,6 +158,8 @@ function chips(list, active, act, group, extra = '') {
 function renderEdit() {
   const proj = state.proj;
   const body = $('#editBody');
+  const scroller = $('#panelBody');
+  const keepScroll = scroller ? scroller.scrollTop : 0;
   if (!proj) {
     body.innerHTML = `<div class="empty">먼저 프리셋을 고르거나 영상 파일을 올리십시오.</div>`;
     return;
@@ -264,6 +266,7 @@ function renderEdit() {
 
   renderClipList();
   renderInspector();
+  if (scroller) scroller.scrollTop = keepScroll;
 }
 
 function lookChip(proj, k) {
@@ -294,7 +297,7 @@ function renderClipList() {
     return `
       <div class="clip-item ${i === state.sel ? 'on' : ''}" draggable="true" data-act="select" data-i="${i}">
         <span class="ci-no">${String(i + 1).padStart(2, '0')}</span>
-        <span class="ci-thumb">${c.src ? `<img src="${esc(c.src)}" alt="">` : '<i>텍스트</i>'}</span>
+        <span class="ci-thumb">${c.type === 'video' ? '<i>영상</i>' : c.src ? `<img src="${esc(c.src)}" alt="">` : '<i>텍스트</i>'}</span>
         <span class="ci-main">
           <span class="ci-top"><b>${esc(label).slice(0, 34)}</b></span>
           <span class="ci-sub">${kind} · ${d.toFixed(1)}초 · ${TRANSITIONS[c.transition]?.name || '컷'}</span>
@@ -377,6 +380,10 @@ function renderInspector() {
 }
 
 function videoBlock(clip, entry) {
+  const rec = state.media.get(clip.src);
+  const warn = rec && rec.seekable === false
+    ? `<p class="warn">이 파일은 인덱스가 없어 구간 이동이 제한적입니다(브라우저 녹화 MP4). 자르기는 되지만 미리보기가 첫 프레임으로 보일 수 있습니다. WebM으로 다시 내보낸 파일은 정상입니다.</p>`
+    : '';
   return `
     <div class="strip-wrap">
       <div class="strip" id="strip">
@@ -406,6 +413,7 @@ function videoBlock(clip, entry) {
       <input type="range" min="0" max="1" step="0.01" value="${clip.volume}" data-range="volume">
       <output data-out="volume">${Math.round(clip.volume * 100)}%</output>
     </div>
+    ${warn}
   `;
 }
 
@@ -427,7 +435,6 @@ function initStrip(clip, entry) {
   const rec = state.media.get(clip.src);
   if (!rec) return;
   paintStrip(strip.querySelector('canvas'), rec, clip).catch(() => {});
-
   const dur = Math.max(0.1, rec.duration || clip.trimEnd || 1);
   let dragging = null;
   const move = (e) => {
@@ -473,41 +480,63 @@ async function paintStrip(canvas, rec, clip) {
   const H = canvas.height;
   ctx.fillStyle = '#141310';
   ctx.fillRect(0, 0, W, H);
+
   const v = document.createElement('video');
   v.src = rec.url;
   v.muted = true;
   v.playsInline = true;
-  await new Promise((res) => {
-    v.addEventListener('loadeddata', res, { once: true });
-    v.addEventListener('error', res, { once: true });
-    setTimeout(res, 3000);
-  });
-  const dur = v.duration || rec.duration || 1;
-  const n = 8;
-  const cw = W / n;
-  for (let i = 0; i < n; i++) {
-    const t = (dur * (i + 0.5)) / n;
-    await seekVideo(v, t);
-    const scale = Math.max(cw / (v.videoWidth || 1), H / (v.videoHeight || 1));
-    const dw = (v.videoWidth || cw) * scale;
-    const dh = (v.videoHeight || H) * scale;
-    try { ctx.drawImage(v, i * cw + (cw - dw) / 2, (H - dh) / 2, dw, dh); } catch { /* noop */ }
-  }
-  ctx.strokeStyle = 'rgba(255,255,255,.12)';
-  for (let i = 1; i < n; i++) {
+  v.preload = 'auto';
+  v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(v);
+  try {
+    await new Promise((res) => {
+      v.addEventListener('loadeddata', res, { once: true });
+      v.addEventListener('error', res, { once: true });
+      setTimeout(res, 4000);
+    });
+    // 대표 프레임 한 장을 미디어 바 전체에 깔고, 눈금을 얹는다 (구간 이동이 안 되는 파일도 동일하게 보인다)
+    await seekVideo(v, Math.min(0.08, (v.duration || 1) / 4));
+    const vw = v.videoWidth || 16;
+    const vh = v.videoHeight || 9;
+    const scale = Math.max(W / vw, H / vh);
+    const dw = vw * scale;
+    const dh = vh * scale;
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(i * cw, 0);
-    ctx.lineTo(i * cw, H);
-    ctx.stroke();
+    ctx.rect(0, 0, W, H);
+    ctx.clip();
+    try { ctx.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh); } catch { /* noop */ }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(10,9,7,.28)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(255,255,255,.16)';
+    for (let i = 1; i < 10; i++) {
+      const x = Math.round((W / 10) * i) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x, H - (i % 5 === 0 ? 22 : 10));
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+  } finally {
+    v.remove();
   }
 }
 
-function seekVideo(v, t) {
-  return new Promise((res) => {
-    const done = () => res();
-    v.addEventListener('seeked', done, { once: true });
-    setTimeout(done, 1200);
-    try { v.currentTime = clamp(t, 0.02, Math.max(0.03, (v.duration || 1) - 0.03)); } catch { res(); }
+async function seekVideo(v, t) {
+  const target = clamp(t, 0.02, Math.max(0.03, (v.duration || 1) - 0.03));
+  await new Promise((res) => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; res(); } };
+    v.addEventListener('seeked', finish, { once: true });
+    setTimeout(finish, 1600);
+    try { v.currentTime = target; } catch { finish(); }
+  });
+  // seek 뒤 실제 프레임이 올라올 때까지 한 프레임 기다린다
+  await new Promise((res) => {
+    if (typeof v.requestVideoFrameCallback === 'function') {
+      const id = v.requestVideoFrameCallback(() => res());
+      setTimeout(() => { try { v.cancelVideoFrameCallback(id); } catch { /* noop */ } res(); }, 400);
+    } else setTimeout(res, 90);
   });
 }
 
@@ -775,8 +804,9 @@ async function ensureProject() {
 }
 
 async function addVideoFiles(files, { fresh = false } = {}) {
+  const isFreshMode = fresh || state.step === 'start';
   let proj;
-  if (fresh || state.step === 'start') {
+  if (isFreshMode) {
     proj = M.createProject({
       id: 'blank', name: (files[0].name || '새 프로젝트').replace(/\.[^.]+$/, ''), aspect: '9:16', theme: 'dark', look: 'film', subtitle: 'bar', bgm: 'none', clips: [],
     });
@@ -808,6 +838,14 @@ async function addVideoFiles(files, { fresh = false } = {}) {
     }
   }
   if (added.length) {
+    if (isFreshMode) {
+      const first = added[0];
+      const rec = state.media.get(first.src);
+      if (rec && rec.w && rec.h) {
+        const ratio = rec.w / rec.h;
+        proj.aspect = ratio > 1.2 ? '16:9' : ratio < 0.85 ? '9:16' : '1:1';
+      }
+    }
     state.sel = proj.clips.indexOf(added[0]);
     if (state.step !== 'edit') setStep('edit');
     else renderEdit();
@@ -817,8 +855,9 @@ async function addVideoFiles(files, { fresh = false } = {}) {
 }
 
 async function addImageFiles(files, { fresh = false } = {}) {
+  const isFreshMode = fresh || state.step === 'start';
   let proj;
-  if (fresh || state.step === 'start') {
+  if (isFreshMode) {
     proj = M.createProject({
       id: 'blank', name: (files[0].name || '새 프로젝트').replace(/\.[^.]+$/, ''), aspect: '9:16', theme: 'editorial', look: 'film', subtitle: 'bar', bgm: 'none', clips: [],
     });
@@ -842,6 +881,14 @@ async function addImageFiles(files, { fresh = false } = {}) {
     }
   }
   if (added.length) {
+    if (isFreshMode) {
+      const first = added[0];
+      const rec = state.media.get(first.src);
+      if (rec && rec.w && rec.h) {
+        const ratio = rec.w / rec.h;
+        proj.aspect = ratio > 1.2 ? '16:9' : ratio < 0.85 ? '9:16' : '1:1';
+      }
+    }
     state.sel = proj.clips.indexOf(added[0]);
     if (state.step !== 'edit') setStep('edit');
     else renderEdit();
@@ -937,7 +984,7 @@ async function frameBlob() {
   const canvas = document.createElement('canvas');
   canvas.width = size.w;
   canvas.height = size.h;
-  const { drawFrame } = await import('../engine/render.js?v=1796392299');
+  const { drawFrame } = await import('../engine/render.js?v=1796393024');
   drawFrame(canvas.getContext('2d'), proj, state.player.time, { media: state.media, W: size.w, H: size.h });
   return new Promise((res) => canvas.toBlob((b) => res(b), 'image/png'));
 }

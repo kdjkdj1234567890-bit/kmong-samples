@@ -280,6 +280,7 @@ input[type="range"]::-moz-range-thumb{width:9px;height:9px;border:0;border-radiu
 .thandle{position:absolute;top:0;bottom:0;width:11px;margin-left:-5px;cursor:ew-resize;pointer-events:auto}
 .thandle::before{content:"";position:absolute;top:0;bottom:0;left:5px;width:1px;background:var(--brass)}
 .thandle::after{content:"";position:absolute;top:50%;left:1px;width:9px;height:16px;margin-top:-8px;border:1px solid var(--brass);background:#12110F}
+.warn{font-size:10.5px;line-height:1.55;color:#C08A5A;margin:8px 0 0;border-left:1px solid #6B4A2E;padding-left:8px}
 .trim-read{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.03em;margin:5px 0 9px}
 
 .drone-fields{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}

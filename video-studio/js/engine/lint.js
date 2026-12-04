@@ -1,7 +1,7 @@
 // AI 티 진단 — 상투어·번역투·자막 길이·컷 리듬을 규칙으로 잡는다.
 // 같은 원고는 항상 같은 점수. 문장을 새로 창작하지 않고, 안전하게 치환되는 것만 자동 수정한다.
 
-import { clipDuration, timeline } from './model.js?v=1796392299';
+import { clipDuration, timeline } from './model.js?v=1796393024';
 
 // 정확히 이 표현이 들어 있을 때만 치환한다(문장이 무너지지 않는 것만).
 export const PHRASES = [

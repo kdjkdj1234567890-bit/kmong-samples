@@ -166,7 +166,7 @@ export const PRESETS = [
     letterbox: true,
     clips: [
       { type: 'image', src: 'assets/img/drone-coast.jpg', kicker: 'HAESOL RESORT', title: '바다까지 300미터,\n숲이 먼저 보입니다', caption: '전남 완도 · 2027년 개관', loc: '전남 완도군 청산면', alt: '180', dur: 3.9, motion: 'pan-right', transition: 'fade', voice: '해안선에서 300미터. 숲과 바다가 만나는 지점에 84세대를 짓습니다.' },
-      { type: 'image', src: 'assets/img/drone-resort.jpg', kicker: '부지', title: '객실 84실,\n전부 오션뷰입니다', caption: '2026. 11. 항공 촬영', loc: '부지 4만 2천㎡', area: '42000', alt: '120', dur: 3.3, motion: 'zoom-in', transition: 'slide' },
+      { type: 'image', src: 'assets/img/drone-resort.jpg', kicker: '부지', title: '객실 84실,\n전부 오션뷰입니다', caption: '2026. 11. 항공 촬영', loc: '완도 청산면', area: '42000', alt: '120', dur: 3.3, motion: 'zoom-in', transition: 'slide' },
       { type: 'image', src: 'assets/img/drone-construction.jpg', kicker: '현장', title: '골조는 이미\n지상 3층까지', caption: '2026. 11. 21', loc: '완도 청산면', alt: '95', dur: 2.8, motion: 'pan-left', transition: 'cut' },
       { type: 'image', src: 'assets/img/drone-apartment.jpg', kicker: '분양', title: '12월 14일,\n84세대만', caption: '선착순 · 청약 통장 없이', loc: '완도읍', alt: '150', dur: 3.1, motion: 'zoom-out', transition: 'fade' },
       { type: 'card', kicker: '현장 설명회', title: '12월 14일\n토요일 11시', caption: '010-0000-0000 · 해솔리조트', dur: 3.4, motion: 'none', transition: 'cut' },
