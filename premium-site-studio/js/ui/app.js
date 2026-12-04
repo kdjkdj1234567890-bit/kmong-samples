@@ -1,12 +1,12 @@
 /* ATELIER — 앱 로직
    상태는 doc 하나. 모든 편집은 doc을 바꾸고, 미리보기와 패널이 따라옵니다. */
 
-import { PRESETS, clonePreset } from '../data/presets.js';
-import { PALETTES, TYPES } from '../data/palettes.js';
-import { renderDocument } from '../engine/render.js';
-import { lintDocument, rewriteText, getByPath, setByPath } from '../engine/copy.js';
-import { importFile } from '../engine/importer.js';
-import { downloadPackage, copyDeck, deliveryGuide, slugify } from '../engine/pkg.js';
+import { PRESETS, clonePreset } from '../data/presets.js?v=1796388456';
+import { PALETTES, TYPES } from '../data/palettes.js?v=1796388456';
+import { renderDocument } from '../engine/render.js?v=1796388456';
+import { lintDocument, rewriteText, getByPath, setByPath } from '../engine/copy.js?v=1796388456';
+import { importFile } from '../engine/importer.js?v=1796388456';
+import { downloadPackage, copyDeck, deliveryGuide, slugify } from '../engine/pkg.js?v=1796388456';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -143,7 +143,7 @@ function markSelected() {
 
 window.addEventListener('message', (e) => {
   if (e.data?.atelier === 'select') {
-    selectSection(e.data.id);
+    selectSection(e.data.id, false, false);
   }
 });
 
@@ -468,12 +468,16 @@ function bindItemControls(root) {
   }));
 }
 
-function selectSection(id, scroll = true) {
+function selectSection(id, scrollPanel = true, scrollPreview = true) {
   selectedId = id;
   if (step !== 'edit') goStep('edit');
   $$('.sec-item').forEach((el) => el.classList.toggle('open', el.dataset.sid === id));
   const el = $(`.sec-item[data-sid="${id}"]`);
-  if (el && scroll) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (el && scrollPanel) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (scrollPreview) {
+    const target = $('#preview').contentDocument?.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   markSelected();
 }
 
@@ -596,7 +600,7 @@ async function exportZip() {
 
 async function buildStandalone() {
   if (standaloneCache) return standaloneCache;
-  const { buildPackage } = await import('../engine/pkg.js');
+  const { buildPackage } = await import('../engine/pkg.js?v=1796388456');
   const { files } = await buildPackage(doc, { inlineCSS: true, optimize: true });
   const b64 = (bytes) => {
     let bin = '';

@@ -223,7 +223,7 @@ export const PRESETS = [
         ]
       },
       {
-        id: 'cta', type: 'cta', nav: true,
+        id: 'cta', type: 'cta', nav: true, navLabel: '오시는 길',
         label: 'CONTACT',
         title: '걸음이 불편하다면, 진단부터.',
         body: '초진 40분. 영상 자료가 있으면 가져오십시오.',
@@ -335,7 +335,7 @@ export const PRESETS = [
         ]
       },
       {
-        id: 'cta', type: 'cta', nav: true,
+        id: 'cta', type: 'cta', nav: true, navLabel: '문의',
         label: 'CONTACT',
         title: '땅이 있다면, 도면보다 먼저 이야기합시다.',
         body: '답사 2시간, 첫 상담은 무료입니다.',
@@ -443,7 +443,7 @@ export const PRESETS = [
         ]
       },
       {
-        id: 'cta', type: 'cta', nav: true,
+        id: 'cta', type: 'cta', nav: true, navLabel: '상담',
         label: 'CONTACT',
         title: '사건이 급하면, 오늘 접수하십시오.',
         body: '24시간 접수 · 평일 야간 상담 가능',
@@ -536,7 +536,7 @@ export const PRESETS = [
         role: '서울 · 구매자'
       },
       {
-        id: 'cta', type: 'cta', nav: true,
+        id: 'cta', type: 'cta', nav: true, navLabel: '방문',
         label: 'VISIT',
         title: '공방은 예약제입니다.',
         body: '주말 11시·14시, 회당 여섯 명. 흙을 만지고 차를 마시는 두 시간.',

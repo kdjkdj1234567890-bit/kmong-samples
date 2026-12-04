@@ -2,7 +2,7 @@
    팔레트·활자·밀도 토큰과 스킨 규칙에서 완성된 CSS 한 장을 만듭니다.
    미리보기와 내보내기가 같은 함수를 쓰기 때문에 화면과 결과물이 어긋나지 않습니다. */
 
-import { PALETTES, TYPES, DENSITY } from '../data/palettes.js';
+import { PALETTES, TYPES, DENSITY } from '../data/palettes.js?v=1796388456';
 
 const pick = (list, id) => list.find((x) => x.id === id) || list[0];
 
@@ -371,7 +371,7 @@ const SKINS = {
 .nav .btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .nav .btn:hover{background:transparent;border-color:var(--accent);color:var(--accent)}
 .brand .mark{border-radius:50%;font-family:var(--font-body);font-weight:500;font-size:13px}
-.eyebrow{letter-spacing:.1em;text-transform:none;font-size:11.5px}
+.eyebrow{letter-spacing:.06em;text-transform:none;font-size:11.5px}
 .hero--split .hero-media img{filter:saturate(.86) brightness(1.02)}
 .hero--split .hero-media{border-radius:2px}
 .hero .display{letter-spacing:-.02em;font-size:clamp(2.3rem,4.7vw,4.05rem);line-height:1.3}
@@ -421,7 +421,7 @@ body{font-family:var(--font-body)}
 .nav .btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .nav .btn:hover{background:transparent;border-color:var(--accent);color:var(--accent)}
 .brand .mark{border-radius:0;font-family:var(--font-display);font-size:12px;letter-spacing:.02em}
-.eyebrow{letter-spacing:.14em;text-transform:none;font-size:11px}
+.eyebrow{letter-spacing:.07em;text-transform:none;font-size:11px}
 .hero--center .display{font-weight:300;letter-spacing:-.02em}
 .hero--center .hero-copy::before{content:"";display:block;width:1px;height:44px;background:var(--accent);margin:0 auto 34px}
 .hero-band img{filter:saturate(.8) contrast(1.02)}
