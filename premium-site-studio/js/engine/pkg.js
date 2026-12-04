@@ -1,9 +1,9 @@
 /* ATELIER — 납품 패키지 만들기
    index.html + assets + 납품 문서를 ZIP 하나로 묶습니다. */
 
-import { renderDocument } from './render.js?v=1796388914';
-import { buildCSS } from './css.js?v=1796388914';
-import { makeZip, dataUrlToBytes, mimeOf } from './zip.js?v=1796388914';
+import { renderDocument } from './render.js?v=1796389031';
+import { buildCSS } from './css.js?v=1796389031';
+import { makeZip, dataUrlToBytes, mimeOf } from './zip.js?v=1796389031';
 
 export function slugify(name) {
   return (name || 'site')
@@ -164,9 +164,9 @@ tokens.json         색·활자·간격 토큰
 
 Framer는 HTML 가져오기를 지원하지 않습니다. 두 가지 길이 있습니다.
 
-**빠른 길 — 임베드** : Framer에서 Code Component(또는 Embed)를 만들고 index.html의 `<body>` 안쪽과 `<style>`을 그대로 붙입니다. 한 페이지짜리 랜딩이면 30분이면 끝납니다. 폼·결제가 없는 소개형 사이트에 적합합니다.
+**빠른 길 — 임베드** : Framer에서 Code Component(또는 Embed)를 만들고 index.html의 \`<body>\` 안쪽과 \`<style>\`을 그대로 붙입니다. 한 페이지짜리 랜딩이면 30분이면 끝납니다. 폼·결제가 없는 소개형 사이트에 적합합니다.
 
-**제대로 된 길 — 다시 짓기** : 이 패키지의 `copy-deck.md`(문구)와 `tokens.json`(색·활자·간격)을 Framer에 그대로 옮깁니다. 섹션 순서와 여백 값은 index.html의 CSS 변수에서 숫자만 가져오면 됩니다. 디자이너가 유지보수를 맡을 때는 이쪽을 권합니다.
+**제대로 된 길 — 다시 짓기** : 이 패키지의 copy-deck.md(문구)와 tokens.json(색·활자·간격)을 Framer에 그대로 옮깁니다. 섹션 순서와 여백 값은 index.html의 CSS 변수에서 숫자만 가져오면 됩니다. 디자이너가 유지보수를 맡을 때는 이쪽을 권합니다.
 
 Webflow도 같은 방식입니다. HTML을 직접 붙이는 대신, 토큰을 Webflow 변수로 옮기고 섹션을 다시 조립합니다.
 
