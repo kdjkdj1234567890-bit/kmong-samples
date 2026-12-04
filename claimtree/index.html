@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CLAIMTREE — 특허 청구항 구조 진단기</title>
 <meta name="description" content="청구범위를 붙여넣으면 인용 구조·형식 위반·관납료를 브라우저 안에서만 계산합니다. 업로드 없음, 규칙 기반.">
-<link rel="stylesheet" href="assets/style.css?v=20261205">
+<link rel="stylesheet" href="assets/style.css?v=20261205b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23123a5e'/%3E%3Cpath d='M9 8v16M9 16h8m0 0 6-6m-6 6 6 6' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -48,17 +48,17 @@
       </div>
     </div>
     <div class="hero-card" aria-hidden="true">
-      <div class="hc-head">청구항 인용 지도 <span>예시</span></div>
-      <svg viewBox="0 0 300 178" class="hc-svg">
-        <path d="M28 26c40 0 40 34 78 34M28 26c40 0 40 0 78 0" />
-        <g class="ok"><rect x="108" y="12" width="78" height="26" rx="3"/><text x="147" y="29">청구항 2</text></g>
-        <g class="ok"><rect x="108" y="48" width="78" height="26" rx="3"/><text x="147" y="65">청구항 3</text></g>
-        <path d="M186 25c34 0 22 44 44 44" />
-        <path d="M186 61c20 0 24 8 44 8" />
-        <g class="bad"><rect x="200" y="86" width="84" height="26" rx="3"/><text x="242" y="103">다중 인용</text></g>
-        <path d="M28 26c0 40 0 40 62 62" />
-        <g class="warn"><rect x="18" y="122" width="84" height="26" rx="3"/><text x="60" y="139">후행 인용</text></g>
-        <g class="root"><rect x="14" y="12" width="70" height="28" rx="3"/><text x="49" y="30">청구항 1</text></g>
+      <div class="hc-head">인용 구조 <span>예시</span></div>
+      <svg viewBox="0 0 300 170" class="hc-svg">
+        <path d="M86 79 C102 79 102 39 118 39" />
+        <path d="M86 79 C102 79 102 89 118 89" />
+        <path d="M194 89 C206 89 206 125 218 125" />
+        <g class="root"><rect x="10" y="64" width="76" height="30" rx="3"/><text x="48" y="83">청구항 1</text></g>
+        <g class="ok"><rect x="118" y="26" width="76" height="26" rx="3"/><text x="156" y="43">청구항 2</text></g>
+        <g class="warn"><rect x="118" y="76" width="76" height="26" rx="3"/><text x="156" y="93">청구항 3</text></g>
+        <g class="bad"><rect x="218" y="112" width="70" height="26" rx="3"/><text x="253" y="129">청구항 4</text></g>
+        <text x="156" y="118" class="cap">다중 인용</text>
+        <text x="253" y="154" class="cap bad-cap">체인 위반</text>
       </svg>
       <p class="hc-note">인용은 앞 번호로만 · 2개 이상 인용은 택일식 · 다중 인용항끼리 연결 금지</p>
     </div>
@@ -174,8 +174,8 @@
   <span>형식 점검 도구 (변리사 대리 아님)</span>
 </footer>
 
-<script src="assets/core.js?v=20261205"></script>
-<script src="assets/graph.js?v=20261205"></script>
-<script src="assets/app.js?v=20261205"></script>
+<script src="assets/core.js?v=20261205b"></script>
+<script src="assets/graph.js?v=20261205b"></script>
+<script src="assets/app.js?v=20261205b"></script>
 </body>
 </html>

@@ -122,6 +122,8 @@ b, strong { font-weight: 700; }
 .hc-svg { width: 100%; height: auto; margin: 8px 0 4px; }
 .hc-svg rect { fill: #fff; stroke: #c9d2dc; }
 .hc-svg text { font-family: var(--sans); font-size: 10.5px; fill: var(--ink-2); text-anchor: middle; font-weight: 600; }
+.hc-svg text.cap { font-size: 10px; font-weight: 500; fill: var(--amber); }
+.hc-svg text.bad-cap { fill: var(--red); }
 .hc-svg path { fill: none; stroke: #c9d2dc; stroke-width: 1.2; }
 .hc-svg .root rect { fill: var(--navy); stroke: var(--navy); }
 .hc-svg .root text { fill: #fff; }
@@ -134,10 +136,13 @@ b, strong { font-weight: 700; }
 /* -------------------------------------------------------------- checker */
 .checker {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   gap: 22px;
   align-items: start;
   padding-bottom: 20px;
+}
+@media (min-width: 1081px) {
+  .input-col { position: sticky; top: 78px; }
 }
 .panel {
   background: var(--surface);
@@ -337,12 +342,12 @@ details[open] summary::before { content: "－"; }
 
 /* graph */
 .graph-wrap { overflow-x: auto; }
-#graphSvg { display: block; min-width: 520px; width: 100%; height: auto; }
+#graphSvg { display: block; min-width: 700px; width: 100%; height: auto; }
 .g-node rect { fill: #fff; stroke: #c9d2dc; stroke-width: 1.2; }
 .g-node.indep rect { fill: var(--navy); stroke: var(--navy); }
-.g-node .no { font-size: 11px; font-weight: 700; fill: var(--ink); font-family: var(--sans); }
+.g-node .no { font-size: 12.5px; font-weight: 700; fill: var(--ink); font-family: var(--sans); }
 .g-node.indep .no { fill: #fff; }
-.g-node .tag { font-size: 9.5px; fill: var(--muted); font-family: var(--sans); }
+.g-node .tag { font-size: 10.5px; fill: var(--muted); font-family: var(--sans); }
 .g-node.indep .tag { fill: #c9dcec; }
 .g-node.err rect { stroke: var(--red); stroke-width: 1.8; }
 .g-node.warn rect { stroke: var(--amber); stroke-width: 1.6; }

@@ -85,6 +85,7 @@
           stat('최대 깊이', s.maxDepth + '단계') +
           stat('오류', s.errors, 'err') +
           stat('주의', s.warnings, 'warn') +
+          stat('참고', r.issues.length - s.errors - s.warnings) +
         '</div>' +
       '</div>';
 

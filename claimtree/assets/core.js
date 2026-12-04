@@ -252,7 +252,7 @@
       var expected = idx + 1;
       if (c.no !== expected) {
         issues.push(mk('E01', 'error', c.no,
-          '청구항 번호가 ' + c.no + '번으로 표시되어 있으나 ' + expected + '번 자리입니다. 번호는 1부터 빈칸 없이 순서대로 붙여야 합니다.',
+          '번호가 ' + c.no + '번으로 적혀 있으나 이 자리는 ' + expected + '번입니다. 번호는 1부터 빈칸 없이 순서대로 붙여야 합니다.',
           BASIS.numbering, '청구항 번호를 다시 매기고, 삭제한 항이 있다면 번호를 유지한 채 "삭제"로 표시하는 관행을 검토하세요.'));
       }
     });
@@ -269,7 +269,7 @@
         '인용하지 않는 독립항을 최소 1개 두세요. 보통 청구항 1이 독립항입니다.'));
     }
     if (claims.length && claims[0].dependent) {
-      issues.push(mk('E02', 'error', claims[0].no, '청구항 1이 다른 항을 인용하고 있습니다. 첫 항은 독립항이어야 합니다.', BASIS.claim1,
+      issues.push(mk('E02', 'error', claims[0].no, '첫 항이 다른 항을 인용하고 있습니다. 청구항 1은 독립항이어야 합니다.', BASIS.claim1,
         '청구항 1에서 인용 표현을 빼고 발명의 구성을 완결해 기재하세요.'));
     }
 
@@ -284,16 +284,16 @@
       }
       c.refs.forEach(function (r) {
         if (!byNo[r]) {
-          issues.push(mk('E04', 'error', c.no, '청구항 ' + r + '번을 인용했지만 ' + r + '번 청구항이 없습니다.', BASIS.order,
+          issues.push(mk('E04', 'error', c.no, '없는 ' + r + '번 항을 인용했습니다.', BASIS.order,
             '인용 번호를 실제 청구항 번호로 고치세요.'));
           return;
         }
         if (r >= c.no) {
-          issues.push(mk('E08', 'error', c.no, '청구항 ' + r + '번을 인용했는데 인용되는 항은 인용하는 항보다 먼저 있어야 합니다.', BASIS.order,
+          issues.push(mk('E08', 'error', c.no, r + '번 항을 인용했는데, 인용되는 항은 인용하는 항보다 먼저 있어야 합니다.', BASIS.order,
             '인용 번호를 앞 번호로 고치거나 청구항 순서를 바꾸세요.'));
         }
         if (c.multi && multiSet[r]) {
-          issues.push(mk('E06', 'error', c.no, '2개 이상의 항을 인용하면서 다시 2개 이상을 인용하는 ' + r + '번 항을 인용했습니다.', BASIS.multiDep,
+          issues.push(mk('E06', 'error', c.no, '인용한 ' + r + '번 항이 다시 2개 이상을 인용하는 다중 인용항입니다.', BASIS.multiDep,
             '다중 인용항이 다중 인용항을 인용할 수 없습니다. 인용 범위를 단일 인용항으로 좁히세요.'));
         } else if (c.multi && !c.refs.some(function (x) { return multiSet[x]; }) && byNo[r] && byNo[r].refs.length === 1 && multiSet[byNo[r].refs[0]]) {
           issues.push(mk('E07', 'error', c.no, '인용한 ' + r + '번 항이 결과적으로 2개 이상의 항을 인용하게 되어 간접 위반입니다(체인).', BASIS.multiDep,
@@ -301,7 +301,7 @@
         }
       });
       if (c.multi && !c.alternative) {
-        issues.push(mk('E05', 'error', c.no, '2개 이상의 항을 인용하면서 "또는 / 중 어느 한 항" 같은 택일적 표현이 없습니다.', BASIS.alternative,
+        issues.push(mk('E05', 'error', c.no, '다중 인용인데 택일적 표현("또는", "중 어느 한 항")이 없습니다.', BASIS.alternative,
           '"제1항 또는 제2항에 있어서" 또는 "제1항 내지 제3항 중 어느 한 항에 있어서"로 고치세요. "및"으로 연결하면 위반입니다.'));
       }
     });

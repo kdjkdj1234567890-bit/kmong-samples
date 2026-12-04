@@ -14,7 +14,7 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     if (!claims.length) return;
 
-    var nodeW = 132, nodeH = 40, colGap = 52, padX = 14, padY = 12, rowGap = 14;
+    var nodeW = 124, nodeH = 42, colGap = 40, padX = 12, padY = 10, rowGap = 10;
     var rowH = nodeH + rowGap;
     var maxDepth = 0;
     claims.forEach(function (c) { maxDepth = Math.max(maxDepth, c.depth || 0); });
@@ -65,7 +65,7 @@
           var back = Math.max(18, (x1 - x2) * 0.4);
           d = 'M' + x1 + ' ' + y1 + ' C' + (x1 + 34) + ' ' + y1 + ',' + (x2 - 34) + ' ' + y2 + ',' + x2 + ' ' + y2;
         }
-        var path = el('path', { d: d, 'class': 'g-edge' + ((r >= c.no || errSet[c.no]) ? ' err' : '') });
+        var path = el('path', { d: d, 'class': 'g-edge' + ((r >= c.no || !box[r]) ? ' err' : '') });
         edgeLayer.appendChild(path);
       });
     });
@@ -75,10 +75,10 @@
       var cls = 'g-node' + (c.dependent ? '' : ' indep') + (errSet[c.no] ? ' err' : warnSet[c.no] ? ' warn' : '');
       var g = el('g', { 'class': cls, transform: 'translate(' + b.x + ',' + b.y + ')' });
       g.appendChild(el('rect', { width: nodeW, height: nodeH, rx: 3 }));
-      var t1 = el('text', { x: 10, y: 17, 'class': 'no' });
+      var t1 = el('text', { x: 10, y: 18, 'class': 'no' });
       t1.textContent = '청구항 ' + c.no;
       g.appendChild(t1);
-      var t2 = el('text', { x: 10, y: 31, 'class': 'tag' });
+      var t2 = el('text', { x: 10, y: 33, 'class': 'tag' });
       var label = c.dependent ? (c.multi ? '다중 인용' : '종속') + ' ← ' + c.refs.filter(function (r) { return box[r]; }).join(',') : '독립항';
       if (label.length > 16) label = label.slice(0, 15) + '…';
       t2.textContent = label;
