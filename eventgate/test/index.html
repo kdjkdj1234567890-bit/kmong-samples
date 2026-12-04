@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVENTGATE 자체 테스트</title>
+<style>
+  body { font-family: ui-monospace, "D2Coding", monospace; margin: 0; padding: 24px; background: #f4f1ea; color: #171b1c; }
+  h1 { font: 700 18px system-ui, sans-serif; margin: 0 0 4px; }
+  p.lead { font: 400 13px system-ui, sans-serif; color: #6d6a60; margin: 0 0 18px; }
+  #sum { font: 700 14px system-ui, sans-serif; margin: 0 0 14px; }
+  #list { border: 1px solid #ded7c6; max-width: 920px; background: #fff; }
+  .t { padding: 7px 10px; border-bottom: 1px solid #ebe5d7; font-size: 12.5px; }
+  .pass::before { content: "PASS "; color: #145a4a; font-weight: 700; }
+  .fail::before { content: "FAIL "; color: #b8431f; font-weight: 700; }
+  .fail { background: #fbeee8; }
+</style>
+</head>
+<body>
+<h1>EVENTGATE 자체 테스트</h1>
+<p class="lead">assets/core.js를 브라우저에서 직접 실행합니다. 요건 추출·응모 검수·기대값·원장 대조를 확인합니다.</p>
+<div id="sum">실행 중…</div>
+<div id="list"></div>
+<script src="../assets/core.js"></script>
+<script>
+(function () {
+  var E = window.EventCore, list = document.getElementById('list'), pass = 0, fail = 0;
+  function t(name, fn) {
+    var d = document.createElement('div'); d.className = 't';
+    try { fn(); d.className = 't pass'; d.textContent = name; pass++; }
+    catch (e) { d.className = 't fail'; d.textContent = name + ' — ' + e.message; fail++; }
+    list.appendChild(d);
+  }
+  function eq(a, b, m) { if (a !== b) throw new Error((m || '') + ' expected ' + b + ', got ' + a); }
+  function ok(v, m) { if (!v) throw new Error(m || 'expected truthy'); }
+
+  t('요강 파싱: 50~200자·공백 포함', function () {
+    var r = E.parseRequirements(E.SAMPLES.rules.text);
+    eq(r.minLen, 50); eq(r.maxLen, 200); eq(r.spaceMode, 'include');
+  });
+  t('요강 파싱: 필수 해시태그 2개', function () {
+    var r = E.parseRequirements(E.SAMPLES.rules.text);
+    eq(r.hashtags.length, 2);
+  });
+  t('요강 파싱: @태그 2명·금지어·마감', function () {
+    var r = E.parseRequirements(E.SAMPLES.rules.text);
+    eq(r.mentions, 2); eq(r.deadline, '2026-12-10');
+    ok(r.banned.indexOf('최고') >= 0);
+  });
+  t('검수: 정상 답변 실격 0', function () {
+    var r = E.checkAnswer(E.SAMPLES.goodAnswer.text, E.parseRequirements(E.SAMPLES.rules.text));
+    eq(r.errors, 0, JSON.stringify(r.issues));
+    eq(r.disqualified, false);
+  });
+  t('검수: 실격 답변에서 금지어·개인정보·글자수', function () {
+    var r = E.checkAnswer(E.SAMPLES.badAnswer.text, E.parseRequirements(E.SAMPLES.rules.text));
+    var c = r.issues.map(function (i) { return i.code; });
+    ok(c.indexOf('L01') >= 0); ok(c.indexOf('L08') >= 0); ok(c.indexOf('L10') >= 0);
+    eq(r.disqualified, true);
+  });
+  t('기대값: 분당 기대값 1위는 커피 이벤트', function () {
+    var ev = E.computeEV(E.SAMPLES.events);
+    eq(ev.ranked[0].name, '커피 기프티콘 댓글 이벤트');
+  });
+  t('기대값: 당첨확률 역산', function () {
+    var ev = E.computeEV(E.SAMPLES.events);
+    var r = ev.rows.filter(function (x) { return x.name === '무선이어폰 추첨'; })[0];
+    ok(Math.abs(r.prob - 5 / 8400) < 1e-9);
+  });
+  t('원장: URL 정규화', function () {
+    eq(E.normalizeUrl('https://www.instagram.com/p/ABC123/?igsh=xyz'), 'instagram.com/p/ABC123');
+  });
+  t('원장: 같은 제목 다른 링크를 중복으로 묶음', function () {
+    var d = E.findDuplicates(E.parseLedger(E.SAMPLES.ledger), []);
+    eq(d.length, 2);
+  });
+  t('원장: 저장된 원장과의 충돌 표시', function () {
+    var saved = E.parseLedger('인스타그램\t무선이어폰 추첨\t2026-12-01\thttps://instagram.com/p/ABC123/');
+    var rows = E.parseLedger('인스타그램\t무선이어폰 추첨\t2026-12-02\thttps://www.instagram.com/p/ABC123/?utm=1');
+    var d = E.findDuplicates(rows, saved);
+    eq(d.length, 1);
+    eq(d[0].items.length, 2);
+  });
+
+  document.getElementById('sum').textContent = '통과 ' + pass + ' · 실패 ' + fail;
+})();
+</script>
+</body>
+</html>
