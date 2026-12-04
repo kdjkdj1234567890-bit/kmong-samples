@@ -392,6 +392,7 @@ export function renderDocument(doc, opts = {}) {
   const { editable = true, inlineCSS = true, cssPath = '', script = true, images = {} } = opts;
   const css = buildCSS(doc);
   let sections = renderSections(doc, editable);
+  if (!editable) sections = sections.replace(/ data-sec="[^"]*"/g, '');
   // 섹션 본문은 스크롤에 맞춰 한 번만 올라옵니다(히어로 제외).
   sections = sections.replace(/<div class="wrap">/g, '<div class="wrap rv">');
   // 내보내기에서 이미지 경로를 바꿀 때

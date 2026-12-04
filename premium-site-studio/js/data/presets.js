@@ -246,7 +246,7 @@ export const PRESETS = [
     theme: { skin: 'dodam', palette: 'chalk', type: 'grotesk', density: 'airy', image: 'color' },
     brand: {
       name: '도담 건축',
-      mark: '도담',
+      mark: '도',
       tagline: '건축사사무소 · SINCE 2011',
       domain: 'dodam.archi',
       phone: '061-000-0000',
@@ -357,7 +357,7 @@ export const PRESETS = [
     theme: { skin: 'cheongram', palette: 'oxblood', type: 'mixed', density: 'airy', image: 'color' },
     brand: {
       name: '법무법인 청람',
-      mark: '청람',
+      mark: '청',
       tagline: 'SEOUL · GWANGJU',
       domain: 'cheongram.law',
       phone: '02-000-0000',
@@ -552,5 +552,11 @@ export const PRESET_BY_ID = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
 
 export function clonePreset(id) {
   const src = PRESET_BY_ID[id] || PRESETS[0];
-  return JSON.parse(JSON.stringify(src));
+  const copy = JSON.parse(JSON.stringify(src));
+  // 프리셑의 메뉴 이름을 실제 섹션에 매깁니다.
+  (copy.nav || []).forEach((n) => {
+    const sec = copy.sections.find((s) => '#' + s.id === n.href);
+    if (sec) { sec.nav = true; sec.navLabel = n.label; }
+  });
+  return copy;
 }

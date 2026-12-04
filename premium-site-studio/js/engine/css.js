@@ -141,7 +141,7 @@ figure{margin:0}
 .hero--full{position:relative;min-height:clamp(520px,84vh,860px);display:flex;align-items:flex-end;padding:0;overflow:hidden;background:var(--surface)}
 .hero--full .hero-bg{position:absolute;inset:0}
 .hero--full .hero-bg img{width:100%;height:100%;object-fit:cover;filter:saturate(.94)}
-.hero--full::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(12,12,10,.72) 0%,rgba(12,12,10,.28) 42%,rgba(12,12,10,.06) 72%)}
+.hero--full::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,7,.9) 0%,rgba(8,8,7,.56) 34%,rgba(8,8,7,.14) 68%,rgba(8,8,7,.34) 100%)}
 .hero--full .hero-inner{position:relative;z-index:2;width:100%;max-width:var(--max);margin:0 auto;padding:0 var(--gutter) clamp(36px,5vw,64px);color:#F6F3EC}
 .hero--full .eyebrow,.hero--full .note,.hero--full .lede{color:rgba(246,243,236,.78)}
 .hero--full .display{font-size:clamp(2.8rem,7vw,6rem);max-width:17ch}
@@ -385,7 +385,7 @@ const SKINS = {
 .hero--full .hero-foot{padding-top:24px}
 .hero--full .btn{background:transparent;color:#F6F3EC;border-color:rgba(246,243,236,.5)}
 .hero--full .btn:hover{background:#F6F3EC;border-color:#F6F3EC;color:#141210}
-.hero--full::after{background:linear-gradient(to top,rgba(10,10,9,.78) 0%,rgba(10,10,9,.24) 46%,rgba(10,10,9,0) 78%)}
+.hero--full::after{background:linear-gradient(to top,rgba(8,8,7,.9) 0%,rgba(8,8,7,.5) 40%,rgba(8,8,7,.12) 72%)}
 .sec-title{letter-spacing:-.04em;font-weight:500}
 .sec-head .sec-title{max-width:20ch}
 .gal-item img{filter:saturate(.92);transition:transform 1.4s var(--ease),filter .8s}
