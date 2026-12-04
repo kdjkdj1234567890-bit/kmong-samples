@@ -1,9 +1,9 @@
 // 실제 영상 파일로 녹화한다 — 캔버스 프레임 + Web Audio 출력.
 // 서버·ffmpeg 없이 브라우저 안에서만 처리한다(실시간 1:1 녹화).
 
-import { frameSize, totalDuration } from './model.js?v=1796395330';
-import { Player } from './player.js?v=1796395330';
-import { FORMATS } from '../data/style.js?v=1796395330';
+import { frameSize, totalDuration } from './model.js?v=1796395769';
+import { Player } from './player.js?v=1796395769';
+import { FORMATS } from '../data/style.js?v=1796395769';
 
 export function supportedFormats() {
   if (typeof MediaRecorder === 'undefined') return [];

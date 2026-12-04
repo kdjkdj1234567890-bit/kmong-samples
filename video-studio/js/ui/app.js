@@ -1,20 +1,20 @@
 // CUTROOM — 화면·상태·이벤트. 모든 편집은 브라우저 안에서 끝난다.
 
-import { PRESETS, presetById } from '../data/presets.js?v=1796395330';
+import { PRESETS, presetById } from '../data/presets.js?v=1796395769';
 import {
   ASPECTS, THEMES, LOOKS, SUBTITLES, TRANSITIONS, MOTIONS, BGM, SFX, FORMATS,
-} from '../data/style.js?v=1796395330';
-import * as M from '../engine/model.js?v=1796395330';
-import { analyze, fixAll } from '../engine/lint.js?v=1796395330';
-import { MediaRegistry } from '../engine/media.js?v=1796395330';
-import { Mixer } from '../engine/audio.js?v=1796395330';
-import { Player } from '../engine/player.js?v=1796395330';
-import { recordProject, supportedFormats } from '../engine/record.js?v=1796395330';
-import { buildScript, buildSrt, buildGuide } from '../engine/exporters.js?v=1796395330';
-import { buildStoryboard, storyboardBlob } from '../engine/storyboard.js?v=1796395330';
-import { buildShopProject, shopAdvice, HOOK_STYLES } from '../engine/shop.js?v=1796395330';
-import { buildCoupangShorts, buildCoupangKit, linkStatus, COUPANG_TOP5, AFFILIATE_ID } from '../engine/coupang.js?v=1796395330';
-import { makeZip } from '../engine/zip.js?v=1796395330';
+} from '../data/style.js?v=1796395769';
+import * as M from '../engine/model.js?v=1796395769';
+import { analyze, fixAll } from '../engine/lint.js?v=1796395769';
+import { MediaRegistry } from '../engine/media.js?v=1796395769';
+import { Mixer } from '../engine/audio.js?v=1796395769';
+import { Player } from '../engine/player.js?v=1796395769';
+import { recordProject, supportedFormats } from '../engine/record.js?v=1796395769';
+import { buildScript, buildSrt, buildGuide } from '../engine/exporters.js?v=1796395769';
+import { buildStoryboard, storyboardBlob } from '../engine/storyboard.js?v=1796395769';
+import { buildShopProject, shopAdvice, HOOK_STYLES } from '../engine/shop.js?v=1796395769';
+import { buildCoupangShorts, buildCoupangKit, linkStatus, COUPANG_TOP5, AFFILIATE_ID } from '../engine/coupang.js?v=1796395769';
+import { makeZip } from '../engine/zip.js?v=1796395769';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -986,7 +986,7 @@ async function frameBlob() {
   const canvas = document.createElement('canvas');
   canvas.width = size.w;
   canvas.height = size.h;
-  const { drawFrame } = await import('../engine/render.js?v=1796395330');
+  const { drawFrame } = await import('../engine/render.js?v=1796395769');
   drawFrame(canvas.getContext('2d'), proj, state.player.time, { media: state.media, W: size.w, H: size.h });
   return new Promise((res) => canvas.toBlob((b) => res(b), 'image/png'));
 }
@@ -1055,6 +1055,7 @@ function fillShopFields(p) {
     hookStyle: p.hookStyle || 'situation',
     tags: p.tags || [],
     topId: p.id,
+    link: p.linkUrl || '',
   });
   $('#shopProduct').value = p.product;
   $('#shopPain').value = p.pain;
@@ -1062,9 +1063,15 @@ function fillShopFields(p) {
   $('#shopPrice').value = p.price;
   $('#shopBenefit').value = p.benefit;
   $('#shopComment').value = p.comment;
+  $('#shopLink').value = p.linkUrl || '';
+  const note = $('#shopLinkNote');
+  if (note) {
+    const st = linkStatus(p.linkUrl || '');
+    note.textContent = p.linkUrl ? `${st.note} 링크 판매가 ${p.linkPrice || ''}`.trim() : st.note;
+    note.className = `fine ${st.ok ? 'fine--ok' : 'fine--warn'}`;
+  }
   $$('#shopStyle button').forEach((b) => b.classList.toggle('on', b.dataset.v === state.shop.hookStyle));
   $$('#shopTop5 button').forEach((b) => b.classList.toggle('on', b.dataset.id === p.id));
-  if (p.url) $('#shopProduct').title = p.url;
 }
 
 function shopPayload() {

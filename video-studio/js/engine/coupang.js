@@ -4,8 +4,8 @@
 // 원칙: 문장을 지어내지 않는다. 사용자가 넣은 사실(상품명·가격·불편·장점)만 배치하고,
 // 훅의 꼬리 한 줄만 톤 뱅크에서 고른다. 상품명에 없는 스펙은 쓰지 않는다.
 
-import { makeClip, newId } from './model.js?v=1796395330';
-import { AFFILIATE_ID, DISCLOSURE, COUPANG_TOP5, topById } from '../data/coupang-top5.js?v=1796395330';
+import { makeClip, newId } from './model.js?v=1796395769';
+import { AFFILIATE_ID, DISCLOSURE, COUPANG_TOP5, topById } from '../data/coupang-top5.js?v=1796395769';
 
 export { AFFILIATE_ID, DISCLOSURE, COUPANG_TOP5, topById };
 
@@ -99,7 +99,7 @@ export function buildCoupangShorts(input = {}) {
       name: input.photoName || product,
       kicker: product,
       title: p1,
-      caption: price,
+      caption: '',
       voice: `${product}입니다.`,
       dur: d[2],
       motion: 'zoom-in',
@@ -109,7 +109,7 @@ export function buildCoupangShorts(input = {}) {
     clips.push(makeClip('card', {
       kicker: '제품',
       title: product,
-      caption: p1,
+      caption: '',
       voice: `${product}입니다.`,
       dur: d[2],
       transition: 'fade',
@@ -153,7 +153,7 @@ export function buildCoupangShorts(input = {}) {
     kicker: '가격',
     title: price || '가격을 적으십시오',
     caption: benefit,
-    voice: [price, benefit].filter(Boolean).join('. '),
+    voice: [price, benefit.replace(/·/g, ',')].filter(Boolean).join('. '),
     dur: d[5],
     transition: 'fade',
   }));
@@ -227,7 +227,8 @@ export function buildCoupangKit(input = {}, proj = null) {
     return `${m}:${r < 10 ? '0' : ''}${r.toFixed(1)}`;
   };
 
-  const title = `${pain ? pain.replace(/[.?]$/, '') : product} — ${product} ${price}`.trim();
+  const shortName = String(input.short || '').trim() || product;
+  const title = `${pain ? pain.replace(/[.?]$/, '') : shortName} — ${shortName} ${price}`.trim();
   const commentBlock = [comment || '링크는 고정댓글에 있습니다.', link].filter(Boolean).join('\n');
   const hashtags = ['쿠팡추천', ...tags, '쇼핑쇼츠'].filter(Boolean).map((x) => `#${String(x).replace(/^#/, '')}`).join(' ');
 
