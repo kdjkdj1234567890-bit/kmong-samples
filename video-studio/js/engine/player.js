@@ -1,8 +1,8 @@
 // 재생 엔진 — 미리보기와 내보내기가 같은 시계·같은 렌더러를 쓴다.
 
-import { locate, totalDuration, clamp } from './model.js?v=1796392286';
-import { drawFrame } from './render.js?v=1796392286';
-import { frameSize } from './model.js?v=1796392286';
+import { locate, totalDuration, clamp } from './model.js?v=1796392299';
+import { drawFrame } from './render.js?v=1796392299';
+import { frameSize } from './model.js?v=1796392299';
 
 export class Player {
   constructor({ getProject, media, mixer, canvas, size, onTick, onEnd }) {

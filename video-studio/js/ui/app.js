@@ -1,19 +1,19 @@
 // CUTROOM — 화면·상태·이벤트. 모든 편집은 브라우저 안에서 끝난다.
 
-import { PRESETS, presetById } from '../data/presets.js?v=1796392286';
+import { PRESETS, presetById } from '../data/presets.js?v=1796392299';
 import {
   ASPECTS, THEMES, LOOKS, SUBTITLES, TRANSITIONS, MOTIONS, BGM, SFX, FORMATS,
-} from '../data/style.js?v=1796392286';
-import * as M from '../engine/model.js?v=1796392286';
-import { analyze, fixAll } from '../engine/lint.js?v=1796392286';
-import { MediaRegistry } from '../engine/media.js?v=1796392286';
-import { Mixer } from '../engine/audio.js?v=1796392286';
-import { Player } from '../engine/player.js?v=1796392286';
-import { recordProject, supportedFormats } from '../engine/record.js?v=1796392286';
-import { buildScript, buildSrt, buildGuide } from '../engine/exporters.js?v=1796392286';
-import { buildStoryboard, storyboardBlob } from '../engine/storyboard.js?v=1796392286';
-import { buildShopProject, shopAdvice, HOOK_STYLES } from '../engine/shop.js?v=1796392286';
-import { makeZip } from '../engine/zip.js?v=1796392286';
+} from '../data/style.js?v=1796392299';
+import * as M from '../engine/model.js?v=1796392299';
+import { analyze, fixAll } from '../engine/lint.js?v=1796392299';
+import { MediaRegistry } from '../engine/media.js?v=1796392299';
+import { Mixer } from '../engine/audio.js?v=1796392299';
+import { Player } from '../engine/player.js?v=1796392299';
+import { recordProject, supportedFormats } from '../engine/record.js?v=1796392299';
+import { buildScript, buildSrt, buildGuide } from '../engine/exporters.js?v=1796392299';
+import { buildStoryboard, storyboardBlob } from '../engine/storyboard.js?v=1796392299';
+import { buildShopProject, shopAdvice, HOOK_STYLES } from '../engine/shop.js?v=1796392299';
+import { makeZip } from '../engine/zip.js?v=1796392299';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -937,7 +937,7 @@ async function frameBlob() {
   const canvas = document.createElement('canvas');
   canvas.width = size.w;
   canvas.height = size.h;
-  const { drawFrame } = await import('../engine/render.js?v=1796392286');
+  const { drawFrame } = await import('../engine/render.js?v=1796392299');
   drawFrame(canvas.getContext('2d'), proj, state.player.time, { media: state.media, W: size.w, H: size.h });
   return new Promise((res) => canvas.toBlob((b) => res(b), 'image/png'));
 }

@@ -2,7 +2,7 @@
 // 문장은 새로 창작하지 않는다. 사용자가 쓴 사실(불편·해결·가격·CTA)만 배치하고,
 // 훅의 꼬리 한 줄만 검증된 톤 뱅크에서 고른다(광고 문구처럼 과장하지 않는다).
 
-import { makeClip, newId } from './model.js?v=1796392286';
+import { makeClip, newId } from './model.js?v=1796392299';
 
 const TAILS = {
   situation: ['매일 반복됩니다', '닦아도 그대로입니다', '익숙해져서 넘겼습니다', '그때마다 손이 갑니다'],
