@@ -132,7 +132,7 @@ window.CareApp = (function () {
           <tbody>${rows || '<tr><td colspan="5" style="text-align:center; color:#8a8276">기록 없음</td></tr>'}</tbody>
         </table>
         <div class="note-box"><b>인계 및 특이사항</b>${esc(rec.summary)}</div>
-        <div class="note-box"><b>확인</b>${rec.alerts.length ? '보고가 필요한 항목은 간호사·시설장에게 구두 보고 후 보호자에게 안내하였습니다.' : '당일 특이사항 없이 안정적으로 지내셨습니다.'} 기록 내용은 실제 상황과 대조하여 확인 바랍니다.</div>
+        <div class="note-box"><b>확인</b>${rec.alerts.length ? '보고가 필요한 항목은 간호사·시설장에게 구두 보고 후 보호자에게 안내하였습니다.' : rec.watches.length ? '관찰이 필요한 항목은 다음 근무조에 인계하였습니다.' : '검사·투약 외 특이사항 없이 안정적으로 지내셨습니다.'} 기록 내용은 실제 상황과 대조하여 확인 바랍니다.</div>
         <div class="sign">
           <div><b>${esc(m.writer || '')}</b>요양보호사 · 사회복지사</div>
           <div><b>&nbsp;</b>시설장 확인</div>
