@@ -1,0 +1,105 @@
+// 2026-12-04 23:40(KST) 쿠팡 골드박스 화면에서 직접 확인한 상품 5종.
+// 가격·리뷰 수·판매율은 그 시점의 화면 값이다. 골드박스 특가는 시간이 지나면 끝나므로
+// 영상을 올리기 전에 상품 페이지에서 가격을 다시 확인한다.
+// 상품명에 없는 스펙(소재 성능·인증·수치)은 여기에 쓰지 않는다. 확인한 것만 적는다.
+
+export const AFFILIATE_ID = 'AF8190279';
+
+export const DISCLOSURE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
+
+export const COUPANG_TOP5 = [
+  {
+    id: 'rumutong',
+    label: '부모님 운동화',
+    product: '르무통 버디 발 편한 메리노울 운동화',
+    short: '르무통 메리노울 운동화',
+    price: '118,100원',
+    was: '149,000원',
+    benefit: 'WOW 할인가 104,900원 · 리뷰 8,161개',
+    category: '패션 · 신발',
+    reviews: 8161,
+    url: 'https://www.coupang.com/vp/products/7821881474?itemId=26676444568&vendorItemId=88846135453',
+    pain: '부모님 신발이 무거우면 외출이 줄어듭니다',
+    points: ['메리노울 소재 모델', '발 편한 착화감을 내건 제품', '리뷰 8,161개'],
+    hook: '부모님 신발장, 아직 무거운 구두인가요',
+    comment: '부모님 신발 고민이면 여기 → 르무통 버디 메리노울 (골드박스 118,100원)',
+    tags: ['부모님선물', '메리노울운동화', '효도템'],
+    hookStyle: 'question',
+  },
+  {
+    id: 'electric-blanket',
+    label: '겨울 전기요',
+    product: 'HanilMedical 탄소열선 고급 전기요 HL-S210',
+    short: '한일의료기 탄소열선 전기요',
+    price: '34,900원',
+    was: '99,000원',
+    benefit: '64% 할인 · WOW 가입 쿠폰가 20,900원 · 리뷰 2,432개',
+    category: '가전 · 계절가전',
+    reviews: 2432,
+    url: 'https://www.coupang.com/vp/products/9031393669?itemId=26490844389&vendorItemId=93526695832',
+    pain: '겨울 밤에 발이 시려 잠을 설칩니다',
+    points: ['탄소열선 방식', '싱글 100 × 180cm', '리뷰 2,432개'],
+    hook: '전기요는 두꺼운 것보다 선이 중요합니다',
+    comment: '밤에 발 시린 분들 → 한일의료기 탄소열선 전기요 (골드박스 34,900원)',
+    tags: ['전기요추천', '겨울침구', '부모님효도'],
+    hookStyle: 'situation',
+  },
+  {
+    id: 'denture-clean',
+    label: '틀니 세정제',
+    product: '동아제약 클리덴트 퀵 정 틀니세정제 108개입',
+    short: '클리덴트 틀니세정제 108개입',
+    price: '15,800원',
+    was: '18,000원',
+    benefit: 'WOW 가입 쿠폰가 6,010원 · 리뷰 9,999개 이상',
+    category: '생활 · 구강용품',
+    reviews: 9999,
+    url: 'https://www.coupang.com/vp/products/128647456?itemId=23972620042&vendorItemId=90993960997',
+    pain: '틀니 쓰시는 부모님, 매일 세정이 번거롭습니다',
+    points: ['108개입 대용량', '동아제약 제품', '리뷰 9,999개 이상'],
+    hook: '틀니 세정, 손으로 문지르고 계시죠',
+    comment: '부모님 틀니 세정 → 클리덴트 108개입 (골드박스 15,800원)',
+    tags: ['틀니세정제', '부모님효도템', '생활용품추천'],
+    hookStyle: 'question',
+  },
+  {
+    id: 'air-purifier',
+    label: '공기청정기',
+    product: '쿠쿠 W8300 공기청정기 AC-28W20FWS',
+    short: '쿠쿠 W8300 공기청정기',
+    price: '293,020원',
+    was: '',
+    benefit: '96.8㎡ 커버 · WOW 가입 쿠폰가 175,010원 · 리뷰 2,277개',
+    category: '가전 · 생활가전',
+    reviews: 2277,
+    url: 'https://www.coupang.com/vp/products/2305830613?itemId=3974357873&vendorItemId=71958694734',
+    pain: '환기 못 하는 겨울, 집 안 공기가 답답합니다',
+    points: ['96.8㎡ 커버 모델', '쿠쿠 W8300 라인', '리뷰 2,277개'],
+    hook: '겨울에 창문 못 열면, 공기는 그대로 갇힙니다',
+    comment: '겨울 실내 공기 → 쿠쿠 W8300 96.8㎡ (쿠팡 293,020원)',
+    tags: ['공기청정기', '쿠쿠', '겨울가전'],
+    hookStyle: 'situation',
+  },
+  {
+    id: 'capsule-detergent',
+    label: '캡슐세제',
+    product: '퍼실 디스크 파워 초미세세탁 캡슐세제 26개입',
+    short: '퍼실 디스크 캡슐세제 26개입',
+    price: '16,000원',
+    was: '32,900원',
+    benefit: '51% 할인 · 1개입 615원 · WOW 가입 쿠폰가 7,200원 · 리뷰 1,208개',
+    category: '생활 · 세제',
+    reviews: 1208,
+    url: 'https://www.coupang.com/vp/products/9774352220?itemId=29259081175&vendorItemId=96154960352',
+    pain: '세제 계량하다 흘리고, 통은 늘 자리를 차지합니다',
+    points: ['26개입 1개입 615원', '초미세세탁 캡슐', '리뷰 1,208개'],
+    hook: '세제통 치우는 데 지쳤다면',
+    comment: '세제 계량 끝 → 퍼실 디스크 26개입 (골드박스 16,000원)',
+    tags: ['캡슐세제', '퍼실', '생활필수품'],
+    hookStyle: 'number',
+  },
+];
+
+export function topById(id) {
+  return COUPANG_TOP5.find((p) => p.id === id) || null;
+}

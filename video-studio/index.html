@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Serif+KR:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=1796393245">
+<link rel="stylesheet" href="assets/app.css?v=1796395330">
 </head>
 <body>
 <div class="app">
@@ -49,15 +49,25 @@
 
           <div class="shop" id="shopBuilder">
             <div class="block-head">
-              <span class="block-title">쇼핑 숏츠 · 제휴 상품</span>
-              <span class="hint">훅 → 제품 → 해결 → 가격 → CTA</span>
+              <span class="block-title">쿠팡 파트너스 · 쇼핑 숏츠</span>
+              <span class="hint">훅 → 공감 → 제품 → 해결 → 가격 → 고정댓글</span>
             </div>
-            <div class="field"><label>제품명</label><input id="shopProduct" type="text" placeholder="실리콘 배수 트랩" autocomplete="off"></div>
-            <div class="field"><label>핵심 불편 (1줄)</label><input id="shopPain" type="text" placeholder="샤워 끝나면 욕실 바닥이 늘 젖어 있다" autocomplete="off"></div>
-            <div class="field"><label>해결 포인트 (쉼표 또는 줄바꿈)</label><textarea id="shopSolution" rows="2" placeholder="배수 역류 차단, 30초 설치, 물때 방지"></textarea></div>
+
+            <div class="top5" id="shopTop5" aria-label="오늘 확인한 쿠팡 상품"></div>
+
+            <div class="field"><label>제품명</label><input id="shopProduct" type="text" placeholder="르무통 버디 메리노울 운동화" autocomplete="off"></div>
+            <div class="field"><label>핵심 불편 (1줄)</label><input id="shopPain" type="text" placeholder="부모님 신발이 무거우면 외출이 줄어듭니다" autocomplete="off"></div>
+            <div class="field"><label>핵심 장점 3줄 (쉼표 또는 줄바꿈)</label><textarea id="shopSolution" rows="2" placeholder="메리노울 소재, 발 편한 착화감, 리뷰 8,161개"></textarea></div>
             <div class="row2">
-              <div class="field"><label>가격 / 혜택</label><input id="shopPrice" type="text" placeholder="12,900원 / 2개 묶음" autocomplete="off"></div>
-              <div class="field"><label>CTA</label><input id="shopCta" type="text" placeholder="프로필 링크에서 확인" autocomplete="off"></div>
+              <div class="field"><label>가격</label><input id="shopPrice" type="text" placeholder="118,100원" autocomplete="off"></div>
+              <div class="field"><label>혜택 · 마감</label><input id="shopBenefit" type="text" placeholder="WOW 104,900원 · 리뷰 8,161" autocomplete="off"></div>
+            </div>
+            <div class="field"><label>파트너스 링크 <b class="tag">수수료</b></label><input id="shopLink" type="text" placeholder="https://link.coupang.com/a/..." autocomplete="off"></div>
+            <p class="fine fine--warn" id="shopLinkNote">상품 URL을 그대로 넣으면 수수료가 잡히지 않습니다. 파트너스 대시보드에서 링크를 만들어 붙이십시오.</p>
+            <div class="field"><label>고정댓글 (비우면 링크로 자동 작성)</label><input id="shopComment" type="text" placeholder="부모님 신발 고민이면 여기 → 골드박스 118,100원" autocomplete="off"></div>
+            <div class="row2">
+              <div class="field"><label>CTA</label><input id="shopCta" type="text" placeholder="고정댓글 링크에서 확인" autocomplete="off"></div>
+              <div class="field"><label>계정 표기 (선택)</label><input id="shopHandle" type="text" placeholder="@9999_polesofmoney" autocomplete="off"></div>
             </div>
             <div class="shop-foot">
               <div class="seg seg-3" id="shopStyle">
@@ -65,13 +75,32 @@
                 <button type="button" data-act="shop-style" data-v="question">질문형</button>
                 <button type="button" data-act="shop-style" data-v="number">수치형</button>
               </div>
+              <div class="seg seg-3" id="shopTarget">
+                <button type="button" data-act="shop-target" data-v="18">18초<i>SHORT</i></button>
+                <button type="button" data-act="shop-target" data-v="21" class="on">21초<i>기본</i></button>
+                <button type="button" data-act="shop-target" data-v="24">24초<i>여유</i></button>
+              </div>
               <div class="shop-row">
                 <input type="file" id="shopPhoto" accept="image/*" hidden>
                 <button class="mini-btn" type="button" data-act="shop-photo" id="shopPhotoBtn">제품 사진 (선택)</button>
+                <button class="mini-btn" type="button" data-act="shop-script">대본만 보기</button>
                 <button class="btn btn--sm" type="button" data-act="shop-build">대본 · 영상 만들기</button>
               </div>
             </div>
-            <p class="fine">불편 한 줄이 첫 1~3초에 그대로 나갑니다. 만든 뒤 컷·사진·가격만 고치면 그대로 납품할 수 있습니다.</p>
+            <p class="fine">불편 한 줄이 첫 3초에 그대로 나갑니다. 상품명에 없는 스펙은 자동으로 넣지 않습니다. 만든 뒤 컷·사진·가격만 고치면 그대로 올릴 수 있습니다.</p>
+
+            <div class="kit" id="shopKit" hidden>
+              <div class="block-head">
+                <span class="block-title">대본 · 고정댓글</span>
+                <span class="hint" id="shopKitMeta"></span>
+              </div>
+              <pre id="shopKitText"></pre>
+              <div class="shop-row">
+                <button class="mini-btn" type="button" data-act="shop-copy">대본 복사</button>
+                <button class="mini-btn" type="button" data-act="shop-copy-comment">고정댓글만 복사</button>
+                <button class="mini-btn" type="button" data-act="shop-txt">TXT 내려받기</button>
+              </div>
+            </div>
           </div>
 
           <div class="preset-grid" id="presetGrid"></div>
@@ -202,6 +231,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/ui/app.js?v=1796393245"></script>
+<script type="module" src="js/ui/app.js?v=1796395330"></script>
 </body>
 </html>

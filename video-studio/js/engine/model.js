@@ -1,7 +1,7 @@
 // 타임라인 모델 — 프로젝트/클립 생성, 길이 계산, 자르기·나누기·순서 변경.
 // 모든 시간 단위는 초(second), 소수 첫째 자리까지 다룬다.
 
-import { ASPECTS } from '../data/style.js?v=1796393245';
+import { ASPECTS } from '../data/style.js?v=1796395330';
 
 let seq = 0;
 export const newId = (p = 'c') => `${p}${(++seq).toString(36)}${Math.random().toString(36).slice(2, 5)}`;

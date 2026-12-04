@@ -1,7 +1,7 @@
 // 대본(script.txt) · 자막(SRT) · 편집 가이드(md) · 썸네일 — 납품에 같이 나가는 문서.
 
-import { clipDuration, timeline, totalDuration, formatTime, srtTime } from './model.js?v=1796393245';
-import { THEMES, LOOKS, SUBTITLES, BGM, MOTIONS, TRANSITIONS, ASPECTS } from '../data/style.js?v=1796393245';
+import { clipDuration, timeline, totalDuration, formatTime, srtTime } from './model.js?v=1796395330';
+import { THEMES, LOOKS, SUBTITLES, BGM, MOTIONS, TRANSITIONS, ASPECTS } from '../data/style.js?v=1796395330';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 

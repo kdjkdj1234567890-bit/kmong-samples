@@ -1,19 +1,20 @@
 // CUTROOM — 화면·상태·이벤트. 모든 편집은 브라우저 안에서 끝난다.
 
-import { PRESETS, presetById } from '../data/presets.js?v=1796393245';
+import { PRESETS, presetById } from '../data/presets.js?v=1796395330';
 import {
   ASPECTS, THEMES, LOOKS, SUBTITLES, TRANSITIONS, MOTIONS, BGM, SFX, FORMATS,
-} from '../data/style.js?v=1796393245';
-import * as M from '../engine/model.js?v=1796393245';
-import { analyze, fixAll } from '../engine/lint.js?v=1796393245';
-import { MediaRegistry } from '../engine/media.js?v=1796393245';
-import { Mixer } from '../engine/audio.js?v=1796393245';
-import { Player } from '../engine/player.js?v=1796393245';
-import { recordProject, supportedFormats } from '../engine/record.js?v=1796393245';
-import { buildScript, buildSrt, buildGuide } from '../engine/exporters.js?v=1796393245';
-import { buildStoryboard, storyboardBlob } from '../engine/storyboard.js?v=1796393245';
-import { buildShopProject, shopAdvice, HOOK_STYLES } from '../engine/shop.js?v=1796393245';
-import { makeZip } from '../engine/zip.js?v=1796393245';
+} from '../data/style.js?v=1796395330';
+import * as M from '../engine/model.js?v=1796395330';
+import { analyze, fixAll } from '../engine/lint.js?v=1796395330';
+import { MediaRegistry } from '../engine/media.js?v=1796395330';
+import { Mixer } from '../engine/audio.js?v=1796395330';
+import { Player } from '../engine/player.js?v=1796395330';
+import { recordProject, supportedFormats } from '../engine/record.js?v=1796395330';
+import { buildScript, buildSrt, buildGuide } from '../engine/exporters.js?v=1796395330';
+import { buildStoryboard, storyboardBlob } from '../engine/storyboard.js?v=1796395330';
+import { buildShopProject, shopAdvice, HOOK_STYLES } from '../engine/shop.js?v=1796395330';
+import { buildCoupangShorts, buildCoupangKit, linkStatus, COUPANG_TOP5, AFFILIATE_ID } from '../engine/coupang.js?v=1796395330';
+import { makeZip } from '../engine/zip.js?v=1796395330';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -36,7 +37,7 @@ const state = {
   recording: null,
   busy: false,
   uploadFresh: false,
-  shop: { product: '', pain: '', solution: '', price: '', cta: '', hookStyle: 'situation', photoFile: null },
+  shop: { product: '', pain: '', solution: '', price: '', benefit: '', link: '', comment: '', cta: '', handle: '', hook: '', hookStyle: 'situation', targetSec: 21, photoFile: null, topId: '' },
 };
 
 // ── 부트 ──────────────────────────────────────────────────
@@ -53,6 +54,7 @@ function boot() {
   state.exportFormat = supportedFormats().find((m) => m.startsWith('video/mp4')) || supportedFormats()[0] || null;
 
   buildPresetGrid();
+  buildTop5();
   bindEvents();
   setStep('start');
   restoreFromHash();
@@ -984,7 +986,7 @@ async function frameBlob() {
   const canvas = document.createElement('canvas');
   canvas.width = size.w;
   canvas.height = size.h;
-  const { drawFrame } = await import('../engine/render.js?v=1796393245');
+  const { drawFrame } = await import('../engine/render.js?v=1796395330');
   drawFrame(canvas.getContext('2d'), proj, state.player.time, { media: state.media, W: size.w, H: size.h });
   return new Promise((res) => canvas.toBlob((b) => res(b), 'image/png'));
 }
@@ -1031,7 +1033,56 @@ function serializeProject(proj) {
 }
 
 // ── 공유 ──────────────────────────────────────────────────
-async function buildShopFromForm() {
+// ── 쿠팡 파트너스 원스톱 ──────────────────────────────────
+function buildTop5() {
+  const host = $('#shopTop5');
+  if (!host) return;
+  host.innerHTML = COUPANG_TOP5.map((p) => `
+    <button type="button" data-act="shop-fill" data-id="${esc(p.id)}" title="${esc(p.product)}">
+      <b>${esc(p.label)}</b><span>${esc(p.price)}</span>
+    </button>`).join('');
+}
+
+function fillShopFields(p) {
+  Object.assign(state.shop, {
+    product: p.product,
+    pain: p.pain,
+    solution: p.points.join(', '),
+    price: p.price,
+    benefit: p.benefit,
+    comment: p.comment,
+    hook: p.hook,
+    hookStyle: p.hookStyle || 'situation',
+    tags: p.tags || [],
+    topId: p.id,
+  });
+  $('#shopProduct').value = p.product;
+  $('#shopPain').value = p.pain;
+  $('#shopSolution').value = p.points.join(', ');
+  $('#shopPrice').value = p.price;
+  $('#shopBenefit').value = p.benefit;
+  $('#shopComment').value = p.comment;
+  $$('#shopStyle button').forEach((b) => b.classList.toggle('on', b.dataset.v === state.shop.hookStyle));
+  $$('#shopTop5 button').forEach((b) => b.classList.toggle('on', b.dataset.id === p.id));
+  if (p.url) $('#shopProduct').title = p.url;
+}
+
+function shopPayload() {
+  return { ...state.shop, partnerId: AFFILIATE_ID };
+}
+
+function renderKit() {
+  const host = $('#shopKit');
+  const pre = $('#shopKitText');
+  if (!host || !pre) return;
+  const kit = state.shopKit;
+  if (!kit) { host.hidden = true; pre.textContent = ''; return; }
+  host.hidden = false;
+  $('#shopKitMeta').textContent = `${kit.total.toFixed(1)}초 · 컷 ${kit.rows.length}개 · ${kit.linkStatus.ok ? '파트너스 링크 확인' : '링크 확인 필요'}`;
+  pre.textContent = kit.text;
+}
+
+async function buildCoupangFromForm() {
   const s = state.shop;
   if (!s.product.trim() || !s.pain.trim()) {
     toast('제품명과 핵심 불편 한 줄은 필요합니다');
@@ -1044,11 +1095,35 @@ async function buildShopFromForm() {
     photoSrc = rec.url;
     photoName = s.photoFile.name;
   }
-  const proj = buildShopProject(s, { photoSrc, photoName, theme: 'dark', look: 'film', bgm: 'pulse' });
+  const proj = buildCoupangShorts({ ...shopPayload(), photoSrc, photoName });
   stopPlayback();
   await setProject(proj);
+  state.shopKit = buildCoupangKit(shopPayload(), proj);
+  renderKit();
   setStep('edit');
-  toast('쇼핑 숏츠 대본을 만들었습니다 · 컷을 고쳐 보십시오');
+  toast(`쇼핑 숏츠 ${proj.clips.length}컷 · ${fmt(M.totalDuration(proj))} · 대본 완성`);
+}
+
+function previewKit() {
+  if (!state.shop.product.trim()) { toast('제품명을 먼저 넣으십시오'); return; }
+  state.shopKit = buildCoupangKit(shopPayload());
+  renderKit();
+  $('#shopKit')?.scrollIntoView({ block: 'nearest' });
+  toast('대본을 만들었습니다 · 영상은 "대본 · 영상 만들기"');
+}
+
+async function copyText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(okMsg);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast(okMsg); } catch { toast('복사가 막혔습니다'); }
+    ta.remove();
+  }
 }
 
 async function copyShareLink() {
@@ -1145,11 +1220,23 @@ function bindEvents() {
       const btn = $('#shopPhotoBtn');
       if (btn) btn.textContent = el.files[0] ? `사진: ${el.files[0].name.slice(0, 18)}` : '제품 사진 (선택)';
     }
-    if (el.id === 'shopProduct') state.shop.product = el.value;
+    if (el.id === 'shopProduct') { state.shop.product = el.value; state.shop.topId = ''; }
     if (el.id === 'shopPain') state.shop.pain = el.value;
     if (el.id === 'shopSolution') state.shop.solution = el.value;
     if (el.id === 'shopPrice') state.shop.price = el.value;
+    if (el.id === 'shopBenefit') state.shop.benefit = el.value;
+    if (el.id === 'shopComment') state.shop.comment = el.value;
+    if (el.id === 'shopHandle') state.shop.handle = el.value;
     if (el.id === 'shopCta') state.shop.cta = el.value;
+    if (el.id === 'shopLink') {
+      state.shop.link = el.value;
+      const st = linkStatus(el.value);
+      const note = $('#shopLinkNote');
+      if (note) {
+        note.textContent = st.note;
+        note.className = `fine ${st.ok ? 'fine--ok' : 'fine--warn'}`;
+      }
+    }
   });
 
   $('#projectName').addEventListener('input', (e) => {
@@ -1524,11 +1611,40 @@ async function onAct(act, el, ev) {
       state.shop.hookStyle = el.dataset.v;
       $$('#shopStyle button').forEach((b) => b.classList.toggle('on', b.dataset.v === el.dataset.v));
       break;
+    case 'shop-target':
+      state.shop.targetSec = Number(el.dataset.v) || 21;
+      $$('#shopTarget button').forEach((b) => b.classList.toggle('on', b.dataset.v === el.dataset.v));
+      break;
+    case 'shop-fill': {
+      const p = COUPANG_TOP5.find((x) => x.id === el.dataset.id);
+      if (!p) break;
+      fillShopFields(p);
+      toast(`${p.label} 불러왔습니다 · ${p.price}`);
+      break;
+    }
+    case 'shop-script':
+      previewKit();
+      break;
+    case 'shop-copy':
+      if (state.shopKit) await copyText(state.shopKit.text, '대본을 복사했습니다');
+      else toast('먼저 대본을 만드십시오');
+      break;
+    case 'shop-copy-comment': {
+      if (!state.shopKit) { toast('먼저 대본을 만드십시오'); break; }
+      const kit = state.shopKit;
+      const body = [kit.comment, state.shop.link].filter(Boolean).join('\n');
+      await copyText(body, '고정댓글을 복사했습니다');
+      break;
+    }
+    case 'shop-txt':
+      if (state.shopKit) downloadText(state.shopKit.text, `${(state.shop.product || '쿠팡쇼핑쇼츠').replace(/[^\w가-힣]+/g, '-')}-대본.txt`);
+      else toast('먼저 대본을 만드십시오');
+      break;
     case 'shop-photo':
       $('#shopPhoto').click();
       break;
     case 'shop-build':
-      await buildShopFromForm();
+      await buildCoupangFromForm();
       break;
     default:
       break;
