@@ -775,6 +775,17 @@ const CLIENT_NOTE = {
   talk: '낮은 텐션의 로파이. 말소리를 덮지 않습니다.',
 };
 
+async function makeClientBuf(id, cAudio, store) {
+  if (store.has(id)) return store.get(id);
+  const p = getPreset(id);
+  const song = buildSong(p, { mode: 'broadcast', seed: 'sig', variant: 1 });
+  const ev = applyHumanize(song, { timing: 0.72, vel: 0.66, swing: 0.7 }, 'sig:1');
+  const res = await renderMix(song, ev, { sampleRate: 44100, targetLufs: -10, seed: 'sig:1' });
+  const buf = toAudioBuffer(cAudio, res.channels, res.sampleRate);
+  store.set(id, buf);
+  return buf;
+}
+
 function hydrateClient() {
   document.getElementById('studio').hidden = true;
   document.body.classList.add('is-client');
@@ -813,14 +824,15 @@ function hydrateClient() {
 
       let buf = cBufs.get(id);
       if (!buf) {
+        const cc = card.querySelector('.cc');
+        const keep = cc.textContent;
+        cc.textContent = '비트 만드는 중… (5초)';
+        cc.style.color = '#D8A24A';
         btn.classList.add('on');
-        btn.style.opacity = '.5';
-        const p = getPreset(id);
-        const song = buildSong(p, { mode: 'broadcast', seed: 'sig', variant: 1 });
-        const ev = applyHumanize(song, { timing: 0.62, vel: 0.58, swing: 0.7 }, 'sig:1');
-        const res = await renderMix(song, ev, { sampleRate: 44100, targetLufs: -10, seed: 'sig:1' });
-        buf = toAudioBuffer(cAudio, res.channels, res.sampleRate);
-        cBufs.set(id, buf);
+        btn.style.opacity = '.4';
+        buf = await makeClientBuf(id, cAudio, cBufs);
+        cc.textContent = keep;
+        cc.style.color = '';
         btn.style.opacity = '';
       }
       const src = cAudio.createBufferSource();
@@ -833,6 +845,12 @@ function hydrateClient() {
       src.onended = () => { btn.classList.remove('on'); };
     });
   });
+
+  // 첫 카드는 미리 만들어 둔다 — 링크 받은 BJ가 누르면 바로 소리 나게
+  setTimeout(async () => {
+    if (!cAudio) cAudio = new (window.AudioContext || window.webkitAudioContext)();
+    try { await makeClientBuf('cam', cAudio, cBufs); } catch (e) { /* ignore */ }
+  }, 1200);
 }
 
 // ── 시작 ────────────────────────────────────
