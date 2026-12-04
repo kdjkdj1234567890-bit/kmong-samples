@@ -82,7 +82,7 @@ function renderHero(sec, doc, editable) {
   <div class="hero-band">
     <div class="wrap">
       <img src="${attr(sec.image)}" alt="${attr(sec.imageAlt || '')}" loading="eager"${e('image')}>
-      <div class="hero-caption"><span class="note">${fmt(sec.caption || sec.note || '')}</span><span class="note">${esc(doc.brand.domain)}</span></div>
+      <div class="hero-caption"><span class="note">${fmt(sec.caption || '')}</span><span class="note">${esc(doc.brand.domain)}</span></div>
     </div>
   </div>
 </section>`;

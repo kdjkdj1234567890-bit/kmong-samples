@@ -189,15 +189,11 @@ em{font-style:normal;color:var(--accent)}
 .index-row .m{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);text-align:right;padding-top:8px}
 
 /* ── 갤러리 ────────────────────────────────────────────── */
-.gallery{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(16px,2.4vw,34px)}
-.gal-item{grid-column:span 6}
-.gal-item:nth-child(4n+1){grid-column:span 7}
-.gal-item:nth-child(4n+2){grid-column:span 5;padding-top:clamp(24px,5vw,90px)}
-.gal-item:nth-child(4n+3){grid-column:span 5}
-.gal-item:nth-child(4n+4){grid-column:span 7;padding-top:clamp(24px,5vw,90px)}
+.gallery{columns:2;column-gap:clamp(16px,2.4vw,34px)}
+.gal-item{break-inside:avoid;margin-bottom:clamp(22px,3vw,44px)}
 .gal-item figure{position:relative;overflow:hidden;background:var(--surface)}
 .gal-item img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform 1.2s var(--ease),filter .6s}
-.gal-item:nth-child(4n+2) img,.gal-item:nth-child(4n+3) img{aspect-ratio:3/4}
+.gal-item:nth-child(2n) img{aspect-ratio:3/4}
 .gal-item:hover img{transform:scale(1.025)}
 .gal-cap{display:flex;justify-content:space-between;gap:18px;padding-top:12px;margin-top:14px;border-top:1px solid var(--line)}
 .gal-cap .c{font-size:.95rem}
@@ -277,6 +273,13 @@ em{font-style:normal;color:var(--accent)}
   .rv{opacity:1;transform:none;transition:none}
   .hero--split .hero-media img,.gal-item img{transition:none}
 }
+@media print{
+  .rv{opacity:1 !important;transform:none !important}
+  .nav{position:static}
+  .mobile-menu{display:none !important}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sec{padding-block:48px;break-inside:avoid-page}
+}
 
 /* ── 반응형 ────────────────────────────────────────────── */
 @media (max-width:1080px){
@@ -308,9 +311,9 @@ em{font-style:normal;color:var(--accent)}
   .mobile-menu a{display:block;padding:16px 0;border-bottom:1px solid var(--line);font-size:1.02rem}
   .hero--full .hero-foot{flex-direction:column;align-items:flex-start;gap:24px}
   .hero--full{min-height:78vh}
-  .gallery{grid-template-columns:1fr;gap:26px}
-  .gal-item,.gal-item:nth-child(4n+1),.gal-item:nth-child(4n+2),.gal-item:nth-child(4n+3),.gal-item:nth-child(4n+4){grid-column:span 1;padding-top:0}
-  .gal-item img,.gal-item:nth-child(4n+2) img,.gal-item:nth-child(4n+3) img{aspect-ratio:4/3}
+  .gallery{columns:1;gap:0}
+  .gal-item{margin-bottom:26px}
+  .gal-item img,.gal-item:nth-child(2n) img{aspect-ratio:4/3}
   .index-row{grid-template-columns:1fr;gap:8px;padding:24px 0}
   .index-row .no{padding-top:0}
   .process-grid,.process-grid[data-c="3"]{grid-template-columns:1fr}
@@ -380,7 +383,7 @@ body{font-family:var(--font-body)}
   <div class="hero-band">
     <div class="wrap rv">
       <img src="../assets/img/law1.jpg" alt="문서에 서명하는 손" loading="eager">
-      <div class="hero-caption"><span class="note">긴급 사건은 24시간 접수</span><span class="note">cheongram.law</span></div>
+      <div class="hero-caption"><span class="note"></span><span class="note">cheongram.law</span></div>
     </div>
   </div>
 </section>
