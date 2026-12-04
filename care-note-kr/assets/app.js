@@ -288,7 +288,7 @@ window.CareApp = (function () {
 
     const systems = res.found.length ? res.found.map(f => `
       <div class="sys">
-        <h4><span class="tag">${f.label}</span>${f.title}</h4>
+        <h4><span class="tag">${f.label}</span>${f.title.replace(new RegExp('^' + f.label + '\\s'), '')}</h4>
         <div class="hits">${f.hits.map(h => `<span>${h.name.split(' ')[0]} ${h.value} ${h.unit} (${h.judge.text})</span>`).join('')}</div>
         <p>${f.body}</p>
         <div class="diet"><b>식이·관리 방향</b> ${f.diet}</div>

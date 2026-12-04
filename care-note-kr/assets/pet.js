@@ -145,7 +145,7 @@ window.PetLab = (function () {
     const headline = !flagged.length
       ? '입력한 수치는 모두 참고 범위 안에 있어요'
       : found.length
-        ? `${found.length}개 항목에서 확인이 필요해요`
+        ? `${flagged.length}개 수치, ${found.length}개 부문에서 확인이 필요해요`
         : '참고 범위를 살짝 벗어난 항목이 있어요';
 
     const level = !flagged.length ? 'ok' : hasWarn ? 'warn' : 'boundary';
