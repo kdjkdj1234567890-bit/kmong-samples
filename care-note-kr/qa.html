@@ -1,12 +1,15 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>probe</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>qa</title>
 <style>html,body{margin:0;padding:0}</style>
 <script>
 window.__errs = [];
-fetch('index.html').then(r => r.text()).then(html => {
+const ts = Date.now();
+fetch('index.html?ts=' + ts).then(r => r.text()).then(html => {
   const inj = '<base href="./">' +
-    '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push((e.message||"")+" @"+(e.filename||"")+":"+(e.lineno||0))});' +
+    '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push((e.message||"")+" @ "+(e.filename||"")+":"+(e.lineno||0))});' +
     'window.addEventListener("unhandledrejection",function(e){window.__errs.push("promise "+(e.reason&&e.reason.message||e.reason))});<\/script>';
   html = html.replace('<head>', '<head>' + inj);
+  html = html.replace(/href="assets\//g, 'href="assets/').replace(/src="assets\/([a-z]+\.js)"/g, 'src="assets/$1?ts=' + ts + '"');
+  html = html.replace('href="assets/app.css"', 'href="assets/app.css?ts=' + ts + '"');
   document.open(); document.write(html); document.close();
 }).catch(e => { window.__errs.push('fetch fail ' + e); });
 </script></head><body></body></html>
