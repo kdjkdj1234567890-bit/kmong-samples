@@ -1,9 +1,9 @@
 // 시안 보드 — 업종 샘플을 고객에게 보여줄 때 쓰는 한 장짜리 스토리보드(PNG).
 // 각 컷의 중간 프레임 + 시간 + 자막을 종이 위에 붙인 것처럼 만든다.
 
-import { frameSize, timeline, totalDuration, formatTime } from './model.js?v=1796393024';
-import { drawFrame } from './render.js?v=1796393024';
-import { THEMES, ASPECTS } from '../data/style.js?v=1796393024';
+import { frameSize, timeline, totalDuration, formatTime } from './model.js?v=1796393245';
+import { drawFrame } from './render.js?v=1796393245';
+import { THEMES, ASPECTS } from '../data/style.js?v=1796393245';
 
 function roundRect(ctx, x, y, w, h) {
   ctx.beginPath();

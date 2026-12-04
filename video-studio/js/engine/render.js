@@ -1,8 +1,8 @@
 // 캔버스 렌더러 — 미리보기와 내보내기가 같은 함수를 쓴다.
 // 톤(색감)은 프로젝트 단위로 한 번만, 자막은 컷 위에 한 번만 얹는다.
 
-import { THEMES, LOOKS, SAFE_MARGIN } from '../data/style.js?v=1796393024';
-import { frameSize, locate, clamp, letterboxBars } from './model.js?v=1796393024';
+import { THEMES, LOOKS, SAFE_MARGIN } from '../data/style.js?v=1796393245';
+import { frameSize, locate, clamp, letterboxBars } from './model.js?v=1796393245';
 
 const TYPE = {
   '9:16': { title: 74, caption: 31, kicker: 21, list: 30, margin: 84, bottom: 208, maxTitle: 3 },
@@ -293,13 +293,13 @@ function drawMedia(ctx, proj, clip, entry, localTime, env, W, H) {
 
 function scrim(ctx, proj, W, H) {
   const theme = THEMES[proj.theme] || THEMES.editorial;
-  const strength = proj.theme === 'minimal' ? 0.42 : 0.66;
-  const g = ctx.createLinearGradient(0, H * 0.38, 0, H);
+  const strength = proj.theme === 'minimal' ? 0.5 : 0.74;
+  const g = ctx.createLinearGradient(0, H * 0.32, 0, H);
   g.addColorStop(0, 'rgba(0,0,0,0)');
   g.addColorStop(0.55, `rgba(0,0,0,${(strength * 0.5).toFixed(3)})`);
   g.addColorStop(1, `rgba(0,0,0,${strength.toFixed(3)})`);
   ctx.fillStyle = g;
-  ctx.fillRect(0, H * 0.38, W, H * 0.62);
+  ctx.fillRect(0, H * 0.32, W, H * 0.68);
 }
 
 // ── 항공 컷 배지 (위치 · 면적 · 고도) ──────────────────
@@ -428,7 +428,7 @@ function drawOverlayText(ctx, proj, entry, env, W, H) {
   // 머리말 + 괘선
   if (clip.kicker) {
     setFont(ctx, { size: type.kicker, weight: 500, family: MONO, tracking: 0.18 });
-    ctx.fillStyle = proj.theme === 'editorial' || proj.theme === 'minimal' ? '#F4EFE4' : theme.accent;
+    ctx.fillStyle = '#F2EBDD';
     ctx.globalAlpha = alpha * 0.92;
     const ky = bottom + Math.round(type.kicker * 0.2);
     if (align === 'left') {
@@ -437,7 +437,7 @@ function drawOverlayText(ctx, proj, entry, env, W, H) {
       ctx.fillStyle = 'rgba(255,255,255,.65)';
       ctx.fillRect(m, ky - Math.round(type.kicker * 1.15), 34, 1);
       ctx.restore();
-      ctx.fillStyle = proj.theme === 'editorial' || proj.theme === 'minimal' ? '#F4EFE4' : theme.accent;
+      ctx.fillStyle = '#F2EBDD';
     }
     ctx.fillText(clip.kicker, x, ky);
     ctx.globalAlpha = alpha;
