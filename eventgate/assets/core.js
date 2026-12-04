@@ -225,10 +225,15 @@
       }
     });
 
+    var probe = t;
     PII.forEach(function (p) {
-      if (p.re.test(t)) {
+      var re = new RegExp(p.re.source, p.re.flags.indexOf('g') >= 0 ? p.re.flags : p.re.flags + 'g');
+      var hit = probe.match(re);
+      if (hit) {
         issues.push(mk('L10', 'error', '개인정보 노출 의심', p.label,
-          '공개 댓글에 ' + p.label + '을 쓰면 그대로 노출됩니다. 요강이 요구한 경우가 아니면 빼고, 필요하면 비공개 채널로 보내세요.'));
+          '공개 댓글에 개인정보(' + p.label + ')를 쓰면 그대로 노출됩니다. 요강이 요구한 경우가 아니면 빼고, 필요하면 비공개 채널로 보내세요.'));
+        // 이미 잡은 개인정보를 x로 가려 다른 패턴의 중복 검출을 막는다
+        probe = probe.replace(re, hit[0].replace(/[0-9]/g, 'x'));
       }
     });
     if (links.length) {
