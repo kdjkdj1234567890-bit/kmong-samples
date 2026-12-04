@@ -60,6 +60,8 @@
   /* -------------------------------------------------------------- 탭 */
   function switchTab(name, silent) {
     state.tab = name;
+    var hero = document.querySelector('.hero');
+    if (hero) hero.hidden = name !== 'check';
     ['check', 'ev', 'ledger'].forEach(function (t) {
       document.getElementById('view-' + t).hidden = t !== name;
       var btn = document.querySelector('.tab[data-tab="' + t + '"]');

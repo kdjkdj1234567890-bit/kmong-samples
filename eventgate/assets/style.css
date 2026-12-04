@@ -179,7 +179,14 @@ textarea:focus { outline: 2px solid #e3c3b4; outline-offset: -1px; background: #
 
 /* EV table */
 .table-scroll { overflow-x: auto; }
-.ev-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 720px; }
+.ev-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 720px; table-layout: fixed; }
+.ev-table th:nth-child(1) { width: 27%; }
+.ev-table th:nth-child(2) { width: 13%; }
+.ev-table th:nth-child(3) { width: 12%; }
+.ev-table th:nth-child(4) { width: 10%; }
+.ev-table th:nth-child(5) { width: 9%; }
+.ev-table th:nth-child(6) { width: 21%; }
+.ev-table th:nth-child(7) { width: 34px; }
 .ev-table th { font-size: 10.5px; color: var(--muted); font-weight: 700; text-align: left; padding: 0 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .ev-table td { padding: 3px 4px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
 .ev-table input {
