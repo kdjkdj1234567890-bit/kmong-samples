@@ -168,7 +168,8 @@
         </div>
         <p class="small">이 페이지는 공개 스캐너를 거칩니다. 내부 서버나 수십 개 도메인을 훑을 때는 아래 스크립트가 같은 값을 직접 뽑습니다. OpenSSL 3.5 이상이면 하이브리드 ML-KEM 협상까지 확인합니다.</p>
         <pre class="code" id="cli-code"><button type="button" class="copy" data-copy="cli-code">복사</button>python3 check_pqc.py example.co.kr --json result.json</pre>
-        <p class="fine">결과는 JSON으로 떨어집니다. <span class="mono">chain[].key.label</span>, <span class="mono">verdict.status</span> 값이 이 페이지와 같습니다.</p>
+        <p class="fine">결과는 JSON으로 떨어집니다. <span class="mono">chain[].key.label</span>, <span class="mono">verdict.status</span> 값이 이 페이지와 같습니다.
+          스크립트: <a href="check_pqc.py" download>check_pqc.py 내려받기</a> (OpenSSL 3.x + Python cryptography)</p>
       </div>
     </div>
 
