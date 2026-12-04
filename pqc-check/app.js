@@ -325,13 +325,18 @@
     if (res.status === 200 && res.body && res.body.chain && res.body.chain.path && res.body.chain.path.length) {
       return fromDnsrobot(res.body);
     }
-    var msg = (res.body && (res.body.error || res.body.message)) || ('HTTP ' + res.status);
-    throw new Error('dnsrobot: ' + msg);
+    var err = res.body && (res.body.error || res.body.message);
+    var text = (err && (err.message || err)) || ('HTTP ' + res.status);
+    var e = new Error(text);
+    // 4xx 는 "이 도메인은 스캔할 수 없다"는 뜻이다. 다른 스캐너로 재시도해도 결과가 같으니 바로 알린다.
+    e.fatal = res.status >= 400 && res.status < 500;
+    e.code = err && err.code;
+    throw e;
   }
 
   async function scanSsltest(host) {
     var url = SSLTEST + encodeURIComponent(host);
-    var deadline = Date.now() + 45000;
+    var deadline = Date.now() + 30000;
     while (true) {
       var res = await fetchJson(url, 25000);
       if (res.status === 200 && res.body && res.body.primary_result) return fromSsltest(res.body);
@@ -368,6 +373,7 @@
         try { return await scanSelf(host); } catch (e) { /* 자체 API 없음 */ }
         step(1);
         try { return await scanDnsrobot(host); } catch (e) {
+          if (e && e.fatal) throw e;
           setMsg('첫 스캐너 응답 없음 · 대체 스캐너로 확인 중…');
           step(2);
           return await scanSsltest(host);
@@ -385,6 +391,16 @@
     } catch (err) {
       if (my !== inflight) return;
       clearTimeout(t1);
+      if (err && err.fatal) {
+        var reason = String(err.message || '');
+        var hint = err.code === 'target_not_allowed'
+          ? '공인 도메인이 아니거나(사설·예약 주소), 사설 IP라 공개 스캐너가 접속할 수 없습니다. 내부 서버라면 CLI로 확인하세요.'
+          : (/resolve|not found|NXDOMAIN/i.test(reason)
+            ? 'DNS 에서 이 도메인을 찾지 못했습니다. 철자를 확인하세요.'
+            : '이 도메인은 스캐너가 접근할 수 없습니다.');
+        fail('진단할 수 없음', hint + (reason ? ' (스캐너 응답: ' + reason + ')' : ''));
+        return;
+      }
       var msg = String((err && err.message) || err);
       if (/abort/i.test(msg)) msg = '스캐너 응답 시간 초과';
       fail('진단 실패', '스캔을 마치지 못했습니다: ' + msg +
