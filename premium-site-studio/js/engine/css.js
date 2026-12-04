@@ -2,7 +2,7 @@
    팔레트·활자·밀도 토큰과 스킨 규칙에서 완성된 CSS 한 장을 만듭니다.
    미리보기와 내보내기가 같은 함수를 쓰기 때문에 화면과 결과물이 어긋나지 않습니다. */
 
-import { PALETTES, TYPES, DENSITY } from '../data/palettes.js?v=1796388691';
+import { PALETTES, TYPES, DENSITY } from '../data/palettes.js?v=1796388843';
 
 const pick = (list, id) => list.find((x) => x.id === id) || list[0];
 
@@ -442,7 +442,7 @@ body{font-family:var(--font-body)}
 .footer{border-top:3px double var(--line)}
 `,
   muk: () => `
-.nav{background:transparent;border-bottom:0;position:sticky}
+.nav{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky}
 body{padding-top:0}
 .brand{letter-spacing:.32em;font-size:15px;text-transform:uppercase;font-family:var(--font-body);font-weight:500}
 .brand .mark{display:none}

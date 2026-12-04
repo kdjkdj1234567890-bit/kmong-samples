@@ -2,9 +2,9 @@
    원본 사이트의 글·이미지·구조를 읽어 편집 가능한 문서로 바꿉니다.
    디자인은 버리고 "무엇을 말하는 사이트인지"만 가져옵니다. */
 
-import { readZip, mimeOf, bytesToBase64 } from './zip.js?v=1796388691';
-import { PRESETS } from '../data/presets.js?v=1796388691';
-import { PALETTES } from '../data/palettes.js?v=1796388691';
+import { readZip, mimeOf, bytesToBase64 } from './zip.js?v=1796388843';
+import { PRESETS } from '../data/presets.js?v=1796388843';
+import { PALETTES } from '../data/palettes.js?v=1796388843';
 
 const clean = (s = '') =>
   s.replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim();
