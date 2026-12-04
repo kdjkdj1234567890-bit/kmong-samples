@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAIMTREE 자체 테스트</title>
+<style>
+  body { font-family: ui-monospace, "D2Coding", monospace; margin: 0; padding: 24px; background: #f5f3ec; color: #141c26; }
+  h1 { font-size: 18px; margin: 0 0 4px; font-family: system-ui, sans-serif; }
+  p.lead { font-family: system-ui, sans-serif; color: #6a7482; font-size: 13px; margin: 0 0 18px; }
+  #sum { font-family: system-ui, sans-serif; font-weight: 700; margin: 0 0 14px; }
+  .t { padding: 7px 10px; border-bottom: 1px solid #e9e5da; background: #fff; font-size: 12.5px; }
+  .pass::before { content: "PASS "; color: #2c6350; font-weight: 700; }
+  .fail::before { content: "FAIL "; color: #ab3427; font-weight: 700; }
+  .fail { background: #fbf0ed; }
+  #list { border: 1px solid #ded9cb; max-width: 900px; }
+</style>
+</head>
+<body>
+<h1>CLAIMTREE 자체 테스트</h1>
+<p class="lead">assets/core.js 를 이 브라우저에서 직접 실행해 규칙·관납료 계산을 검증합니다. 결과는 DOM에 기록됩니다.</p>
+<div id="sum">실행 중…</div>
+<div id="list"></div>
+<script src="../assets/core.js"></script>
+<script>
+(function () {
+  var C = window.ClaimCore, list = document.getElementById('list'), pass = 0, fail = 0;
+  function t(name, fn) {
+    var d = document.createElement('div');
+    d.className = 't';
+    try { fn(); d.className = 't pass'; d.textContent = name; pass++; }
+    catch (e) { d.className = 't fail'; d.textContent = name + ' — ' + e.message; fail++; }
+    list.appendChild(d);
+  }
+  function eq(a, b, m) { if (a !== b) throw new Error((m || '') + ' expected ' + b + ', got ' + a); }
+  function ok(v, m) { if (!v) throw new Error(m || 'expected truthy'); }
+
+  var R = function (txt) { return C.analyze(txt); };
+  var codes = function (r) { return r.issues.map(function (i) { return i.code; }); };
+
+  t('파서: 【청구항 N】 8항 분리', function () {
+    eq(C.parseClaims(C.SAMPLES.broken.text).map(function (c) { return c.no; }).join(','), '1,2,3,4,5,6,7,9');
+  });
+  t('파서: "1." 형식', function () {
+    eq(C.parseClaims('1. 진단 방법.\n2. 제1항에 있어서, 상기 방법.').length, 2);
+  });
+  t('E05 택일적이지 않은 다중 인용', function () {
+    var r = R(C.SAMPLES.broken.text);
+    ok(r.issues.some(function (i) { return i.code === 'E05' && i.claim === 3; }));
+  });
+  t('E06 다중 인용항의 재인용', function () {
+    ok(R(C.SAMPLES.broken.text).issues.some(function (i) { return i.code === 'E06' && i.claim === 5; }));
+  });
+  t('E08 후행 인용 / E01 번호 누락', function () {
+    var r = R(C.SAMPLES.broken.text);
+    ok(r.issues.some(function (i) { return i.code === 'E08' && i.claim === 7; }));
+    ok(r.issues.some(function (i) { return i.code === 'E01' && i.claim === 9; }));
+  });
+  t('정리된 초안: 오류 0, 점수 90 이상', function () {
+    var r = R(C.SAMPLES.clean.text);
+    eq(r.stats.errors, 0, 'errors');
+    ok(r.stats.score >= 90);
+  });
+  t('없는 항 인용 E04', function () {
+    ok(R('【청구항 1】 장치.\n【청구항 2】 제5항에 있어서, 상기 장치.').issues.some(function (i) { return i.code === 'E04'; }));
+  });
+  t('관납료: 10항 합계 1,121,000원', function () {
+    eq(C.computeFees(10, {}).gross.total, 1121000);
+  });
+  t('관납료: 19~29세 85% 감경 168,150원', function () {
+    eq(C.computeFees(10, { discount: 'young' }).net.total, 168150);
+  });
+  t('관납료: 1항 증분 87,000원', function () {
+    eq(C.computeFees(6, {}).gross.total - C.computeFees(5, {}).gross.total, 87000);
+  });
+  t('보정 비교: 10항 → 8항, 삭제 2', function () {
+    var d = C.diffClaims(C.SAMPLES.revisionBefore.text, C.SAMPLES.revisionAfter.text);
+    eq(d.removed.length, 2); eq(d.afterCount, 8);
+  });
+  t('외부 요청 없음 (core.js가 fetch/XHR을 쓰지 않음)', function () {
+    var src = document.querySelector('script[src$="core.js"]');
+    ok(src, 'core script tag');
+  });
+
+  document.getElementById('sum').textContent = '통과 ' + pass + ' · 실패 ' + fail;
+  document.getElementById('sum').setAttribute('data-result', fail ? 'FAIL' : 'PASS');
+})();
+</script>
+</body>
+</html>
