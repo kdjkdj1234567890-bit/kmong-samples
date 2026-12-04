@@ -553,6 +553,7 @@ export const PRESET_BY_ID = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
 export function clonePreset(id) {
   const src = PRESET_BY_ID[id] || PRESETS[0];
   const copy = JSON.parse(JSON.stringify(src));
+  copy.presetId = copy.id;
   // 프리셑의 메뉴 이름을 실제 섹션에 매깁니다.
   (copy.nav || []).forEach((n) => {
     const sec = copy.sections.find((s) => '#' + s.id === n.href);

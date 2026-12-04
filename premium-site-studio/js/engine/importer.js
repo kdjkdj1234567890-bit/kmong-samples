@@ -2,9 +2,9 @@
    원본 사이트의 글·이미지·구조를 읽어 편집 가능한 문서로 바꿉니다.
    디자인은 버리고 "무엇을 말하는 사이트인지"만 가져옵니다. */
 
-import { readZip, mimeOf, bytesToBase64 } from './zip.js?v=1796389205';
-import { PRESETS } from '../data/presets.js?v=1796389205';
-import { PALETTES } from '../data/palettes.js?v=1796389205';
+import { readZip, mimeOf, bytesToBase64 } from './zip.js?v=1796389279';
+import { PRESETS } from '../data/presets.js?v=1796389279';
+import { PALETTES } from '../data/palettes.js?v=1796389279';
 
 const clean = (s = '') =>
   s.replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim();
@@ -211,6 +211,7 @@ export function htmlToDoc(html, opts = {}) {
   const doc = {
     ...base,
     id: 'imported-' + Date.now().toString(36),
+    presetId: null,
     source: 'import',
     importedFrom: opts.fileName || 'HTML',
     brand: {

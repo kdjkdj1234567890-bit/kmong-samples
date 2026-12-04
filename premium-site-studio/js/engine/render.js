@@ -1,8 +1,8 @@
 /* ATELIER — 문서 모델 → 완성 HTML
    미리보기와 내보내기가 이 함수 하나를 공유합니다. */
 
-import { buildCSS } from './css.js?v=1796389205';
-import { FONT_LINK, PRETENDARD_LINK, TYPES, PALETTES } from '../data/palettes.js?v=1796389205';
+import { buildCSS } from './css.js?v=1796389279';
+import { FONT_LINK, PRETENDARD_LINK, TYPES, PALETTES } from '../data/palettes.js?v=1796389279';
 
 const esc = (s = '') =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
