@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATELIER — 프리미엄 홈페이지 스튜디오</title>
+<meta name="description" content="AI 티 나지 않는 고단가 홈페이지를 만드는 스튜디오. 프리셋 선택, 섹션별 편집, 실시간 미리보기, ZIP 납품까지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=Noto+Serif+KR:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="wordmark">
+      <span class="logo">ATELIER</span>
+      <span class="sub">프리미엄 사이트 스튜디오</span>
+    </div>
+    <label class="project">
+      <span class="sr">프로젝트 이름</span>
+      <input id="projectName" type="text" value="새 프로젝트" autocomplete="off">
+    </label>
+    <div class="top-actions">
+      <span class="save-state" id="saveState">저장됨</span>
+      <button class="btn btn--ghost" id="btnOpenTab" type="button">새 창에서 보기</button>
+      <button class="btn" id="btnExportTop" type="button">내보내기</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="panel">
+      <nav class="steps" aria-label="단계">
+        <button class="step" data-step="start" type="button"><span class="n">01</span><span class="t">시작</span></button>
+        <button class="step" data-step="edit" type="button"><span class="n">02</span><span class="t">편집</span></button>
+        <button class="step" data-step="lint" type="button"><span class="n">03</span><span class="t">카피 진단</span></button>
+        <button class="step" data-step="export" type="button"><span class="n">04</span><span class="t">내보내기</span></button>
+      </nav>
+
+      <div class="panel-body" id="panelBody">
+        <!-- 시작 -->
+        <section class="pane" data-pane="start">
+          <div class="pane-head">
+            <span class="kicker">STEP 01 — SOURCE</span>
+            <h1 class="pane-title">어디서 시작할까요</h1>
+            <p class="pane-note">업종을 고르면 구조·활자·카피가 한 번에 잡힙니다. 이미 있는 홈페이지가 있으면 HTML이나 ZIP으로 불러오십시오.</p>
+          </div>
+          <div class="preset-grid" id="presetGrid"></div>
+
+          <div class="upload" id="dropZone">
+            <input type="file" id="fileInput" accept=".html,.htm,.zip" hidden>
+            <div class="upload-ico" aria-hidden="true">↥</div>
+            <div class="upload-copy">
+              <strong>기존 홈페이지 불러오기</strong>
+              <span>HTML · ZIP (이미지·CSS 포함) · 최대 30MB</span>
+            </div>
+            <button class="btn btn--sm" type="button" id="btnPickFile">파일 선택</button>
+          </div>
+          <p class="fine">불러온 사이트는 디자인을 버리고 글·사진·구조만 가져옵니다. 원본은 수정되지 않습니다.</p>
+        </section>
+
+        <!-- 편집 -->
+        <section class="pane" data-pane="edit">
+          <div class="pane-head">
+            <span class="kicker">STEP 02 — COMPOSE</span>
+            <h1 class="pane-title">섹션과 문구</h1>
+            <p class="pane-note">왼쪽에서 고치면 오른쪽에 바로 반영됩니다. 미리보기의 섹션을 눌러도 선택됩니다.</p>
+          </div>
+
+          <div class="block">
+            <div class="block-head"><span class="block-title">브랜드</span><button class="mini" type="button" data-collapse="brand">접기</button></div>
+            <div class="block-body" data-block="brand">
+              <div class="field"><label>이름</label><input type="text" data-bind="brand.name"></div>
+              <div class="field"><label>한 줄 소개</label><input type="text" data-bind="brand.tagline"></div>
+              <div class="row2">
+                <div class="field"><label>도메인</label><input type="text" data-bind="brand.domain"></div>
+                <div class="field"><label>전화</label><input type="text" data-bind="brand.phone"></div>
+              </div>
+              <div class="field"><label>주소</label><input type="text" data-bind="brand.address"></div>
+              <div class="row2">
+                <div class="field"><label>이메일</label><input type="text" data-bind="brand.email"></div>
+                <div class="field"><label>운영 시간</label><input type="text" data-bind="brand.hours"></div>
+              </div>
+              <div class="field"><label>내비 버튼</label><input type="text" data-bind="navCta"></div>
+              <div class="field"><label>페이지 제목 (SEO)</label><input type="text" data-bind="meta.title"></div>
+              <div class="field"><label>검색 설명</label><textarea rows="2" data-bind="meta.description"></textarea></div>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="block-head"><span class="block-title">팔레트</span><span class="hint" id="paletteName"></span></div>
+            <div class="swatches" id="paletteGrid"></div>
+          </div>
+
+          <div class="block">
+            <div class="block-head"><span class="block-title">활자</span></div>
+            <div class="type-list" id="typeList"></div>
+          </div>
+
+          <div class="block">
+            <div class="block-head"><span class="block-title">여백</span></div>
+            <div class="seg" id="densitySeg">
+              <button data-density="compact" type="button">촘촘</button>
+              <button data-density="normal" type="button">보통</button>
+              <button data-density="airy" type="button">넓게</button>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="block-head">
+              <span class="block-title">섹션</span>
+              <span class="hint" id="sectionCount"></span>
+            </div>
+            <div class="section-list" id="sectionList"></div>
+            <div class="add-row">
+              <select id="addSectionType" aria-label="추가할 섹션 종류">
+                <option value="statement">스테이트먼트</option>
+                <option value="index">목록 (서비스)</option>
+                <option value="gallery">갤러리</option>
+                <option value="process">과정</option>
+                <option value="stats">숫자</option>
+                <option value="quote">인용</option>
+                <option value="pricing">요금제</option>
+                <option value="faq">FAQ</option>
+                <option value="cta">CTA</option>
+              </select>
+              <button class="btn btn--sm" type="button" id="btnAddSection">+ 추가</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 카피 진단 -->
+        <section class="pane" data-pane="lint">
+          <div class="pane-head">
+            <span class="kicker">STEP 03 — COPY</span>
+            <h1 class="pane-title">AI 티 진단</h1>
+            <p class="pane-note">"혁신적·원스톱·최고의" 같은 표현과 번역투, 긴 문단을 규칙으로 잡습니다. 같은 원고는 항상 같은 점수가 나옵니다.</p>
+          </div>
+
+          <div class="score" id="scoreCard">
+            <div class="score-num"><span id="scoreValue">—</span><span class="unit">/100</span></div>
+            <div class="score-meta">
+              <strong id="scoreGrade">진단 전</strong>
+              <span id="scoreSub">글자를 고치면 자동으로 다시 채점됩니다.</span>
+            </div>
+          </div>
+
+          <div class="lint-actions">
+            <button class="btn btn--sm" type="button" id="btnFixAll">전체 자동 수정</button>
+            <button class="btn btn--sm btn--ghost" type="button" id="btnAltHeadline">다른 제목 제안</button>
+          </div>
+
+          <div class="lint-list" id="lintList"></div>
+          <div class="empty" id="lintEmpty" hidden>걸린 문장이 없습니다. 이대로 납품해도 됩니다.</div>
+        </section>
+
+        <!-- 내보내기 -->
+        <section class="pane" data-pane="export">
+          <div class="pane-head">
+            <span class="kicker">STEP 04 — DELIVER</span>
+            <h1 class="pane-title">납품 패키지</h1>
+            <p class="pane-note">index.html 하나와 사진, 납품 문서를 ZIP으로 묶습니다. Netlify·Vercel에 그대로 올리면 끝납니다.</p>
+          </div>
+
+          <div class="checklist">
+            <label class="check"><input type="checkbox" id="optInline" checked><span>CSS를 index.html 안에 넣기 (파일 하나로 끝)</span></label>
+            <label class="check"><input type="checkbox" id="optOptimize" checked><span>사진 재압축 (가로 1600px·품질 82)</span></label>
+          </div>
+
+          <button class="btn btn--wide" type="button" id="btnZip">ZIP 내려받기</button>
+          <div class="export-result" id="exportResult" hidden></div>
+
+          <div class="block">
+            <div class="block-head"><span class="block-title">바로 쓰기</span></div>
+            <div class="stack">
+              <button class="linkbtn" type="button" id="btnCopyHtml">index.html 코드 복사</button>
+              <button class="linkbtn" type="button" id="btnOpenPreviewPage">완성본 새 창에서 열기</button>
+              <button class="linkbtn" type="button" id="btnShowGuide">납품 가이드 보기</button>
+              <button class="linkbtn" type="button" id="btnCopyDeck">카피 원고 복사</button>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="block-head"><span class="block-title">올리는 곳</span></div>
+            <ul class="hosts">
+              <li><span>Netlify Drop</span><code>app.netlify.com/drop</code></li>
+              <li><span>Vercel</span><code>npx vercel</code></li>
+              <li><span>GitHub Pages</span><code>Settings → Pages</code></li>
+            </ul>
+          </div>
+
+          <p class="fine">납품 전 확인: 실제 전화·주소·사업자번호, 개인정보처리방침, 모바일 메뉴. 상세는 DELIVERY.md에 들어 있습니다.</p>
+        </section>
+      </div>
+
+      <footer class="panel-foot">
+        <span id="footMeta">STRATA · 8섹션</span>
+        <span class="dot">·</span>
+        <span>⌘Z 실행취소</span>
+      </footer>
+    </aside>
+
+    <section class="canvas">
+      <div class="canvas-bar">
+        <div class="devices" role="group" aria-label="화면 크기">
+          <button class="dev" data-dev="desktop" type="button" aria-pressed="true">데스크톱</button>
+          <button class="dev" data-dev="tablet" type="button" aria-pressed="false">태블릿</button>
+          <button class="dev" data-dev="mobile" type="button" aria-pressed="false">모바일</button>
+        </div>
+        <div class="canvas-meta"><span id="canvasSize">1240 × auto</span><span class="sep">/</span><span>실시간</span></div>
+      </div>
+      <div class="frame-wrap" id="frameWrap">
+        <div class="frame" id="frame">
+          <iframe id="preview" title="사이트 미리보기"></iframe>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 이미지 선택 -->
+<div class="modal" id="imageModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><span class="kicker">PHOTO</span><h2>사진 바꾸기</h2></div>
+      <button class="icon-btn" type="button" data-close="imageModal" aria-label="닫기">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="dropmini" id="imgDrop">
+        <input type="file" id="imgFile" accept="image/*" hidden>
+        <button class="btn btn--sm" type="button" id="btnImgUpload">내 사진 올리기</button>
+        <span class="fine">JPG · PNG · WebP</span>
+      </div>
+      <div class="img-grid" id="imgGrid"></div>
+      <div class="field mt"><label>또는 이미지 주소</label><input type="url" id="imgUrl" placeholder="https://..."></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn--ghost btn--sm" type="button" data-close="imageModal">취소</button>
+      <button class="btn btn--sm" type="button" id="btnImgApplyUrl">주소 적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- 코드 / 가이드 -->
+<div class="modal modal--wide" id="codeModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><span class="kicker" id="codeKicker">OUTPUT</span><h2 id="codeTitle">index.html</h2></div>
+      <button class="icon-btn" type="button" data-close="codeModal" aria-label="닫기">×</button>
+    </div>
+    <div class="modal-body">
+      <pre class="code" id="codeBody"></pre>
+    </div>
+    <div class="modal-foot">
+      <span class="fine" id="codeMeta"></span>
+      <div class="modal-btns">
+        <button class="btn btn--ghost btn--sm" type="button" id="btnDownloadFromModal">파일로 저장</button>
+        <button class="btn btn--sm" type="button" id="btnCopyFromModal">복사</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/ui/app.js"></script>
+</body>
+</html>
