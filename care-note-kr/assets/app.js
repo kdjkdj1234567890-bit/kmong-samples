@@ -187,7 +187,9 @@ window.CareApp = (function () {
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `상태변화기록지_${state.rec.meta.name}_${new Date().toISOString().slice(0, 10)}.csv`;
+    const dd = new Date();
+    const ds = `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
+    a.download = `상태변화기록지_${state.rec.meta.name}_${ds}.csv`;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     toast('CSV 파일을 내려받았어요');
