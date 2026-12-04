@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAIMTREE — 특허 청구항 구조 진단기</title>
+<meta name="description" content="청구범위를 붙여넣으면 인용 구조·형식 위반·관납료를 브라우저 안에서만 계산합니다. 업로드 없음, 규칙 기반.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23123a5e'/%3E%3Cpath d='M9 8v16M9 16h8m0 0 6-6m-6 6 6 6' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="4" fill="#123a5e"/><path d="M9 8v16M9 16h8m0 0 6-6m-6 6 6 6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-text">CLAIMTREE<em>청구항 구조 진단기</em></span>
+    </a>
+    <nav class="nav">
+      <a href="#checker">진단</a>
+      <a href="#graph">인용 구조</a>
+      <a href="#fees">관납료</a>
+      <a href="#rules">판정 기준</a>
+    </nav>
+    <div class="badges">
+      <span class="badge">업로드 없음</span>
+      <span class="badge">규칙 기반</span>
+      <span class="badge">무료</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">대한민국 특허출원 · 청구범위 셀프 점검</p>
+      <h1>청구항 형식 결함과 관납료를<br>출원 전에 숫자로 확인합니다</h1>
+      <p class="lede">
+        인용 관계를 파싱해 <strong>특허법 시행령 제5조</strong> 위반을 잡고,
+        <strong>특허료 등의 징수규칙</strong> 금액으로 심사청구료·등록료를 계산합니다.
+        명세서는 어디에도 전송되지 않습니다. 브라우저 탭 안에서만 계산됩니다.
+      </p>
+      <div class="strip">
+        <div class="strip-item"><b>87,000원</b><span>청구항 1항이 늘 때 드는 관납료 (감경 전)</span></div>
+        <div class="strip-item"><b>85%</b><span>만 19~29세 개인 감경 (징수규칙 별표 5)</span></div>
+        <div class="strip-item"><b>12종</b><span>검사하는 형식 규칙</span></div>
+      </div>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="hc-head">청구항 인용 지도 <span>예시</span></div>
+      <svg viewBox="0 0 300 178" class="hc-svg">
+        <path d="M28 26c40 0 40 34 78 34M28 26c40 0 40 0 78 0" />
+        <g class="ok"><rect x="108" y="12" width="78" height="26" rx="3"/><text x="147" y="29">청구항 2</text></g>
+        <g class="ok"><rect x="108" y="48" width="78" height="26" rx="3"/><text x="147" y="65">청구항 3</text></g>
+        <path d="M186 25c34 0 22 44 44 44" />
+        <path d="M186 61c20 0 24 8 44 8" />
+        <g class="bad"><rect x="200" y="86" width="84" height="26" rx="3"/><text x="242" y="103">다중 인용</text></g>
+        <path d="M28 26c0 40 0 40 62 62" />
+        <g class="warn"><rect x="18" y="122" width="84" height="26" rx="3"/><text x="60" y="139">후행 인용</text></g>
+        <g class="root"><rect x="14" y="12" width="70" height="28" rx="3"/><text x="49" y="30">청구항 1</text></g>
+      </svg>
+      <p class="hc-note">인용은 앞 번호로만 · 2개 이상 인용은 택일식 · 다중 인용항끼리 연결 금지</p>
+    </div>
+  </section>
+
+  <section id="checker" class="wrap checker">
+    <div class="input-col">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>청구범위 입력</h2>
+          <div class="sample-row">
+            <button type="button" class="ghost" data-sample="broken">결함 예시</button>
+            <button type="button" class="ghost" data-sample="clean">정리된 예시</button>
+            <button type="button" class="ghost" data-sample="revision">보정 비교 예시</button>
+            <button type="button" class="ghost" data-clear="1">비우기</button>
+          </div>
+        </div>
+        <label class="sr" for="claims">청구범위 텍스트</label>
+        <textarea id="claims" spellcheck="false" placeholder="【청구범위】
+【청구항 1】 회전체에 장착된 센서로부터 진동 신호를 수신하는 단계; … 를 포함하는 것을 특징으로 하는 회전체 진단 방법.
+【청구항 2】 제1항에 있어서, …"></textarea>
+        <div class="controls">
+          <label>출원 방식
+            <select id="filing">
+              <option value="electronic">전자문서 · 지재처 SW</option>
+              <option value="othersw">전자문서 · 외부 SW</option>
+              <option value="paper">서면출원</option>
+            </select>
+          </label>
+          <label id="pagesWrap" hidden>명세서 면수
+            <input id="pages" type="number" min="1" max="300" value="20">
+          </label>
+          <label>감경 대상
+            <select id="discount">
+              <option value="none">없음</option>
+              <option value="young">만 19~29세 개인 (85%)</option>
+              <option value="individual">개인 (70%)</option>
+              <option value="sme">중소기업 (70%)</option>
+              <option value="mid">중견기업 (30%)</option>
+            </select>
+          </label>
+          <button id="run" class="primary" type="button">진단 실행<kbd>Ctrl</kbd><kbd>↵</kbd></button>
+        </div>
+        <p class="micro">붙여넣은 글은 이 브라우저 탭에서만 처리됩니다. 서버 전송·계정 저장이 없고, 새로고침하면 입력만 남습니다.</p>
+      </div>
+
+      <div class="panel">
+        <details id="diffPanel">
+          <summary>보정 전후 비교 <span class="micro inline">청구항 삭제·수정과 관납료 증감을 계산</span></summary>
+          <label class="sr" for="claimsAfter">보정 후 청구범위</label>
+          <textarea id="claimsAfter" spellcheck="false" placeholder="보정 후 청구범위를 붙여넣으면 위 입력과 비교합니다."></textarea>
+          <div class="controls">
+            <button id="diffRun" class="secondary" type="button">비교 실행</button>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="output-col" id="result" aria-live="polite">
+      <div class="empty">
+        <h3>아직 진단하지 않았습니다</h3>
+        <p>왼쪽에 청구범위를 붙여넣고 <b>진단 실행</b>을 누르면, 인용 구조·형식 위반·관납료가 여기에 표시됩니다. 오른쪽 위 <b>결함 예시</b>로 먼저 확인해 보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules" class="wrap rules">
+    <div class="rules-head">
+      <h2>판정 기준</h2>
+      <p>모든 판정은 아래 조문과 공개 안내에 근거합니다. 결과는 규칙 계산이며, 신규성·진보성 같은 실체 판단은 하지 않습니다.</p>
+    </div>
+    <div class="rules-grid">
+      <article>
+        <h3>청구항 형식</h3>
+        <ul>
+          <li><b>인용 번호</b> — 다른 항을 인용하면 그 번호를 적어야 합니다. <span>시행령 §5④</span></li>
+          <li><b>택일적 기재</b> — 2개 이상 인용하면 "또는 / 중 어느 한 항"으로. <span>§5⑤</span></li>
+          <li><b>다중 인용 제한</b> — 다중 인용항은 다시 다중 인용항을 인용할 수 없습니다(직접·간접 모두). <span>§5⑥</span></li>
+          <li><b>선행 기재</b> — 인용되는 항은 인용하는 항보다 앞에. <span>§5⑦</span></li>
+          <li><b>일련번호</b> — 1부터 빈칸 없이 아라비아 숫자로, 항마다 줄을 바꿔. <span>§5⑧</span></li>
+        </ul>
+      </article>
+      <article>
+        <h3>관납료</h3>
+        <ul>
+          <li><b>출원료</b> — 전자문서 46,000원(지재처 SW), 외부 SW 56,000원, 서면 66,000원 + 20면 초과 1면당 1,000원. <span>징수규칙 §2①1</span></li>
+          <li><b>심사청구료</b> — 166,000원 + 청구범위 1항당 51,000원. <span>§2①7</span></li>
+          <li><b>최초 3년 등록료</b> — (13,000원 + 1항당 12,000원) × 3년. <span>별표 1</span></li>
+          <li><b>보정 추가</b> — 심사청구 후 보정으로 항을 더하면 1항당 51,000원. <span>§2①9</span></li>
+          <li><b>감경</b> — 만 19~29세 개인 85%, 개인·중소기업 70%, 중견기업 30%. <span>§7·별표 5</span></li>
+        </ul>
+      </article>
+      <article>
+        <h3>한계</h3>
+        <ul>
+          <li>"상기" 선행 근거와 주제 유형 일치는 문장 패턴 기반 <b>확인 후보</b>이며, 오탐이 있을 수 있습니다.</li>
+          <li>관납료는 2026. 2. 27. 시행 규칙 기준입니다. 실제 납부액은 제출 방식·면수·감경 자격·전자등록증 선택에 따라 달라집니다.</li>
+          <li>이 도구는 형식 자체점검이며, 특허법상 대리·감정이 아닙니다. 최종 판단은 변리사 검토를 권합니다.</li>
+        </ul>
+      </article>
+    </div>
+    <p class="src">근거 원문 —
+      <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lspttninfSeq=121414" target="_blank" rel="noopener">특허법 시행령 제5조</a> ·
+      <a href="https://www.law.go.kr/LSW/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=1000479771" target="_blank" rel="noopener">특허료 등의 징수규칙</a> ·
+      <a href="https://patent.go.kr/smart/jsp/ka/menu/guide/main/GuideMain0208.do" target="_blank" rel="noopener">특허로 전자출원 작성안내</a>
+    </p>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <span>CLAIMTREE v1.0 · 2026-12</span>
+  <span>브라우저 로컬 실행 · 네트워크 요청 없음</span>
+  <span>형식 점검 도구 (변리사 대리 아님)</span>
+</footer>
+
+<script src="assets/core.js"></script>
+<script src="assets/graph.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
