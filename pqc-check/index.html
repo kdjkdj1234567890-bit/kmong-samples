@@ -67,9 +67,9 @@
         </div>
       </div>
       <p class="fine">
-        진단은 서버에 실제 TLS 1.3 연결을 걸어 받은 체인을 파싱합니다. 브라우저 자바스크립트만으로는 인증서 공개키를 읽을 수 없어,
-        스캔은 공개 TLS 스캐너 API(<span class="mono">api.ssltest.com</span>)가 수행하고 판정은 이 페이지가 직접 계산합니다.
-        사내망·IP 제한 서버는 <a href="#cli">CLI로 직접</a> 확인하세요.
+        진단은 서버에 실제 TLS 연결을 걸어 받은 체인을 파싱합니다. 브라우저 자바스크립트만으로는 인증서 공개키를 읽을 수 없어,
+        스캔은 공개 TLS 스캐너(<span class="mono">dnsrobot.net</span> · <span class="mono">api.ssltest.com</span>)가 수행하고
+        판정은 이 페이지가 인증서 체인에서 직접 계산합니다. 사내망·IP 제한 서버는 <a href="#cli">CLI로 직접</a> 확인하세요.
       </p>
     </div>
 
@@ -148,7 +148,7 @@
           <div class="panel panel-src">
             <div class="panel-head"><h2>근거</h2></div>
             <ul class="src">
-              <li>스캔 <span class="mono" id="scan-time">—</span> · 엔진 <span class="mono">ssltest.com</span></li>
+              <li>스캔 <span class="mono" id="scan-time">—</span></li>
               <li>체인 판독 <span class="mono">X.509 SubjectPublicKeyInfo</span></li>
               <li><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Chrome Security: Keeping HTTPS Connections Safe (2026-12-03)</a></li>
               <li><a href="https://letsencrypt.org/2026/12/03/crypto-algorithms.html" target="_blank" rel="noopener">Let's Encrypt: Cryptographic Algorithm Plans (2026-12-03)</a></li>
