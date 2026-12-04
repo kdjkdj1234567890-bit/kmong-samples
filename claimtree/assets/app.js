@@ -321,6 +321,7 @@
       }
     } catch (e) { /* ignore */ }
     syncPages();
+    if ($('claims').value.trim()) run();
   }
 
   function syncPages() {
