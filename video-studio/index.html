@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUTROOM — AI 티 없는 영상 편집 스튜디오</title>
+<meta name="description" content="사진과 영상 파일로 숏폼을 만들고, 컷을 자르고 이어 붙이고, 자막·BGM·색감을 얹어 실제 MP4/WebM으로 내보내는 편집 스튜디오. 서버·유료 API 없이 브라우저에서.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Serif+KR:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css?v=1796392286">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="wordmark">
+      <span class="logo">CUTROOM</span>
+      <span class="sub">영상 편집 스튜디오</span>
+    </div>
+    <label class="project">
+      <span class="sr">프로젝트 이름</span>
+      <input id="projectName" type="text" value="" placeholder="프로젝트 이름" autocomplete="off" disabled>
+    </label>
+    <div class="top-actions">
+      <span class="save-state" id="saveState">로컬 · 서버 전송 없음</span>
+      <button class="btn btn--ghost" id="btnTopPlay" type="button" disabled>재생</button>
+      <button class="btn" id="btnTopExport" type="button" disabled>내보내기</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="panel">
+      <nav class="steps" aria-label="단계">
+        <button class="step" data-step="start" type="button"><span class="n">01</span><span class="t">시작</span></button>
+        <button class="step" data-step="edit" type="button"><span class="n">02</span><span class="t">편집</span></button>
+        <button class="step" data-step="lint" type="button"><span class="n">03</span><span class="t">진단</span></button>
+        <button class="step" data-step="export" type="button"><span class="n">04</span><span class="t">내보내기</span></button>
+      </nav>
+
+      <div class="panel-body" id="panelBody">
+        <!-- 01 시작 -->
+        <section class="pane" data-pane="start">
+          <div class="pane-head">
+            <span class="kicker">STEP 01 — SOURCE</span>
+            <h1 class="pane-title">무엇으로 시작할까요</h1>
+            <p class="pane-note">프리셋으로 바로 시안을 보거나, 가진 영상·사진을 올려 컷을 짜십시오. 파일은 이 브라우저 밖으로 나가지 않습니다.</p>
+          </div>
+
+          <div class="shop" id="shopBuilder">
+            <div class="block-head">
+              <span class="block-title">쇼핑 숏츠 · 제휴 상품</span>
+              <span class="hint">훅 → 제품 → 해결 → 가격 → CTA</span>
+            </div>
+            <div class="field"><label>제품명</label><input id="shopProduct" type="text" placeholder="실리콘 배수 트랩" autocomplete="off"></div>
+            <div class="field"><label>핵심 불편 (1줄)</label><input id="shopPain" type="text" placeholder="샤워 끝나면 욕실 바닥이 늘 젖어 있다" autocomplete="off"></div>
+            <div class="field"><label>해결 포인트 (쉼표 또는 줄바꿈)</label><textarea id="shopSolution" rows="2" placeholder="배수 역류 차단, 30초 설치, 물때 방지"></textarea></div>
+            <div class="row2">
+              <div class="field"><label>가격 / 혜택</label><input id="shopPrice" type="text" placeholder="12,900원 / 2개 묶음" autocomplete="off"></div>
+              <div class="field"><label>CTA</label><input id="shopCta" type="text" placeholder="프로필 링크에서 확인" autocomplete="off"></div>
+            </div>
+            <div class="shop-foot">
+              <div class="seg seg-3" id="shopStyle">
+                <button type="button" data-act="shop-style" data-v="situation" class="on">상황형</button>
+                <button type="button" data-act="shop-style" data-v="question">질문형</button>
+                <button type="button" data-act="shop-style" data-v="number">수치형</button>
+              </div>
+              <div class="shop-row">
+                <input type="file" id="shopPhoto" accept="image/*" hidden>
+                <button class="mini-btn" type="button" data-act="shop-photo" id="shopPhotoBtn">제품 사진 (선택)</button>
+                <button class="btn btn--sm" type="button" data-act="shop-build">대본 · 영상 만들기</button>
+              </div>
+            </div>
+            <p class="fine">불편 한 줄이 첫 1~3초에 그대로 나갑니다. 만든 뒤 컷·사진·가격만 고치면 그대로 납품할 수 있습니다.</p>
+          </div>
+
+          <div class="preset-grid" id="presetGrid"></div>
+
+          <div class="upload" id="dropVideo">
+            <input type="file" id="fileVideo" accept="video/mp4,video/webm,video/quicktime,video/*" multiple hidden>
+            <div class="upload-ico" aria-hidden="true">▤</div>
+            <div class="upload-copy">
+              <strong>내 영상 편집하기</strong>
+              <span>MP4 · WebM · MOV · 여러 개 한 번에</span>
+            </div>
+            <button class="btn btn--sm" type="button" data-act="pick-video">파일 선택</button>
+          </div>
+
+          <div class="upload" id="dropImage">
+            <input type="file" id="fileImage" accept="image/*" multiple hidden>
+            <div class="upload-ico" aria-hidden="true">▧</div>
+            <div class="upload-copy">
+              <strong>사진으로 숏폼 만들기</strong>
+              <span>JPG · PNG · WebP · 스크린샷</span>
+            </div>
+            <button class="btn btn--sm" type="button" data-act="pick-image">파일 선택</button>
+          </div>
+
+          <p class="fine">영상을 올리면 구간 자르기·이어 붙이기·자막·BGM·색감 보정까지 이 화면에서 끝납니다. 내려받은 파일은 MP4 또는 WebM입니다.</p>
+        </section>
+
+        <!-- 02 편집 -->
+        <section class="pane" data-pane="edit">
+          <div class="pane-head">
+            <span class="kicker">STEP 02 — COMPOSE</span>
+            <h1 class="pane-title">컷과 소리</h1>
+            <p class="pane-note">왼쪽에서 고치면 오른쪽 화면에 바로 반영됩니다. 아래 타임라인에서 컷을 끌어 순서를 바꾸십시오.</p>
+          </div>
+          <div id="editBody"></div>
+        </section>
+
+        <!-- 03 진단 -->
+        <section class="pane" data-pane="lint">
+          <div class="pane-head">
+            <span class="kicker">STEP 03 — DIAGNOSE</span>
+            <h1 class="pane-title">AI 티 진단</h1>
+            <p class="pane-note">상투어·번역투·긴 자막·기계적인 컷 리듬을 규칙으로 잡습니다. 자동 수정은 문장이 무너지지 않는 치환만 합니다.</p>
+          </div>
+
+          <div class="score" id="scoreCard" data-tone="none">
+            <div class="score-num"><span id="scoreValue">—</span><span class="unit">/100</span></div>
+            <div class="score-meta">
+              <strong id="scoreGrade">진단 전</strong>
+              <span id="scoreSub">글자를 고치면 자동으로 다시 채점됩니다.</span>
+            </div>
+          </div>
+
+          <div class="lint-actions">
+            <button class="btn btn--sm" type="button" data-act="fix-all">문구 자동 수정</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-act="pace">호흡 조정</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-act="motions">정지 컷 채우기</button>
+          </div>
+
+          <div class="lint-list" id="lintList"></div>
+          <div class="empty" id="lintEmpty" hidden>걸린 곳이 없습니다. 이대로 내보내도 됩니다.</div>
+        </section>
+
+        <!-- 04 내보내기 -->
+        <section class="pane" data-pane="export">
+          <div class="pane-head">
+            <span class="kicker">STEP 04 — RENDER</span>
+            <h1 class="pane-title">영상 파일</h1>
+            <p class="pane-note">캔버스를 실시간으로 녹화해 진짜 영상 파일을 만듭니다. 길이만큼 시간이 걸립니다(30초 영상 → 약 30초).</p>
+          </div>
+
+          <div id="exportBody"></div>
+        </section>
+      </div>
+
+      <footer class="panel-foot">
+        <span id="footMeta">컷 0개 · 0:00.0</span>
+        <span class="dot">·</span>
+        <span>Space 재생 · ←→ 이동</span>
+      </footer>
+    </aside>
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="stage-meta">
+          <span id="stageAspect">—</span>
+          <span class="sep">/</span>
+          <span id="stageRes">—</span>
+          <span class="sep">/</span>
+          <span id="stageLook">—</span>
+        </div>
+        <div class="stage-actions">
+          <button class="mini-btn" id="btnFramePng" type="button" disabled>현재 프레임 PNG</button>
+        </div>
+      </div>
+
+      <div class="viewer" id="viewer">
+        <div class="screen" id="screen">
+          <canvas id="stage" width="1080" height="1920"></canvas>
+          <div class="screen-empty" id="screenEmpty">
+            <span class="se-k">CUTROOM</span>
+            <span class="se-t">프리셋을 고르거나 영상 파일을 올리십시오</span>
+            <span class="se-s">쇼핑 숏츠 · 드론 항공 · 실무 컷 편집</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button class="play" id="btnPlay" type="button" aria-label="재생" disabled>
+          <span class="ico-play">▶</span><span class="ico-pause">❚❚</span>
+        </button>
+        <span class="time" id="timeNow">0:00.0</span>
+        <div class="scrub" id="scrub" aria-label="재생 위치">
+          <div class="scrub-track"><div class="scrub-fill" id="scrubFill"></div><div class="scrub-head" id="scrubHead"></div></div>
+        </div>
+        <span class="time time--dim" id="timeTotal">0:00.0</span>
+        <button class="mini-btn" id="btnSplit" type="button" disabled>현재 위치에서 자르기</button>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <div class="tl-ruler" id="tlRuler"></div>
+        <div class="tl-clips" id="tlClips"></div>
+        <div class="tl-playhead" id="tlPlayhead"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/ui/app.js?v=1796392286"></script>
+</body>
+</html>
