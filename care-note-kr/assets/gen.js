@@ -14,26 +14,49 @@ window.CareGen = (function () {
     return n[0] + '○'.repeat(n.length - 2) + n[n.length - 1];
   }
 
-  function weekday(d) {
-    return '일월화수목금토'[d.getDay()] + '요일';
-  }
+  function weekday(d) { return '일월화수목금토'[d.getDay()] + '요일'; }
 
   function nowStamp(d) {
     const p = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}. (${weekday(d).replace('요일', '')}) ${p(d.getHours())}:${p(d.getMinutes())}`;
   }
 
-  function buildTimes(count, shiftKey) {
-    const base = (SHIFTS[shiftKey] || SHIFTS.day).times.slice();
-    const out = [];
-    for (let i = 0; i < count; i++) {
-      if (i < base.length) { out.push(base[i]); continue; }
-      const last = out[out.length - 1];
-      const [h, m] = last.split(':').map(Number);
-      const t = (h * 60 + m + 35) % (24 * 60);
-      out.push(String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'));
-    }
+  const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const toStr = m => String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0') + ':' + String(((m % 60) + 60) % 60).padStart(2, '0');
+
+  /* 근무조 안에서 가장 가까운 시각으로 맞춘다 */
+  function nearestInShift(t, shiftKey) {
+    const times = (SHIFTS[shiftKey] || SHIFTS.day).times;
+    const m = toMin(t);
+    let best = times[0], bestD = Infinity;
+    times.forEach(x => {
+      const d = Math.min(Math.abs(toMin(x) - m), 1440 - Math.abs(toMin(x) - m));
+      if (d < bestD) { bestD = d; best = x; }
+    });
+    return best;
+  }
+
+  function assignTimes(ordered, shiftKey) {
+    const times = (SHIFTS[shiftKey] || SHIFTS.day).times;
+    const used = new Set();
+    const out = ordered.map(c => {
+      let t;
+      if (c.wt && (shiftKey === 'day' || shiftKey === 'am')) t = c.wt;
+      else if (c.wt) t = nearestInShift(c.wt, shiftKey);
+      else t = times.find(x => !used.has(x)) || times[times.length - 1];
+      let guard = 0;
+      while (used.has(t) && guard++ < 8) t = toStr(toMin(t) + 10);
+      used.add(t);
+      return t;
+    });
     return out;
+  }
+
+  /* 근무조에 맞춰 식사 낱말을 바꾼다 */
+  function shiftWords(text, shiftKey) {
+    if (shiftKey === 'pm') return text.replace(/점심/g, '저녁').replace(/오전 간식/g, '오후 간식').replace(/아침 약/g, '저녁 약');
+    if (shiftKey === 'night') return text.replace(/점심/g, '야식').replace(/오전 간식/g, '야간 간식').replace(/아침 약/g, '야간 약');
+    return text;
   }
 
   function generate(form, seed) {
@@ -42,16 +65,24 @@ window.CareGen = (function () {
     const ordered = [];
     CATS.forEach(c => chips.filter(x => x.cat === c.key).forEach(x => ordered.push(x)));
 
-    const times = buildTimes(ordered.length, form.shift);
-    const rows = ordered.map((c, i) => ({
-      time: times[i],
-      cat: catLabel(c.cat),
-      icon: (CATS.find(x => x.key === c.cat) || {}).icon || '',
-      label: c.label,
-      obs: pick(c.obs).replace('{time}', times[i]),
-      action: pick(c.act) + ' ' + pick(c.res),
-      risk: c.risk
-    }));
+    const times = assignTimes(ordered, form.shift);
+
+    let rows = ordered.map((c, i) => {
+      const m = toMin(times[i]);
+      const overnight = form.shift !== 'night' && m >= 20 * 60;   // 전일 밤 기록
+      const label = overnight ? '(전일) ' + times[i] : times[i];
+      return {
+        time: label,
+        sortKey: overnight ? m - 1440 : m,
+        cat: catLabel(c.cat),
+        label: c.label,
+        obs: shiftWords(pick(c.obs).replace('{time}', times[i]), form.shift),
+        action: shiftWords(pick(c.act) + ' ' + pick(c.res), form.shift),
+        risk: c.risk,
+        chip: c
+      };
+    });
+    rows.sort((a, b) => a.sortKey - b.sortKey);
 
     const alerts = rows.filter(r => r.risk === 'alert');
     const watches = rows.filter(r => r.risk === 'watch');
@@ -60,25 +91,25 @@ window.CareGen = (function () {
 
     /* 보호자 안내문 */
     const tone = TONES[form.tone] || TONES.warm;
-    const famChips = ordered.filter(c => c.fam && c.fam.length).slice(0, 4);
-    const famLines = famChips.map(c => pick(c.fam));
+    const calmChips = ordered.filter(c => c.fam && c.fam.length && c.risk !== 'alert');
+    const famLines = calmChips.slice(0, 3).map(c => shiftWords(pick(c.fam), form.shift));
 
-    const opener = tone === TONES.formal
+    const opener = form.tone === 'formal'
       ? `안녕하십니까, ${displayName} 어르신 보호자님. ${form.org || ''}입니다.`
       : tone.open.replace('{name}', displayName);
 
-    const activityLine = tone === TONES.brief
-      ? '오늘은 프로그램과 재활 활동에 참여하셨습니다.'
+    const activityLine = form.tone === 'brief'
+      ? '프로그램과 재활 활동에도 참여하셨습니다.'
       : pick([
         '오늘도 프로그램과 재활 활동에 빠짐없이 참여하셨어요.',
-        '오늘 하루도 다른 어르신들과 어울려 프로그램에 참여하셨습니다.',
-        '오늘은 오전 프로그램과 오후 산책까지 잘 마치셨어요.'
+        '다른 어르신들과 어울려 프로그램에 참여하셨습니다.',
+        '오전 프로그램과 오후 활동까지 잘 마치셨어요.'
       ]);
 
     const special = alerts.length
-      ? (tone === TONES.brief
-        ? `확인이 필요한 사항이 있어 기록과 함께 안내드립니다. (${alerts.map(a => a.label).join(', ')})`
-        : `한 가지만 꼭 알려드릴게요. ${alerts[0].obs.replace(/^[0-9:]+경\s*/, '')} 지금은 안정을 되찾으셨고, 담당 간호사와 함께 지켜보고 있습니다.`)
+      ? (form.tone === 'brief'
+        ? `확인이 필요한 사항이 있습니다(${alerts.map(a => a.label).join(', ')}).`
+        : pick(alerts.map(a => a.chip.famAlert || '확인이 필요한 일이 있어 직원이 함께 살폈습니다.')))
       : '';
 
     const nextLine = pick([
@@ -87,29 +118,28 @@ window.CareGen = (function () {
       '내일은 오전 산책과 오후 노래 교실이 예정되어 있습니다.'
     ]);
 
-    const closeLine = tone === TONES.brief
-      ? '확인 부탁드립니다. 감사합니다.'
-      : tone.close;
+    const closeLine = form.tone === 'brief' ? '확인 부탁드립니다. 감사합니다.' : tone.close;
 
     const parts = [opener, ''];
     if (form.tone === 'brief') {
-      parts.push(`· ${form.dateLabel} 오늘 상태: ${rows.slice(0, 3).map(r => r.label).join(', ')}`);
-      parts.push('· ' + famLines[0]);
+      parts.push(`· 오늘 상태: ${rows.slice(0, 3).map(r => r.label).join(', ')}`);
+      if (famLines[0]) parts.push('· ' + famLines[0]);
       if (special) parts.push('· ' + special);
-      parts.push('');
     } else {
-      parts.push(famLines[0] || activityLine);
+      if (famLines[0]) parts.push(famLines[0]);
       if (famLines[1]) parts.push(famLines[1]);
       if (famLines[2]) parts.push(famLines[2]);
       parts.push(activityLine);
       if (special) parts.push(special);
       parts.push(nextLine);
-      parts.push('');
     }
+    parts.push('');
     parts.push(closeLine);
     parts.push(`- ${form.org || ''} ${form.writer || ''} 드림`);
 
     const message = parts.join('\n').replace(/\n{3,}/g, '\n\n');
+
+    rows = rows.map(({ chip, ...rest }) => rest);
 
     return {
       meta: {
@@ -137,7 +167,7 @@ window.CareGen = (function () {
     const lines = [head.map(esc).join(',')];
     rec.rows.forEach(r => {
       lines.push([rec.meta.dateLabel, r.time, rec.meta.name, r.cat, r.label, r.obs, r.action,
-        r.risk === 'alert' ? '보고' : r.risk === 'watch' ? '관찰' : '정상',
+        r.risk === 'alert' ? '보고' : r.risk === 'watch' ? '관찰' : '양호',
         rec.meta.org, rec.meta.writer].map(esc).join(','));
     });
     if (rec.rows.length === 0) {

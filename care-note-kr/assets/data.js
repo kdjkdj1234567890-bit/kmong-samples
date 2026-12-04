@@ -15,6 +15,7 @@ window.CARE = (function () {
     /* ── 식사·수분 ───────────────────────────── */
     {
       id: 'meal_refuse', cat: 'meal', label: '식사 거부', risk: 'watch',
+      wt: '12:10',
       syn: ['식사 거부', '밥 안 먹', '입맛 없', '못 드'],
       obs: [
         '{time}경 점심 식사 시작 후 두세 숟가락 드시고 고개를 돌리시며 더 이상 입을 열지 않으심.',
@@ -29,6 +30,7 @@ window.CARE = (function () {
     },
     {
       id: 'meal_half', cat: 'meal', label: '절반 정도 섭취', risk: 'normal',
+      wt: '12:10',
       syn: ['절반', '반 정도', '조금 드'],
       obs: [
         '{time}경 점심 식사를 절반 정도 드심. 생선 반찬은 남기심.',
@@ -40,6 +42,7 @@ window.CARE = (function () {
     },
     {
       id: 'meal_full', cat: 'meal', label: '전량 섭취', risk: 'normal',
+      wt: '12:10',
       syn: ['다 드', '전량', '잘 드'],
       obs: ['{time}경 점심 식사를 남기지 않고 전량 드심. 국물까지 다 드심.'],
       act: ['식후 구강 위생을 도와드리고 손 씻기까지 마침.'],
@@ -48,6 +51,7 @@ window.CARE = (function () {
     },
     {
       id: 'water_low', cat: 'meal', label: '수분 섭취 부족', risk: 'watch',
+      wt: '10:20',
       syn: ['물 안', '수분 부족', '물을 안'],
       obs: ['오전 중 물 섭취량이 100mL 정도로 적으심. 입술이 조금 건조해 보임.'],
       act: ['한 시간 간격으로 물컵을 챙겨드려 오후까지 300mL까지 섭취를 도움.'],
@@ -56,6 +60,7 @@ window.CARE = (function () {
     },
     {
       id: 'snack', cat: 'meal', label: '간식 잘 드심', risk: 'normal',
+      wt: '10:30',
       syn: ['간식'],
       obs: ['{time}경 오전 간식으로 바나나 반 개와 두유를 제공하였으며 다 드심.'],
       act: ['식후 손 씻기와 입가 닦기를 도와드림.'],
@@ -64,6 +69,8 @@ window.CARE = (function () {
     },
     {
       id: 'choke', cat: 'meal', label: '사레·연하 불편', risk: 'alert',
+      famAlert: '식사 중 사레가 두 번 있어 잠시 멈추고 천천히 다시 드렸어요. 지금은 괜찮으십니다.',
+      wt: '12:15',
       syn: ['사레', '기침', '삼키'],
       obs: ['{time}경 식사 중 기침(사레)이 두 번 관찰됨. 얼굴이 잠시 붉어지심.'],
       act: ['식사를 멈추고 상체를 세운 자세를 유지하며 등 두드려 드림. 이후 죽 형태로 식사 재개.'],
@@ -74,6 +81,7 @@ window.CARE = (function () {
     /* ── 배변·배뇨 ───────────────────────────── */
     {
       id: 'urine_ok', cat: 'toilet', label: '정상 배뇨', risk: 'normal',
+      wt: '09:50',
       syn: ['소변', '배뇨'],
       obs: ['오전 중 화장실 2회 동행, 배뇨 정상 확인함.'],
       act: ['이동 시 난간을 잡으시도록 안내하고 화장실 안까지 동행함.'],
@@ -81,6 +89,7 @@ window.CARE = (function () {
     },
     {
       id: 'constipation', cat: 'toilet', label: '변비·배변 곤란', risk: 'watch',
+      wt: '14:20',
       syn: ['변비', '변 안', '배변'],
       obs: ['3일째 배변이 없어 {time}경 화장실에 동행하였으나 힘주시다 중단하심.'],
       act: ['복부 마사지 10분과 따뜻한 물 200mL 제공, 유산균 음료를 식후에 드리도록 함.'],
@@ -89,6 +98,8 @@ window.CARE = (function () {
     },
     {
       id: 'diarrhea', cat: 'toilet', label: '묽은 변', risk: 'alert',
+      famAlert: '점심 후 묽은 변을 한 번 보셔서 바로 씻어드리고 물을 나눠 드렸어요. 지금은 더 이상 없습니다.',
+      wt: '13:00',
       syn: ['설사', '묽은 변'],
       obs: ['{time}경 묽은 변 1회 확인. 복부에서 소리가 들림.'],
       act: ['오염된 의복과 기저귀를 즉시 교체하고 물 200mL를 나누어 제공, 저녁은 죽으로 제공.'],
@@ -97,6 +108,7 @@ window.CARE = (function () {
     },
     {
       id: 'incontinence', cat: 'toilet', label: '실금·기저귀', risk: 'normal',
+      wt: '11:00',
       syn: ['기저귀', '실금', '소변 새'],
       obs: ['{time}경 활동 중 소변이 기저귀에 소량 새어 나옴.'],
       act: ['즉시 세정하고 기저귀를 교체한 뒤 피부를 건조하게 유지함.'],
@@ -106,6 +118,7 @@ window.CARE = (function () {
     /* ── 보행·활동 ───────────────────────────── */
     {
       id: 'walk_alone', cat: 'walk', label: '독립 보행', risk: 'normal',
+      wt: '15:00',
       syn: ['혼자 걷', '혼자서'],
       obs: ['오후 프로그램 이동 시 혼자서 20m 보행하심. 휘청임이나 균형 잃음 없었음.'],
       act: ['보행 중 뒤에서 1m 거리에서 지켜보며 이동을 도움.'],
@@ -113,6 +126,7 @@ window.CARE = (function () {
     },
     {
       id: 'walk_assist', cat: 'walk', label: '부축 보행', risk: 'watch',
+      wt: '10:40',
       syn: ['부축', '보행', '끌림'],
       obs: ['{time}경 재활실까지 10m 부축 보행하심. 우측 다리를 끄는 모습 관찰됨.'],
       act: ['왼쪽에서 부축하고 보행기 사용을 권함. 재활사에게 보행 상태 전달함.'],
@@ -121,6 +135,7 @@ window.CARE = (function () {
     },
     {
       id: 'wheelchair', cat: 'walk', label: '휠체어 이동', risk: 'watch',
+      wt: '14:30',
       syn: ['휠체어'],
       obs: ['허리 통증을 호소하셔서 휠체어로 이동함. 이동 전 안전벨트를 착용함.'],
       act: ['이동 중 발판에 발을 올려 두도록 도와드리고, 30분마다 체위를 바꿔드림.'],
@@ -128,6 +143,8 @@ window.CARE = (function () {
     },
     {
       id: 'stumble', cat: 'walk', label: '휘청거림·균형 저하', risk: 'alert',
+      famAlert: '걸어오시다 두 번 휘청하셔서 곧바로 잡아드렸어요. 넘어지지는 않으셨고 지금은 안정적입니다.',
+      wt: '09:40',
       syn: ['휘청', '비틀', '균형', '넘어질'],
       obs: ['{time}경 화장실 다녀오시던 중 몸이 왼쪽으로 두 번 기우뚱하심(넘어지지는 않음).'],
       act: ['바로 옆에서 허리를 받쳐 드리고, 이동 경로의 장애물을 치움. 낙상 위험 표식을 침상 옆에 부착함.'],
@@ -136,6 +153,7 @@ window.CARE = (function () {
     },
     {
       id: 'rehab', cat: 'walk', label: '재활 운동 참여', risk: 'normal',
+      wt: '11:20',
       syn: ['재활', '운동'],
       obs: ['{time}경 물리치료실에서 재활 운동 20분 참여하심. 상지 운동을 스스로 8회 반복하심.'],
       act: ['동작이 어려운 구간에서는 치료사의 안내에 따라 함께 보조함.'],
@@ -144,6 +162,7 @@ window.CARE = (function () {
     },
     {
       id: 'bedrest', cat: 'walk', label: '침상 휴식', risk: 'watch',
+      wt: '09:30',
       syn: ['누워', '침상', '쉬'],
       obs: ['오전 대부분 침상에서 휴식하심. 스스로 체위를 네 번 바꾸심.'],
       act: ['2시간마다 체위 변경을 도와드리고 발목 돌리기 운동을 함께 함.'],
@@ -153,6 +172,7 @@ window.CARE = (function () {
     /* ── 수면 ────────────────────────────────── */
     {
       id: 'night_wake', cat: 'sleep', label: '야간 2회 각성', risk: 'watch',
+      wt: '02:10',
       syn: ['밤에 깨', '야간', '자다'],
       obs: ['야간에 두 번 깨셔서 각 20분가량 침상에 앉아 계심.'],
       act: ['따뜻한 물을 드리고 등을 두드려 드린 뒤 다시 눕도록 도움.'],
@@ -161,6 +181,8 @@ window.CARE = (function () {
     },
     {
       id: 'wander', cat: 'sleep', label: '야간 배회', risk: 'alert',
+      famAlert: '밤에 잠시 복도로 나오셔서 직원이 함께 걸으며 방으로 모셨어요.',
+      wt: '23:40',
       syn: ['배회', '돌아다', '밤에 나'],
       obs: ['{time}경 복도로 나오시어 15분가량 왔다 갔다 하심. "집에 가야 한다"고 반복해서 말씀하심.'],
       act: ['옆에서 동행하며 "여기가 오늘 계실 집"이라고 여러 번 안내드리고 방으로 모심. 따뜻한 물을 드림.'],
@@ -169,6 +191,7 @@ window.CARE = (function () {
     },
     {
       id: 'nap', cat: 'sleep', label: '낮잠 40분', risk: 'normal',
+      wt: '13:20',
       syn: ['낮잠'],
       obs: ['{time}경 오후 낮잠을 40분가량 주무심.'],
       act: ['깨어나실 때 조용히 말을 걸어 놀라지 않게 도움.'],
@@ -176,6 +199,7 @@ window.CARE = (function () {
     },
     {
       id: 'deep_sleep', cat: 'sleep', label: '깊은 수면', risk: 'normal',
+      wt: '09:10',
       syn: ['숙면', '잘 잤'],
       obs: ['전날 밤 깊게 주무시고 아침에 밝은 표정으로 일어나심.'],
       act: ['아침 세면과 옷 갈아입기를 도와드림.'],
@@ -183,6 +207,7 @@ window.CARE = (function () {
     },
     {
       id: 'insomnia', cat: 'sleep', label: '입면 어려움', risk: 'watch',
+      wt: '23:20',
       syn: ['잠 못', '뒤척'],
       obs: ['잠자리에 누운 뒤 한 시간 넘게 뒤척이심.'],
       act: ['조명을 낮추고 발에 따뜻한 수건을 대어 드림.'],
@@ -192,6 +217,7 @@ window.CARE = (function () {
     /* ── 투약·건강 ───────────────────────────── */
     {
       id: 'med_taken', cat: 'med', label: '투약 완료', risk: 'normal',
+      wt: '09:10',
       syn: ['약 먹', '투약', '복용'],
       obs: ['아침 약(혈압약 2정)을 물 200mL와 함께 복용 완료하심.'],
       act: ['복용 후 30분간 눕지 않도록 앉은 자세를 유지하도록 도움.'],
@@ -199,6 +225,8 @@ window.CARE = (function () {
     },
     {
       id: 'med_refuse', cat: 'med', label: '투약 거부', risk: 'alert',
+      famAlert: '점심 약을 처음에 안 드시려 해서 잠시 뒤 다시 여쭀어요.',
+      wt: '12:40',
       syn: ['약 거부', '약을 안'],
       obs: ['{time}경 점심 후 약을 손으로 밀어내시며 복용을 거부하심.'],
       act: ['10분 뒤 약의 효능을 짧게 설명드리고 다시 권하여 1정 복용을 확인함.'],
@@ -207,6 +235,8 @@ window.CARE = (function () {
     },
     {
       id: 'dizzy', cat: 'med', label: '어지럼 호소', risk: 'alert',
+      famAlert: '약 드신 뒤 잠깐 어지럽다고 하셔서 눕혀 쉬게 했어요.',
+      wt: '09:40',
       syn: ['어지럼', '어지러'],
       obs: ['혈압약 복용 30분 뒤 "{time}경 어지럽다"고 호소하심.'],
       act: ['즉시 눕게 하고 혈압을 측정함(118/72, 맥박 76). 간호사에게 보고하고 20분간 안정함.'],
@@ -215,6 +245,7 @@ window.CARE = (function () {
     },
     {
       id: 'bp_check', cat: 'med', label: '혈압·맥박 측정', risk: 'normal',
+      wt: '09:50',
       syn: ['혈압'],
       obs: ['{time}경 혈압 132/84, 맥박 78로 측정됨. 평소 범위와 비슷함.'],
       act: ['측정값을 투약 기록지에 기재하고 5분 뒤 재확인함(128/80).'],
@@ -222,6 +253,7 @@ window.CARE = (function () {
     },
     {
       id: 'sugar', cat: 'med', label: '식후 혈당 확인', risk: 'watch',
+      wt: '13:10',
       syn: ['혈당', '당뇨'],
       obs: ['{time}경 식후 혈당 168mg/dL로 측정됨(당뇨 관리 대상자).'],
       act: ['측정값을 기록하고 간식은 당 함량이 낮은 것으로 대체함.'],
@@ -230,6 +262,7 @@ window.CARE = (function () {
     },
     {
       id: 'edema', cat: 'med', label: '부종 관찰', risk: 'watch',
+      wt: '15:40',
       syn: ['부종', '붓'],
       obs: ['오후 발목 부종이 관찰되어 눌렀을 때 1+ 정도 들어감.'],
       act: ['다리를 심장보다 높게 올려 쉬게 하고 30분마다 확인함.'],
@@ -239,6 +272,7 @@ window.CARE = (function () {
     /* ── 인지·정서 ───────────────────────────── */
     {
       id: 'repeat', cat: 'cogn', label: '같은 말 반복', risk: 'watch',
+      wt: '10:50',
       syn: ['반복', '같은 말'],
       obs: ['"아들이 언제 오냐"는 질문을 세 번 반복하심.'],
       act: ['매번 같은 말투로 차분히 대답하고 손을 잡아 드리며 안심시킴.'],
@@ -247,6 +281,7 @@ window.CARE = (function () {
     },
     {
       id: 'confuse', cat: 'cogn', label: '사람·장소 혼동', risk: 'watch',
+      wt: '14:00',
       syn: ['혼동', '착각', '못 알아'],
       obs: ['따님이 오신다고 생각하시고 현관을 여러 번 확인하심.'],
       act: ['"따님은 주말에 오신다"고 달력을 함께 보며 안내드림.'],
@@ -254,6 +289,7 @@ window.CARE = (function () {
     },
     {
       id: 'recognize', cat: 'cogn', label: '가족 알아봄', risk: 'normal',
+      wt: '15:20',
       syn: ['가족', '알아보'],
       obs: ['오후 프로그램 중 손녀 사진을 알아보시고 환하게 웃으심.'],
       act: ['사진을 함께 보며 손녀 이야기를 나눔.'],
@@ -262,6 +298,7 @@ window.CARE = (function () {
     },
     {
       id: 'apathy', cat: 'cogn', label: '무기력·말수 적음', risk: 'watch',
+      wt: '10:30',
       syn: ['무기력', '말 없', '기운 없'],
       obs: ['오전 대부분 말없이 앉아 계시고 먼 곳을 바라보심.'],
       act: ['좋아하시는 트로트를 틀어드리고 어깨를 주물러 드림.'],
@@ -269,6 +306,8 @@ window.CARE = (function () {
     },
     {
       id: 'agitation', cat: 'cogn', label: '불안·짜증', risk: 'alert',
+      famAlert: '자리가 바뀌어 잠깐 불안해하셨는데 금방 차분해지셨어요.',
+      wt: '14:10',
       syn: ['짜증', '불안', '화내'],
       obs: ['프로그램 자리가 바뀌자 불안해하시며 목소리를 높이심.'],
       act: ['조용한 방으로 모시고 10분간 일대일로 대화하며 등을 두드려 드림.'],
@@ -277,6 +316,7 @@ window.CARE = (function () {
     },
     {
       id: 'group', cat: 'cogn', label: '프로그램 참여', risk: 'normal',
+      wt: '14:30',
       syn: ['프로그램', '참여'],
       obs: ['{time}경 인지 프로그램(색깔 분류)에 30분 참여하시고 6개를 스스로 완성하심.'],
       act: ['완성한 작품을 칭찬해 드리고 방에 걸어 드림.'],
@@ -285,6 +325,7 @@ window.CARE = (function () {
     },
     {
       id: 'crying', cat: 'cogn', label: '울음·가족 그리움', risk: 'watch',
+      wt: '11:40',
       syn: ['울', '눈물', '보고 싶'],
       obs: ['가족 생각이 나신다며 눈물을 보이심.'],
       act: ['옆에서 손을 잡고 이야기를 들어 드리며 사진을 함께 봄.'],
@@ -295,6 +336,7 @@ window.CARE = (function () {
     /* ── 피부·통증 ───────────────────────────── */
     {
       id: 'redness', cat: 'skin', label: '피부 발적', risk: 'watch',
+      wt: '10:00',
       syn: ['발적', '빨개', '피부'],
       obs: ['기저귀 부위에 발적이 관찰됨(범위 5cm 정도).'],
       act: ['세정 후 보호 크림을 발라 드리고 2시간마다 상태를 확인함.'],
@@ -302,6 +344,8 @@ window.CARE = (function () {
     },
     {
       id: 'bruise', cat: 'skin', label: '멍·찰과상', risk: 'alert',
+      famAlert: '팔 안쪽에 멍이 한 곳 보여 확인했고, 경과를 지켜보고 있습니다.',
+      wt: '15:30',
       syn: ['멍', '찰과상', '상처'],
       obs: ['{time}경 팔 안쪽에 손바닥 크기의 멍 1곳이 관찰됨. 언제 생겼는지 본인은 기억하지 못하심.'],
       act: ['냉찜질 10분 후 상태를 사진으로 남기고 간호사·시설장에게 보고함.'],
@@ -310,6 +354,7 @@ window.CARE = (function () {
     },
     {
       id: 'knee_pain', cat: 'skin', label: '무릎 통증', risk: 'watch',
+      wt: '15:10',
       syn: ['무릎', '통증', '아프'],
       obs: ['계단을 오르내린 뒤 무릎 통증을 3점(10점 기준)으로 호소하심.'],
       act: ['냉찜질 10분과 파스를 부착해 드림.'],
@@ -317,6 +362,7 @@ window.CARE = (function () {
     },
     {
       id: 'dry_skin', cat: 'skin', label: '건조·가려움', risk: 'normal',
+      wt: '16:00',
       syn: ['건조', '가렵', '긁'],
       obs: ['다리 피부가 건조하여 자꾸 긁으심.'],
       act: ['보습제를 발라 드리고 손톱을 짧게 정리함.'],
@@ -324,6 +370,8 @@ window.CARE = (function () {
     },
     {
       id: 'pressure', cat: 'skin', label: '욕창 위험 부위', risk: 'alert',
+      famAlert: '엉덩이 쪽 피부가 조금 붉어져 자세를 자주 바꿔드렸어요.',
+      wt: '16:10',
       syn: ['욕창', '발적', '천골'],
       obs: ['천골 부위에 발적이 있고 눌렀을 때 회복까지 3초가량 걸림.'],
       act: ['2시간마다 체위를 바꾸고 방석을 적용함. 간호사에게 사진과 함께 보고함.'],
@@ -378,7 +426,7 @@ window.CARE = (function () {
       data: {
         name: '한말순', age: '81', sex: '여', grade: '4등급',
         org: '늘봄주간보호센터', writer: '정하늘', shift: 'day',
-        chips: ['sugar', 'meal_refuse', 'water_low', 'walk_alone', 'skin_dry'.replace('skin_dry', 'dry_skin')],
+        chips: ['sugar', 'meal_refuse', 'water_low', 'walk_alone', 'dry_skin'],
         memo: '간식은 당 함량이 낮은 것으로 대체해 주세요. 물은 한 시간마다 챙겨드리기로 했습니다.'
       }
     }
