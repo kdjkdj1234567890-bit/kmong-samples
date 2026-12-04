@@ -427,10 +427,12 @@
   if (!$('rules').value) {
     $('rules').value = E.SAMPLES.rules.text;
     $('answer').value = E.SAMPLES.goodAnswer.text;
-    onRulesInput();
-  } else {
-    runCheck(true);
   }
+  // 저장된 요강을 다시 파싱해 요건 칸을 채운 뒤 검사한다
+  state.req = E.parseRequirements($('rules').value);
+  fillFormFromReq(state.req);
+  if ($('answer').value.trim()) runCheck(true);
+  else renderReqOnly(state.req);
   renderEvTable();
   renderLedger();
 })();
