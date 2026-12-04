@@ -416,7 +416,7 @@
 
   function renderResult(r, meta) {
     const g = gradeOf(r.score);
-    const R = 46, C = 2 * Math.PI * R;
+    const R = 44, C = 2 * Math.PI * R;
     const off = C * (1 - r.score / 100);
     const col = r.score >= 90 ? "#5c9070" : r.score >= 75 ? "#4c79a4" : r.score >= 50 ? "#c08a1e" : "#a8281f";
 
@@ -451,12 +451,12 @@
     const head = `
       <div class="scorecard">
         <div class="gauge">
-          <svg viewBox="0 0 112 112">
-            <circle cx="56" cy="56" r="${R}" fill="none" stroke="#ece6da" stroke-width="9"/>
-            <circle cx="56" cy="56" r="${R}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round"
+          <svg viewBox="0 0 108 108">
+            <circle cx="54" cy="54" r="${R}" fill="none" stroke="#ece6da" stroke-width="8"/>
+            <circle cx="54" cy="54" r="${R}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round"
               stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
           </svg>
-          <div class="val"><b style="color:${col}">${r.score}</b><span>RISK SCORE</span></div>
+          <div class="val"><b style="color:${col}">${r.score}</b></div>
         </div>
         <div class="verdict">
           <span class="grade ${g.cls}">${g.g} · ${r.cnt.red ? "치명 " + r.cnt.red + "건" : "치명 없음"}</span>
