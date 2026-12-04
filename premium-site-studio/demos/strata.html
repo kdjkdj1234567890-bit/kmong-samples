@@ -227,6 +227,8 @@ em{font-style:normal;color:var(--accent)}
 .plan li{font-size:.95rem;color:var(--muted);padding-left:16px;position:relative}
 .plan li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:1px;background:var(--muted)}
 .plan .btn{margin-top:auto;justify-content:center}
+.plan:not(.plan--featured) .btn{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.plan:not(.plan--featured) .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .plan--featured{background:var(--surface);box-shadow:inset 0 2px 0 var(--accent)}
 .plan--featured li{color:var(--ink)}
 
@@ -328,6 +330,8 @@ em{font-style:normal;color:var(--accent)}
 /* ══════════════════ SKIN: strata ══════════════════ */
 
 .brand .mark{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.nav .btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.nav .btn:hover{background:transparent;border-color:var(--accent);color:var(--accent)}
 .nav-links a{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
 .eyebrow,.label{letter-spacing:.2em}
 .hero--split .hero-media{outline:1px solid var(--line);outline-offset:0}
@@ -379,7 +383,7 @@ em{font-style:normal;color:var(--accent)}
     </div>
     <div class="hero-grid">
       <div class="hero-copy">
-        <h1 class="display">배치가 죽은 걸<br>아무도 모르는 새벽</h1>
+        <h1 class="display">새벽 3시,<br>배치는 조용히 죽었다</h1>
         <p class="lede">파이프라인은 조용히 실패합니다. 대시보드는 다음 날 아침에야 빕니다. STRATA는 3.2초 안에, 원인이 적힌 알림을 보냅니다.</p>
         <div class="actions"><a class="btn" href="#cta">14일 무료로 돌려보기<span class="arw">→</span></a><a class="btn btn--ghost" href="#services">문서 보기</a></div>
       </div>

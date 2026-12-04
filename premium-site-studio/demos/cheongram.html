@@ -227,6 +227,8 @@ em{font-style:normal;color:var(--accent)}
 .plan li{font-size:.95rem;color:var(--muted);padding-left:16px;position:relative}
 .plan li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:1px;background:var(--muted)}
 .plan .btn{margin-top:auto;justify-content:center}
+.plan:not(.plan--featured) .btn{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.plan:not(.plan--featured) .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .plan--featured{background:var(--surface);box-shadow:inset 0 2px 0 var(--accent)}
 .plan--featured li{color:var(--ink)}
 
@@ -331,6 +333,8 @@ body{font-family:var(--font-body)}
 .nav-in{height:86px;border-bottom:0}
 .nav{border-bottom:1px solid var(--line);box-shadow:inset 0 -4px 0 -3px var(--bg),inset 0 -5px 0 -4px var(--line)}
 .brand{font-weight:400;font-size:21px;letter-spacing:.02em}
+.nav .btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.nav .btn:hover{background:transparent;border-color:var(--accent);color:var(--accent)}
 .brand .mark{border-radius:0;font-family:var(--font-display);font-size:12px;letter-spacing:.02em}
 .eyebrow{letter-spacing:.14em;text-transform:none;font-size:11px}
 .hero--center .display{font-weight:300;letter-spacing:-.02em}
@@ -338,7 +342,7 @@ body{font-family:var(--font-body)}
 .hero-band img{filter:saturate(.8) contrast(1.02)}
 .hero--center .note{letter-spacing:.12em;text-transform:uppercase;font-size:10px}
 .statement .sec-title{font-weight:300;line-height:1.4}
-.statement .body::first-letter{font-family:var(--font-display);font-size:3.1em;float:left;line-height:.86;padding:6px 10px 0 0;color:var(--accent)}
+.statement .body::first-letter{font-family:var(--font-display);font-size:2.65em;float:left;line-height:.9;padding:8px 12px 0 0;color:var(--accent)}
 .sec-head .label{font-family:var(--font-display);font-size:13px;letter-spacing:.04em;text-transform:none;font-style:italic}
 .index-row .t{font-weight:400}
 .index-row{border-bottom:1px solid var(--line)}

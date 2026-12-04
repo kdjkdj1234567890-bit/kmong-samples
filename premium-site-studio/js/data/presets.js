@@ -42,7 +42,7 @@ export const PRESETS = [
       {
         id: 'hero', type: 'hero', nav: false,
         eyebrow: 'STRATA / DATA ORCHESTRATION',
-        title: '배치가 죽은 걸\n아무도 모르는 새벽',
+        title: '새벽 3시,\n배치는 조용히 죽었다',
         body: '파이프라인은 조용히 실패합니다. 대시보드는 다음 날 아침에야 빕니다. STRATA는 3.2초 안에, 원인이 적힌 알림을 보냅니다.',
         cta1: '14일 무료로 돌려보기',
         cta2: '문서 보기',
