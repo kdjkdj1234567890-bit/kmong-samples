@@ -202,8 +202,8 @@ table.rec td .lv{
 .pet-grid{display:grid; grid-template-columns:minmax(0,520px) minmax(0,1fr); gap:18px; align-items:start}
 .lab-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
 .lab{display:flex; align-items:center; gap:8px; padding:7px 9px; border:1px solid var(--line); border-radius:10px; background:#fdfcfa}
-.lab .nm{font-size:11.5px; font-weight:700; color:var(--ink2); flex:1; min-width:0}
-.lab .nm i{display:block; font-size:10px; color:var(--mute); font-weight:500; font-style:normal}
+.lab .nm{font-size:11.5px; font-weight:700; color:var(--ink2); flex:1; min-width:0; word-break:keep-all; line-height:1.35}
+.lab .nm i{display:block; font-size:10px; color:var(--mute); font-weight:500; font-style:normal; white-space:nowrap}
 .lab input{width:66px; padding:5px 6px; border:1px solid var(--line); border-radius:7px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; background:#fff}
 .lab input:focus{outline:none; border-color:var(--brand-2)}
 .lab .res{width:58px; text-align:right; font-size:10.5px; font-weight:800}
