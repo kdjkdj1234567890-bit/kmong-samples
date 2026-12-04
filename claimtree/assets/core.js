@@ -293,10 +293,10 @@
             '인용 번호를 앞 번호로 고치거나 청구항 순서를 바꾸세요.'));
         }
         if (c.multi && multiSet[r]) {
-          issues.push(mk('E06', 'error', c.no, '2개 이상의 항을 인용하는 청구항이 다시 2개 이상을 인용하는 청구항(' + r + '번)을 인용했습니다.', BASIS.multiDep,
+          issues.push(mk('E06', 'error', c.no, '2개 이상의 항을 인용하면서 다시 2개 이상을 인용하는 ' + r + '번 항을 인용했습니다.', BASIS.multiDep,
             '다중 인용항이 다중 인용항을 인용할 수 없습니다. 인용 범위를 단일 인용항으로 좁히세요.'));
-        } else if (c.multi && byNo[r] && byNo[r].refs.length === 1 && multiSet[byNo[r].refs[0]]) {
-          issues.push(mk('E07', 'error', c.no, '청구항 ' + r + '번이 결과적으로 2개 이상의 항을 인용하게 되어 간접 위반입니다(체인).', BASIS.multiDep,
+        } else if (c.multi && !c.refs.some(function (x) { return multiSet[x]; }) && byNo[r] && byNo[r].refs.length === 1 && multiSet[byNo[r].refs[0]]) {
+          issues.push(mk('E07', 'error', c.no, '인용한 ' + r + '번 항이 결과적으로 2개 이상의 항을 인용하게 되어 간접 위반입니다(체인).', BASIS.multiDep,
             '인용하는 항의 인용 구조를 단일 계보로 정리하세요.'));
         }
       });

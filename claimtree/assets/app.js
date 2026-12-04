@@ -176,7 +176,7 @@
   }
 
   function feeRow(label, formula, gross, net) {
-    return '<tr><td>' + label + '</td><td class="note" style="text-align:right">' + esc(formula) + '</td><td>' +
+    return '<tr><td>' + label + '</td><td class="formula">' + esc(formula) + '</td><td>' +
       C.won(gross) + '</td><td>' + C.won(net) + '</td></tr>';
   }
 
@@ -222,8 +222,11 @@
       html += '<div class="diff-row"><span class="diff-tag mod">수정</span><div class="diff-text"><b>청구항 ' + m.no + '</b><br>' +
         '<s>' + esc(trim(m.before, 140)) + '</s><br>' + esc(trim(m.after, 140)) + '</div></div>';
     });
-    html += '<p class="fee-foot">삭제 ' + d.removed.length + '항으로 줄면 관납료가 ' + sign(-deltaGross) + ' 바뀝니다' +
-      (feeBefore.rate ? ' (감경 후 ' + sign(-deltaNet) + ')' : '') + '. 심사청구 후 보정에서 항을 추가하면 1항당 51,000원이 별도 부과됩니다.</p>';
+    html += '<p class="fee-foot">' + (deltaGross === 0 ? '청구항 수가 같아 관납료 변동이 없습니다.' :
+      '청구항이 ' + Math.abs(d.afterCount - d.beforeCount) + '항 ' + (deltaGross < 0 ? '줄어' : '늘어') + ' 관납료가 ' +
+      C.won(Math.abs(deltaGross)) + (deltaGross < 0 ? ' 감소' : ' 증가') + '합니다' +
+      (feeBefore.rate ? ' (감경 후 ' + C.won(Math.abs(deltaNet)) + ')' : '')) +
+      '. 심사청구 후 보정에서 항을 추가하면 1항당 51,000원이 별도 부과됩니다.</p>';
     html += '</div></div>';
     return html;
   }

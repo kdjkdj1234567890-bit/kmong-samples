@@ -21,6 +21,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html { scroll-behavior: smooth; }
 
@@ -360,6 +361,7 @@ table.fee td .note { display: block; font-size: 11px; color: var(--muted); font-
 .fee-foot { margin-top: 12px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
 .marg { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .marg div { border: 1px solid var(--line-2); border-radius: 2px; padding: 10px 12px; background: var(--surface-2); }
+table.fee td.formula { font-size: 11.5px; color: var(--muted); text-align: right; }
 .marg b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .marg span { font-size: 11.5px; color: var(--muted); }
 
