@@ -14,7 +14,7 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     if (!claims.length) return;
 
-    var nodeW = 124, nodeH = 42, colGap = 40, padX = 12, padY = 10, rowGap = 10;
+    var nodeW = 116, nodeH = 42, colGap = 34, padX = 12, padY = 10, rowGap = 10;
     var rowH = nodeH + rowGap;
     var maxDepth = 0;
     claims.forEach(function (c) { maxDepth = Math.max(maxDepth, c.depth || 0); });
