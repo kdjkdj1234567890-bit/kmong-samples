@@ -88,6 +88,7 @@
       btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
     renderSamples();
+    el.sheet.hidden = true;
     el.doc.setAttribute('placeholder', MODE_PH[m]);
     el.hint.textContent = MODE_NAME[m] + ' 모드 · ' + MODE_LAW[m] + ' 기준으로 점검합니다';
     if (state.result && state.result.mode !== m) {
@@ -150,6 +151,7 @@
   function doScan() {
     var text = el.doc.value || '';
     if (!text.trim()) { toast('계약서 문구를 먼저 넣어 주세요'); el.doc.focus(); return; }
+    el.sheet.hidden = true;
     var r = LG.engine.scan(text, state.mode);
     state.result = r;
     state.lastText = text;
