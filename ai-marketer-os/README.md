@@ -6,7 +6,7 @@
 - `index.html` — 화면
 - `assets/app.css` — 스타일
 - `assets/data.js` — 업종 7종(피부과·치과·한의원·음식점·카페·미용실·필라테스) 진료·메뉴 데이터와 말투
-- `assets/checker.js` — 광고 문구 검수 엔진 (의료법 47개 패턴 + 표시광고법 22개 패턴)
+- `assets/checker.js` — 광고 문구 검수 엔진 (의료법 47개 패턴 + 표시광고법 17개 패턴)
 - `assets/gen.js` — 블로그 원고·숏폼 카피·리뷰 답글·ROI 계산 생성기
 - `assets/app.js` — 화면 로직과 자동 시연 모드
 

@@ -328,6 +328,7 @@ function calcROI(o) {
     staffCost: Math.round(staffCost),
     auto: auto,
     agency: agency,
+    setup: setup,
     monthlySave: Math.round(monthlySave),
     yearSave: Math.round(yearSave),
     threeYear: Math.round(threeYear),
