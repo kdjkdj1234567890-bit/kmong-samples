@@ -45,6 +45,7 @@ function profileArea() { return (Profile.area || currentIndustry().defArea).trim
 /* ─────────── 블로그 원고 ─────────── */
 function blogTitles(t, ind, name, area, rnd) {
   var key = t.key.split("·")[0];
+  if (t.n.indexOf(key) >= 0) key = "준비 과정";
   var list = [
     area + " " + t.n + ", " + key + "부터 확인하세요",
     J(t.n, "을/를") + " 찾기 전에 보는 세 가지",
@@ -149,7 +150,7 @@ function buildTags(t, ind, area) {
   var base = ind.tags.slice();
   var extra = t.tags.slice();
   var out = [], seen = {};
-  [areaKey, areaKey.replace(/(시|군|구)$/, "")].forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; out.push(x); } });
+  [areaKey].forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; out.push(x); } });
   base.concat(extra).forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push(x); } });
   return out.slice(0, 15).map(function (x) { return "#" + x; });
 }
