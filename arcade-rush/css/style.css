@@ -469,10 +469,11 @@ svg { display: block; }
     min-height: 100%;
   }
   .menu-left { align-items: stretch; }
-  .logo h1 span { font-size: clamp(46px, 15vw, 74px); }
-  .play { margin-top: 18px; width: 100%; justify-content: center; }
-  .play-note { margin: 10px 0 0; }
-  .stats-row { gap: 20px; margin-top: 18px; }
+  .logo h1 { margin: 8px 0 10px; }
+  .logo h1 span { font-size: clamp(42px, 13.6vw, 66px); }
+  .play { margin-top: 14px; width: 100%; justify-content: center; }
+  .play-note { margin: 9px 0 0; }
+  .stats-row { gap: 20px; margin-top: 14px; }
   .stat strong { font-size: 18px; }
   .menu-cards { margin-top: 18px; }
   .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
