@@ -439,7 +439,7 @@
           '<p class="why">' + esc(it.why || (state.mode === "medical" ? cat.why : (cat.gWhy || cat.why))) + '</p>' +
           '<span class="law">' + esc((state.mode === "medical" ? cat.law : cat.gLaw)) + '</span>' +
           (it.alt ? '<div class="fixline"><b>대체 문구</b>' + (it.alt ? esc(it.alt) : "(삭제)") + '</div>' :
-            '<div class="fixline"><b>수정 방향</b>' + esc(it.fix || cat.fix) + '</div>') +
+            '<div class="fixline"><b>수정 방향</b>' + esc(it.fix || (state.mode === "medical" ? cat.fix : (cat.gFix || cat.fix))) + '</div>') +
           '</div>';
       });
     }
