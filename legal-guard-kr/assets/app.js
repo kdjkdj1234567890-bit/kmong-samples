@@ -37,6 +37,11 @@
   var MODE_LAW = {
     shop: '상가건물임대차보호법', franchise: '가맹사업거래의 공정화에 관한 법률', service: '민법·하도급법'
   };
+  var MODE_PH = {
+    shop: '계약서의 조항·특약 부분을 그대로 붙여넣으세요\n\n예) 제5조 임차인은 계약 종료 시 원상복구 비용 전액을 부담한다\n\n전체 계약서가 아니어도 됩니다 · 특약사항만 넣어도 점검됩니다',
+    franchise: '가맹계약서의 조항·특약 부분을 그대로 붙여넣으세요\n\n예) 가맹금은 어떠한 경우에도 반환하지 않는다\n\n정보공개서와 계약서 원문을 그대로 넣어도 됩니다',
+    service: '용역계약서의 조항을 그대로 붙여넣으세요\n\n예) 수정은 발주자가 만족할 때까지 무제한으로 진행한다\n\n외주·개발·디자인 계약 모두 점검됩니다'
+  };
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -67,6 +72,14 @@
 
   /* ── 모드 ── */
   function setMode(m) {
+    var cur = (el.doc.value || '').trim();
+    if (cur) {
+      var isSample = false;
+      Object.keys(LG.samples).forEach(function (k) {
+        (LG.samples[k] || []).forEach(function (s) { if (s.text.trim() === cur) isSample = true; });
+      });
+      if (isSample) { el.doc.value = ''; updateCount(); }
+    }
     state.mode = m;
     var btns = document.querySelectorAll('.mode');
     for (var i = 0; i < btns.length; i++) {
@@ -75,6 +88,7 @@
       btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
     renderSamples();
+    el.doc.setAttribute('placeholder', MODE_PH[m]);
     el.hint.textContent = MODE_NAME[m] + ' 모드 · ' + MODE_LAW[m] + ' 기준으로 점검합니다';
     if (state.result && state.result.mode !== m) {
       state.result = null;
