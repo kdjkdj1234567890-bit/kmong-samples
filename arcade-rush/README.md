@@ -17,7 +17,6 @@
 | `js/core.js` | 순수 규칙 — 적 정의, 웨이브 표, 강화 10종, 콤보·점수·XP 계산 (DOM 없음, Node 테스트 대상) |
 | `js/game.js` | 엔진 — 스폰, 충돌, 대시, 파티클, 화면 흔들림, 히트스톱, 렌더 |
 | `js/audio.js` | Web Audio 신시사이저 — SFX 12종 + 32스텝 음악 시퀀서(강도 3단계) + AnalyserNode |
-| `js/ui.js` 없음 | UI는 `main.js`가 담당 |
 | `js/i18n.js` | 한국어·영어 문자열 |
 | `js/storage.js` | localStorage 저장(최고점, 누적 킬, 스킨, 설정) |
 | `tests/core.test.mjs` | 단위 테스트 18건 (node --test) |
