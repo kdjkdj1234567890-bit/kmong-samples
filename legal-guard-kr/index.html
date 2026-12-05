@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리걸가드 — 상가·임대차·가맹 계약서 독소조항 10초 점검</title>
+<meta name="description" content="상가 임대차, 프랜차이즈 가맹, 용역·외주 계약서를 붙여넣으면 원상복구 전가·권리금 포기·위약금 과다 같은 독소조항과 수정 요청 문구를 바로 뽑아 줍니다. 설치 없이 무료, 문구는 서버로 전송되지 않습니다">
+<meta property="og:title" content="리걸가드 — 계약서 독소조항 10초 점검">
+<meta property="og:description" content="도장 찍기 전에 원상복구·권리금·위약금·갱신 함정을 잡아내고, 그대로 보낼 수 있는 수정 요청 문구까지">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0f1420">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230f1420'/><path d='M50 18 24 30v22c0 16 11 27 26 30 15-3 26-14 26-30V30z' fill='none' stroke='%23f5b942' stroke-width='6'/><path d='M38 50l9 9 16-17' fill='none' stroke='%23f5b942' stroke-width='7' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/app.css?v=1206a">
+<script>window.__errs=[];addEventListener("error",function(e){window.__errs.push(String(e.message||e))});addEventListener("unhandledrejection",function(e){window.__errs.push("rejection:"+String(e.reason))});</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <span class="logo">법</span>
+      <span class="bt">리걸가드<small>LegalGuard</small></span>
+    </a>
+    <div class="nav-mid">
+      <span class="pill"><i class="dot"></i>무료 · 설치 없음</span>
+      <span class="pill muted">문구는 서버로 전송되지 않습니다</span>
+    </div>
+    <a class="nav-link" href="#pricing">수정 요청서 만들기</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ═════════ 히어로 ═════════ -->
+  <section class="hero">
+    <div class="hero-in">
+      <div class="hero-copy">
+        <span class="kicker">상가 · 가맹 · 외주 계약서 사전 점검</span>
+        <h1>도장 찍기 전 <em>10초</em>,<br>독소조항 먼저 잡습니다</h1>
+        <p class="lead">계약서 문구를 그대로 붙여넣으면 원상복구 전가, 권리금 포기, 갱신요구권 배제, 과도한 위약금, 영업지역 침해 같은 조항을 찾아 위험도와 함께 <b>그대로 보낼 수 있는 수정 요청 문구</b>까지 뽑아 줍니다</p>
+        <div class="hero-badges">
+          <span class="chip red"><b id="statRed">0</b> 위험 조항</span>
+          <span class="chip amber"><b id="statAmber">0</b> 주의 조항</span>
+          <span class="chip green"><b id="statGreen">0</b> 안전 신호</span>
+          <span class="chip plain">패턴 <b id="statPatterns">0</b>개</span>
+        </div>
+        <p class="disclaimer-top">법률 자문이 아닙니다 · 서명 전 위험 신호를 잡는 체크 도구입니다 · 근거 법령은 상가임대차법 2026.5.12 시행, 가맹사업법 2026.10.2 시행 기준</p>
+      </div>
+      <div class="hero-meter" aria-hidden="true">
+        <div class="meter-ring" id="heroRing">
+          <div class="meter-in">
+            <b id="heroScore">—</b>
+            <span>위험도</span>
+          </div>
+        </div>
+        <div class="meter-cap" id="heroLevel">검사 전</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 도구 ═════════ -->
+  <section class="tool" id="tool">
+    <div class="mode-bar" role="tablist" aria-label="계약서 종류">
+      <button class="mode on" data-mode="shop" role="tab" aria-selected="true">
+        <span class="mi">🏪</span>
+        <span class="mt"><b>상가 임대차</b><small>점포·사무실·식당</small></span>
+      </button>
+      <button class="mode" data-mode="franchise" role="tab" aria-selected="false">
+        <span class="mi">🍗</span>
+        <span class="mt"><b>프랜차이즈 가맹</b><small>가맹계약서·표준계약서</small></span>
+      </button>
+      <button class="mode" data-mode="service" role="tab" aria-selected="false">
+        <span class="mi">🧾</span>
+        <span class="mt"><b>용역·외주</b><small>개발·디자인·마케팅</small></span>
+      </button>
+    </div>
+
+    <div class="grid">
+      <!-- 입력 -->
+      <div class="panel input-panel">
+        <div class="panel-head">
+          <h2>계약서 문구</h2>
+          <span class="tiny" id="inputCount">0자 · 0줄</span>
+        </div>
+
+        <div class="sample-row" id="sampleRow"></div>
+
+        <textarea id="docText" class="doc" spellcheck="false"
+          placeholder="계약서의 조항·특약 부분을 그대로 붙여넣으세요&#10;&#10;예) 제5조 임차인은 계약 종료 시 원상복구 비용 전액을 부담한다&#10;&#10;전체 계약서가 아니어도 됩니다. 특약사항만 넣어도 점검됩니다"></textarea>
+
+        <div class="input-foot">
+          <button class="btn ghost sm" id="btnClear">지우기</button>
+          <button class="btn ghost sm" id="btnPaste">붙여넣기</button>
+          <div class="spacer"></div>
+          <label class="chk"><input type="checkbox" id="chkAsk" checked> 협상 질문 포함</label>
+          <button class="btn primary" id="btnScan">독소조항 검사</button>
+        </div>
+
+        <div class="hint" id="modeHint">상가 임대차 모드 · 상가건물임대차보호법 기준으로 점검합니다</div>
+      </div>
+
+      <!-- 결과 -->
+      <div class="panel result-panel">
+        <div class="panel-head">
+          <h2>점검 결과</h2>
+          <span class="tiny" id="resultMeta">아직 검사하지 않았습니다</span>
+        </div>
+
+        <div class="empty" id="emptyState">
+          <div class="empty-ico">🛡️</div>
+          <b>계약서를 넣고 검사를 누르면 여기에 나옵니다</b>
+          <p>위험 조항, 근거 법령, 그 자리에서 보낼 수 있는 수정 요청 문구까지 한 번에 정리합니다</p>
+          <button class="btn ghost sm" id="btnDemo">예시로 먼저 보기</button>
+        </div>
+
+        <div id="resultBody" hidden>
+          <div class="verdict">
+            <div class="vgauge" id="vgauge"><div class="vgin"><span id="vscore">0</span><small>위험도</small></div></div>
+            <div class="vtext">
+              <b id="vlevel">—</b>
+              <p id="vsummary">—</p>
+              <div class="vchips" id="vchips"></div>
+            </div>
+          </div>
+
+          <div class="issues" id="issues"></div>
+
+          <div class="sub-block" id="missingBlock" hidden>
+            <h3>빠진 항목 <span class="badge2" id="missingCount">0</span></h3>
+            <p class="sub-desc">계약서에 없으면 나중에 다툼이 생기는 항목입니다. 서명 전에 문장으로 넣어 두세요</p>
+            <ul class="mlist" id="missingList"></ul>
+          </div>
+
+          <div class="sub-block" id="greenBlock" hidden>
+            <h3>잘 되어 있는 부분 <span class="badge2 ok" id="greenCount">0</span></h3>
+            <ul class="glist" id="greenList"></ul>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn primary" id="btnSheet">수정 요청서 만들기</button>
+            <button class="btn ghost" id="btnPrint">인쇄·PDF</button>
+            <span class="tiny">상대방에게 보낼 문장만 모아서 정리합니다</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 수정 요청서 ═════════ -->
+  <section class="sheet" id="pricing" hidden>
+    <div class="sheet-head">
+      <div>
+        <h2>수정 요청서</h2>
+        <p class="tiny">복사해서 문자·카톡·메일로 그대로 보내면 됩니다. 협상 톤은 담백하게 잡혀 있습니다</p>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn ghost sm" id="btnCopySheet">전체 복사</button>
+        <button class="btn ghost sm" id="btnDownload">txt 저장</button>
+        <button class="btn ghost sm" id="btnCloseSheet">닫기</button>
+      </div>
+    </div>
+    <pre class="sheet-body" id="sheetBody"></pre>
+    <p class="tiny sheet-note">법률 자문을 대신하지 않습니다. 금액이 크거나 분쟁이 진행 중이면 변호사·가맹거래사 상담을 함께 받으세요</p>
+  </section>
+
+  <!-- ═════════ 사용법 ═════════ -->
+  <section class="how">
+    <h2>이렇게 씁니다</h2>
+    <div class="how-grid">
+      <div class="how-card"><i>1</i><b>계약서에서 조항 부분 복사</b><p>전체가 아니어도 됩니다. 특약사항·갑을 조항만 붙여넣어도 점검됩니다</p></div>
+      <div class="how-card"><i>2</i><b>빨간 조항만 먼저 확인</b><p>위험도와 근거 법령이 같이 나옵니다. 왜 문제인지 한 줄로 읽히게 정리됩니다</p></div>
+      <div class="how-card"><i>3</i><b>수정 요청서를 그대로 전송</b><p>특약 역제안 문장이 완성본으로 나옵니다. 중개사·본사에 문자로 보내면 됩니다</p></div>
+    </div>
+  </section>
+
+  <!-- ═════════ 견적가드 연계 ═════════ -->
+  <section class="cross">
+    <div class="cross-in">
+      <div class="cross-txt">
+        <span class="kicker">다음 단계</span>
+        <h2>계약서 봤으면, 인테리어 견적도 봐야 합니다</h2>
+        <p>상가 인테리어 견적서는 같은 공사가 업체마다 두 배 차이 나는 경우가 흔합니다. 견적가드에서 항목별 단가와 누락 공사를 점검하면 계약 전에 협상할 카드가 생깁니다</p>
+        <div class="cross-btns">
+          <a class="btn primary" href="https://gyeongjeok-guard.netlify.app" target="_blank" rel="noopener">견적가드에서 견적 점검하기</a>
+          <a class="btn ghost" href="https://kdjkdj1234567890-bit.github.io/deposit-guard-119/" target="_blank" rel="noopener">보증금·원상복구 분쟁 진단</a>
+        </div>
+      </div>
+      <div class="cross-card">
+        <div class="cc-row"><b>원상복구</b><span>퇴거 시 분쟁 1순위</span></div>
+        <div class="cc-row"><b>권리금</b><span>회수 기회는 법이 보장</span></div>
+        <div class="cc-row"><b>관리비</b><span>내역 없는 청구는 위험</span></div>
+        <div class="cc-row"><b>위약금</b><span>실제 손해 범위가 기준</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="fbrand"><span class="logo sm">법</span> 리걸가드 <span class="ver">v1.0</span></div>
+      <p>법률 자문·변호사 대리를 대신하지 않는 사전 점검 도구입니다. 조항의 최종 판단과 협상은 전문가 상담을 함께 받으세요</p>
+      <p class="tiny">근거: 상가건물임대차보호법 2026.5.12 시행 · 가맹사업거래의 공정화에 관한 법률 2026.10.2 시행 · 민법 · 표준계약서</p>
+      <p class="tiny">입력한 문구는 브라우저 안에서만 처리되며 어디로도 전송·저장되지 않습니다</p>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="assets/patterns.js?v=1206a"></script>
+<script src="assets/samples.js?v=1206a"></script>
+<script src="assets/engine.js?v=1206a"></script>
+<script src="assets/app.js?v=1206a"></script>
+</body>
+</html>
