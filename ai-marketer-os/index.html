@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메디마케터 OS — 병원·자영업 AI 마케터 통합 대시보드</title>
+<meta name="description" content="블로그 원고·숏폼 카피·플레이스 리뷰 답글·의료광고 검수·인건비 절감 계산을 한 화면에서. 설치 없이 브라우저에서 바로 동작하고 문구는 서버로 전송되지 않습니다">
+<meta property="og:title" content="메디마케터 OS — 마케터 여섯 명 몫을 5분에">
+<meta property="og:description" content="원장님 혼자서 블로그·스레드·플레이스 답글·의료법 검수까지. 메디가드 검수 엔진 탑재">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23141a1f'/><path d='M25 66V34h9l16 20 16-20h9v32h-9V49L50 67 34 49v17z' fill='%237fe0c0'/></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/app.css?v=1206a">
+<script>window.__errs=[];addEventListener("error",function(e){window.__errs.push(String(e.message||e))});addEventListener("unhandledrejection",function(e){window.__errs.push("rejection:"+String(e.reason))});</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand"><span class="logo">M</span>메디마케터 OS<small>MediMarketer</small></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="home" class="on">홈</button>
+      <button data-tab="blog">블로그 원고</button>
+      <button data-tab="short">숏폼 카피</button>
+      <button data-tab="review">리뷰 답글</button>
+      <button data-tab="check">의료법 검수</button>
+      <button data-tab="roi">성과·ROI</button>
+    </nav>
+    <div class="nav-right">
+      <span class="pill green"><i class="dot"></i><span id="navProfile">피부과 · 뷰티온 피부과</span></span>
+      <button class="btn btn-primary btn-sm" id="btnDemoTop">원클릭 데모</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ═════════ 브랜드 설정 (모든 작업 화면 공통) ═════════ -->
+  <section class="setup" id="setupBar" hidden>
+    <div class="setup-in">
+      <div class="sfield">
+        <label for="selInd">업종</label>
+        <select id="selInd" class="inp"></select>
+      </div>
+      <div class="sfield">
+        <label for="selTreat">진료·메뉴</label>
+        <select id="selTreat" class="inp"></select>
+      </div>
+      <div class="sfield">
+        <label for="inpName">상호명</label>
+        <input id="inpName" class="inp" autocomplete="off">
+      </div>
+      <div class="sfield">
+        <label for="inpArea">지역</label>
+        <input id="inpArea" class="inp" autocomplete="off">
+      </div>
+      <div class="sfield">
+        <label>말투</label>
+        <div class="seg" id="segTone">
+          <button data-tone="정중" class="on">정중</button>
+          <button data-tone="친근">친근</button>
+          <button data-tone="간결">간결</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 홈 ═════════ -->
+  <section class="pane on" id="pane-home">
+    <div class="hero">
+      <div class="hero-main">
+        <span class="kicker">병원·자영업 전용 · 서버 0원 · 설치 없음</span>
+        <h1>마케터 여섯 명 몫을<br>원장님 혼자 <em>5분</em>에</h1>
+        <p class="lead">블로그 원고, 스레드·인스타 카피, 플레이스 리뷰 답글, 의료광고법 검수, 인건비 절감 계산까지 한 화면에서 끝냅니다 브라우저 안에서만 동작하고 입력한 문구는 어디로도 전송되지 않습니다</p>
+        <div class="hero-cta">
+          <button class="btn btn-acc btn-lg" id="btnHeroDemo">쇼츠 녹화용 자동 시연</button>
+          <button class="btn btn-lg" data-goto="blog">블로그 원고 만들기</button>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><b id="statPatterns">47</b><span>의료법 검수 패턴</span></div>
+          <div class="stat"><b>7</b><span>업종 템플릿</span></div>
+          <div class="stat"><b>5분</b><span>콘텐츠 1세트</span></div>
+          <div class="stat"><b>0원</b><span>서버·설치 비용</span></div>
+        </div>
+      </div>
+      <aside class="side-card">
+        <h3>원장님, 오늘 이 세 가지면 충분합니다</h3>
+        <div class="sub">메디마케터가 매일 아침 정리하는 마케팅 브리핑</div>
+        <div class="brief"><i>1</i><div><b>플레이스 리뷰 3건</b>이 답글을 기다립니다 평균 별점이 4점대로 내려갔습니다</div></div>
+        <div class="brief"><i>2</i><div><b>이번 주 블로그 2편</b>이 비어 있습니다 검색 유입이 가장 많은 화요일과 금요일입니다</div></div>
+        <div class="brief"><i>3</i><div><b>위험 문구 1건</b>이 잡혔습니다 지난주 인스타 문구에 최상급 표현이 있습니다</div></div>
+        <div class="foot"><span>문구는 서버로 전송되지 않습니다</span><span>09:12 기준</span></div>
+      </aside>
+    </div>
+
+    <div class="cards">
+      <button class="ccard" data-goto="blog">
+        <div class="ico">✎</div><h4>블로그 원고</h4>
+        <p>지역·진료 키워드로 검색에 걸리는 원고와 해시태그까지</p><span class="go">→</span>
+      </button>
+      <button class="ccard" data-goto="short">
+        <div class="ico">◉</div><h4>숏폼 카피</h4>
+        <p>스레드 3편, 인스타 캡션, 릴스 15초 스크립트를 한 번에</p><span class="go">→</span>
+      </button>
+      <button class="ccard" data-goto="review">
+        <div class="ico">★</div><h4>리뷰 답글</h4>
+        <p>칭찬·불만·문의를 구분해 말투별 답글 3안을 만듭니다</p><span class="go">→</span>
+      </button>
+      <button class="ccard" data-goto="check">
+        <div class="ico">✓</div><h4>의료법 검수</h4>
+        <p>올리기 전 3초, 금지 표현과 근거 조항, 교정본까지</p><span class="go">→</span>
+      </button>
+      <button class="ccard" data-goto="roi">
+        <div class="ico">₩</div><h4>성과·ROI</h4>
+        <p>직원 채용과 대행사 비용을 숫자로 비교해 보여 줍니다</p><span class="go">→</span>
+      </button>
+      <button class="ccard" id="cardDemo">
+        <div class="ico">▶</div><h4>자동 시연</h4>
+        <p>쇼츠 녹화용 모드 원고부터 검수까지 스스로 타이핑됩니다</p><span class="go">→</span>
+      </button>
+    </div>
+
+    <div class="pkg" id="pkg">
+      <div class="pkg-h">
+        <div>
+          <h2>도입 방식</h2>
+          <p>원장님 병원 이름과 진료 과목을 넣은 전용 페이지로 납품합니다</p>
+        </div>
+        <span class="pill">부가세 별도 · 월 단위 계약</span>
+      </div>
+      <div class="pkg-grid">
+        <div class="plan">
+          <h3>구축만</h3>
+          <div class="price">49<small>만원</small></div>
+          <p>한 번 만들고 직접 운영</p>
+          <ul>
+            <li>병원 전용 대시보드 구축</li>
+            <li>업종·진료 문구 커스터마이징</li>
+            <li>검수 규칙 47개 세팅</li>
+            <li>사용 교육 1회</li>
+          </ul>
+        </div>
+        <div class="plan best">
+          <span class="flag">가장 많이 선택</span>
+          <h3>월 관리 대행</h3>
+          <div class="price">50<small>만원 / 월</small></div>
+          <p>콘텐츠를 계속 채워 드립니다</p>
+          <ul>
+            <li>블로그 8편 · 숏폼 16편</li>
+            <li>플레이스 리뷰 답글 무제한</li>
+            <li>월간 검수 리포트</li>
+            <li>대시보드 계속 업데이트</li>
+          </ul>
+        </div>
+        <div class="plan">
+          <h3>풀패키지</h3>
+          <div class="price">190<small>만원</small></div>
+          <p>구축 + 3개월 운영 + 촬영</p>
+          <ul>
+            <li>구축과 대행 3개월 포함</li>
+            <li>릴스·쇼츠 촬영 기획</li>
+            <li>리뷰 관리 대시보드 연동</li>
+            <li>직원 교육 2회</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 블로그 원고 ═════════ -->
+  <section class="pane" id="pane-blog">
+    <div class="work">
+      <div class="panel sticky">
+        <div class="panel-h"><h2>원고 조건</h2><span class="hint" id="blogMode">의료법 안전 모드</span></div>
+        <div class="panel-b">
+          <div class="f">
+            <span>주제</span>
+            <div class="chips" id="blogChips"></div>
+          </div>
+          <label class="f"><span>직접 넣을 키워드 <small>선택</small></span>
+            <input class="inp" id="blogKw" placeholder="예) 연말 모공 관리" autocomplete="off">
+          </label>
+          <div class="f">
+            <span>원고 구성</span>
+            <div class="seg" id="segLen">
+              <button data-len="std" class="on">기본</button>
+              <button data-len="long">확장</button>
+            </div>
+          </div>
+          <label class="f"><span>마무리 행동 유도 <small>선택</small></span>
+            <input class="inp" id="blogCta" placeholder="비우면 업종 기본 문구" autocomplete="off">
+          </label>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnBlog">원고 생성</button>
+            <button class="btn" id="btnBlogAgain">다른 각도</button>
+          </div>
+          <p class="note">생성 직후 의료광고법 검수를 자동으로 돌려 점수를 함께 보여 줍니다</p>
+        </div>
+      </div>
+
+      <div class="out" id="blogOut">
+        <div class="doc">
+          <div class="doc-b">
+            <div class="empty"><div class="big">✎</div>왼쪽에서 주제를 고르고 원고 생성을 눌러 주세요<br>제목 4안과 본문, 해시태그가 같이 나옵니다</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 숏폼 카피 ═════════ -->
+  <section class="pane" id="pane-short">
+    <div class="work">
+      <div class="panel sticky">
+        <div class="panel-h"><h2>카피 조건</h2><span class="hint">스레드 + 인스타 + 릴스</span></div>
+        <div class="panel-b">
+          <div class="f">
+            <span>소재</span>
+            <div class="chips" id="shortChips"></div>
+          </div>
+          <label class="f"><span>강조할 한 줄 <small>선택</small></span>
+            <input class="inp" id="shortHook" placeholder="예) 강도보다 순서" autocomplete="off">
+          </label>
+          <div class="f">
+            <span>게시 채널</span>
+            <div class="chips" id="shortChannels">
+              <button class="chip on" data-ch="threads">스레드</button>
+              <button class="chip on" data-ch="insta">인스타</button>
+              <button class="chip on" data-ch="reels">릴스</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnShort">카피 생성</button>
+          </div>
+          <p class="note">각 카피는 3초 안에 읽히는 길이로 맞추고 금지 표현은 자동으로 피합니다</p>
+        </div>
+      </div>
+      <div class="out" id="shortOut">
+        <div class="doc"><div class="doc-b"><div class="empty"><div class="big">◉</div>소재를 고르고 카피 생성을 눌러 주세요<br>스레드 3편과 인스타 캡션, 릴스 콘티가 나옵니다</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 리뷰 답글 ═════════ -->
+  <section class="pane" id="pane-review">
+    <div class="work">
+      <div class="panel sticky">
+        <div class="panel-h"><h2>리뷰 붙여넣기</h2><span class="hint">플레이스 · 네이버 · 카카오</span></div>
+        <div class="panel-b">
+          <label class="f"><span>리뷰 원문</span>
+            <textarea class="inp" id="reviewSrc" rows="6" placeholder="예) 예약하고 갔는데 40분 기다렸어요 설명도 짧았고 기분이 별로였습니다"></textarea>
+          </label>
+          <div class="f">
+            <span>리뷰 유형</span>
+            <div class="seg" id="segRType">
+              <button data-rt="auto" class="on">자동 판별</button>
+              <button data-rt="칭찬">칭찬</button>
+              <button data-rt="불만">불만</button>
+              <button data-rt="문의">문의</button>
+            </div>
+          </div>
+          <div class="f">
+            <span>답글 말투</span>
+            <div class="seg" id="segRTone">
+              <button data-tone="정중" class="on">정중</button>
+              <button data-tone="친근">친근</button>
+              <button data-tone="간결">간결</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnReview">답글 3안 만들기</button>
+          </div>
+          <p class="note">불만 리뷰는 사과·개선 약속·비공개 안내 순서로 씁니다 개인정보는 답글에 쓰지 않습니다</p>
+        </div>
+      </div>
+      <div class="out" id="reviewOut">
+        <div class="doc"><div class="doc-b"><div class="empty"><div class="big">★</div>리뷰를 붙여 넣으면 유형을 판별하고<br>말투에 맞는 답글 3안을 만들어 드립니다</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 의료법 검수 ═════════ -->
+  <section class="pane" id="pane-check">
+    <div class="work">
+      <div class="panel sticky">
+        <div class="panel-h"><h2>검수할 문구</h2><span class="hint" id="checkModeLbl">의료법 제56조 기준</span></div>
+        <div class="panel-b">
+          <div class="f">
+            <span>검수 기준</span>
+            <div class="seg" id="segMode">
+              <button data-mode="medical" class="on">의료법</button>
+              <button data-mode="general">표시광고법</button>
+            </div>
+          </div>
+          <div class="f">
+            <span>예시로 채우기</span>
+            <div class="chips" id="checkPresets"></div>
+          </div>
+          <label class="f"><span>문구 <small>블로그·인스타·플레이스 어디든</small></span>
+            <textarea class="inp" id="checkSrc" rows="9" placeholder="올리기 전 광고 문구를 붙여 넣으세요"></textarea>
+          </label>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnCheck">검수 실행</button>
+            <button class="btn" id="btnClear">비우기</button>
+          </div>
+          <p class="note">문구는 브라우저 안에서만 처리됩니다 서버 저장 없음</p>
+        </div>
+      </div>
+      <div class="out" id="checkOut">
+        <div class="doc"><div class="doc-b"><div class="empty"><div class="big">✓</div>문구를 넣고 검수 실행을 눌러 주세요<br>금지 표현과 근거 조항, 1차 교정본이 나옵니다</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 성과·ROI ═════════ -->
+  <section class="pane" id="pane-roi">
+    <div class="work">
+      <div class="panel sticky">
+        <div class="panel-h"><h2>우리 원가 넣기</h2><span class="hint">숫자는 직접 바꿀 수 있습니다</span></div>
+        <div class="panel-b">
+          <label class="f"><span>직원 월 급여 <small>세전</small></span>
+            <input class="inp" id="roiSalary" type="number" step="100000" value="2500000">
+          </label>
+          <div class="row2">
+            <label class="f"><span>4대보험·퇴직 부담 <small>%</small></span>
+              <input class="inp" id="roiBurden" type="number" step="1" value="12">
+            </label>
+            <label class="f"><span>자동화 월 비용</span>
+              <input class="inp" id="roiAuto" type="number" step="10000" value="490000">
+            </label>
+          </div>
+          <div class="row2">
+            <label class="f"><span>월 콘텐츠 건수</span>
+              <input class="inp" id="roiCount" type="number" step="1" value="20">
+            </label>
+            <label class="f"><span>건당 소요 <small>분</small></span>
+              <input class="inp" id="roiMinutes" type="number" step="5" value="90">
+            </label>
+          </div>
+          <label class="f"><span>초기 구축비</span>
+            <input class="inp" id="roiSetup" type="number" step="10000" value="490000">
+          </label>
+          <div class="actions"><button class="btn btn-primary" id="btnRoi">다시 계산</button></div>
+          <p class="note">기본값은 월 250만 원 직원과 월 49만 원 자동화를 기준으로 잡았습니다</p>
+        </div>
+      </div>
+      <div class="out" id="roiOut"></div>
+    </div>
+  </section>
+
+  <div class="foot-note">
+    <span>메디마케터 OS · 데모 빌드 · 문구는 브라우저에서만 생성됩니다</span>
+    <span>검수 결과는 참고 자료이며 최종 판단은 심의기관과 법률 검토 영역입니다</span>
+  </div>
+</main>
+
+<!-- ═════════ 자동 시연 오버레이 ═════════ -->
+<div class="demo" id="demo">
+  <div class="demo-top">
+    <span class="rec"><i></i>REC</span>
+    <div class="demo-steps" id="demoSteps"></div>
+    <button class="btn btn-sm" id="btnDemoClose" style="background:#161f23;border-color:#243136;color:#c9d4cf">종료</button>
+  </div>
+  <div class="demo-body">
+    <div class="demo-left">
+      <div class="dlabel" id="dLabel">STEP 1</div>
+      <h2 id="dTitle">블로그 원고</h2>
+      <p id="dDesc">지역과 진료 키워드만 넣으면 검색에 걸리는 원고가 나옵니다</p>
+      <div class="demo-fields" id="dFields"></div>
+    </div>
+    <div class="demo-right">
+      <div class="demo-doc" id="dDoc"></div>
+    </div>
+  </div>
+  <div class="demo-foot">
+    <div class="dprog"><i id="dProg"></i></div>
+    <span class="dt" id="dTime">00:00</span>
+    <span class="dt" id="dStepNo">1 / 5</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/data.js?v=1206a"></script>
+<script src="assets/checker.js?v=1206a"></script>
+<script src="assets/gen.js?v=1206a"></script>
+<script src="assets/app.js?v=1206a"></script>
+</body>
+</html>
