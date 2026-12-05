@@ -178,7 +178,7 @@
     el.vlevel.style.color = color;
 
     var summary = r.found.length
-      ? '위험 ' + r.red + '건, 주의 ' + r.amber + '건이 잡혔습니다 · 빨간 조항부터 순서대로 고치면 협상이 훨씬 쉬워집니다'
+      ? '위험 ' + r.red + '건, 주의 ' + r.amber + '건이 잡혔습니다 · 빨간 조항부터 고치면 협상이 쉬워집니다'
       : (r.lines ? '독소조항 패턴에 걸린 문장이 없습니다 · 빠진 항목과 안전 신호를 함께 확인하세요' : '검사할 문구가 없습니다');
     el.vsummary.textContent = summary;
 
