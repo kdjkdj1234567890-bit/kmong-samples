@@ -656,8 +656,9 @@ export class Game {
     this.state = "over";
     this.running = false;
     this.run.victory = victory;
-    const bonus = victory ? timeBonus(ROUND_SECONDS - this.t) : 0;
+    const bonus = victory ? 1000 + (this.player ? this.player.hp : 0) * 300 : 0;
     this.run.score += bonus;
+    if (victory && this.player) this.float(this.player.x, this.player.y - 40, `+${bonus}`, "#7CFFB2", 22);
     this.slowmo = 0;
     if (victory) {
       this.sound.win();
