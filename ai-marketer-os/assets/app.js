@@ -553,7 +553,7 @@
     return $("dDoc").querySelector(".typing");
   }
   async function typeInto(node, text, per, tk) {
-    var i = 0, step = 3;
+    var i = 0, step = 2;
     while (i < text.length) {
       i = Math.min(text.length, i + step);
       node.textContent = text.slice(0, i);
@@ -589,7 +589,7 @@
       var b = makeBlog({ seed: 7 });
       var node = dDocHead("BLOG · 검색 원고");
       var head = b.title + "\n\n" + b.body.split("\n").slice(0, 9).join("\n");
-      await typeInto(node, head, 11, tk);
+      await typeInto(node, head, 17, tk);
       await sleep(700, tk);
 
       /* 2 숏폼 */
@@ -600,7 +600,7 @@
       dFields([["채널", "스레드 · 인스타 · 릴스"], ["소재", "레이저토닝"], ["금지 표현", "자동 회피"]]);
       var s = makeThreads({ seed: 3 });
       node = dDocHead("THREADS · 스레드 1편");
-      await typeInto(node, s.threads[0], 9, tk);
+      await typeInto(node, s.threads[0], 15, tk);
       await sleep(700, tk);
 
       /* 3 리뷰 */
@@ -611,7 +611,7 @@
       dFields([["리뷰", "예약하고 40분 대기"], ["판별", "불만"], ["말투", "정중"]]);
       node = dDocHead("PLACE · 답글 1안");
       var r = makeReplies({ text: "예약하고 갔는데 40분 기다렸어요 설명도 짧았고 기분이 별로였습니다", tone: "정중" });
-      await typeInto(node, r.items[0], 8, tk);
+      await typeInto(node, r.items[0], 14, tk);
       await sleep(700, tk);
 
       /* 4 검수 */
@@ -622,7 +622,7 @@
       dFields([["기준", "의료법 제56조"], ["패턴", P.length + "개"], ["전송", "없음 · 브라우저"]])
       node = dDocHead("CHECK · 아래 문구를 검수합니다", "small");
       var bad = "국내 최초 리프팅 장비로 100% 성공을 보장합니다\n부작용은 전혀 없고 전후 사진으로 확인하세요\n개원 기념 50% 할인, 선착순 20명";
-      await typeInto(node, bad, 8, tk);
+      await typeInto(node, bad, 14, tk);
       await sleep(300, tk);
       var res = detect(bad, "medical");
       var sc = scoreOf(res.items, res.ctx);

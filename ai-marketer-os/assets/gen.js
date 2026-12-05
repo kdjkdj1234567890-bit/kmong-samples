@@ -102,31 +102,31 @@ function makeBlog(opts) {
   body.push(t.cause[0]);
   body.push(t.cause[1]);
   body.push("");
-  body.push("■ " + J(name, "이/가") + (isMed ? " 먼저 보는 세 가지" : " 먼저 정하는 세 가지"));
+  body.push("[ " + J(name, "이/가") + (isMed ? " 먼저 보는 세 가지" : " 먼저 정하는 세 가지") + " ]");
   body.push("");
   for (var i = 0; i < t.points.length; i++) {
-    body.push((i + 1) + " " + t.points[i].t);
+    body.push("①②③".charAt(i) + " " + t.points[i].t);
     body.push(t.points[i].d);
     body.push("");
   }
-  body.push(isMed ? "■ 실제 진행 순서" : "■ 이용 흐름");
+  body.push(isMed ? "[ 실제 진행 순서 ]" : "[ 이용 흐름 ]");
   body.push(t.process.join(" → "));
   body.push("");
-  body.push("■ 자주 묻는 질문");
+  body.push("[ 자주 묻는 질문 ]");
   for (var q = 0; q < t.faq.length; q++) {
     body.push("Q " + t.faq[q][0]);
     body.push("A " + t.faq[q][1]);
     body.push("");
   }
   if (opts.long) {
-    body.push(isMed ? "■ 상담 전에 적어 가면 좋은 것" : "■ 예약 전에 정해 가면 좋은 것");
+    body.push(isMed ? "[ 상담 전에 적어 가면 좋은 것 ]" : "[ 예약 전에 정해 가면 좋은 것 ]");
     var checklist = isMed
       ? ["증상이 시작된 시점과 그전에 했던 관리", "현재 복용 중인 약과 영양제", "원하는 결과와 피할 수 없는 일정"]
       : ["방문 인원과 도착 시간", "예산 범위와 피해야 하는 재료", "원하는 분위기와 앉고 싶은 자리"];
     for (var ck = 0; ck < checklist.length; ck++) body.push("· " + checklist[ck]);
     body.push("");
   }
-  body.push("■ 한 번 더 확인하세요");
+  body.push("[ 한 번 더 확인하세요 ]");
   body.push(t.care);
   if (isMed) {
     body.push("개인에 따라 결과와 회복 기간에 차이가 있습니다 부작용과 주의사항은 진료 시 충분히 안내받으세요");
@@ -173,7 +173,7 @@ function makeThreads(opts) {
     hookA[2] + "\n\n" + t.cause[1] + "\n\n" + "그래서 " + J(name, "은/는") + " " + t.n + " 전에 " + key + " 상태를 먼저 봅니다"
   ];
   var p2 = [
-    "정리하면 세 가지입니다\n\n1 " + t.points[0].t + "\n2 " + t.points[1].t + "\n3 " + t.points[2].t + "\n\n상담에서 이 셋을 안 물어보면 한 번 더 생각해 보세요",
+    "정리하면 세 가지입니다\n\n① " + t.points[0].t + "\n② " + t.points[1].t + "\n③ " + t.points[2].t + "\n\n상담에서 이 셋을 안 물어보면 한 번 더 생각해 보세요",
     "상담 갈 때 이 질문은 꼭 하세요\n\n“" + t.faq[0][0] + "”\n\n" + name + "의 답은 이렇습니다\n" + t.faq[0][1],
     "“" + t.faq[1][0] + "”\n\n" + t.faq[1][1] + "\n\n이 답이 애매하면 다른 곳도 한 번 더 비교해 보세요"
   ];

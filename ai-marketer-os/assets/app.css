@@ -126,6 +126,10 @@ h1 em { font-style: normal; color: var(--acc); }
 .brief i { width: 22px; height: 22px; border-radius: 7px; background: #1d2b2c; color: #7fd3b8; display: grid; place-items: center; font-size: 11px; font-weight: 800; font-style: normal; flex: none; margin-top: 1px; }
 .brief b { color: #fff; font-weight: 700; }
 .side-card .foot { margin-top: auto; border-top: 1px solid #24322f; padding-top: 14px; font-size: 12px; color: #859690; display: flex; justify-content: space-between; }
+.side-card .mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; padding: 14px 0 4px; border-top: 1px solid #24322f; }
+.side-card .mini div { text-align: left; }
+.side-card .mini b { display: block; font-size: 19px; letter-spacing: -.03em; color: #7fe0c0; font-weight: 800; }
+.side-card .mini span { font-size: 10.5px; color: #859690; font-weight: 600; }
 
 /* ── 카드 그리드 ── */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
