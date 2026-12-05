@@ -81,7 +81,7 @@ button{font-family:inherit}
 .meter-cap{margin-top:12px;text-align:center;font-size:12.5px;color:var(--mut)}
 
 /* ───── tool ───── */
-.tool{max-width:1240px;margin:0 auto;padding:26px 22px 8px}
+.tool{max-width:1240px;margin:0 auto;padding:26px 22px 8px;scroll-margin-top:84px}
 .mode-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .mode{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(22,30,46,.6);cursor:pointer;text-align:left;color:var(--txt);transition:.16s}
 .mode:hover{border-color:var(--line2);background:rgba(27,36,54,.8)}
@@ -179,7 +179,7 @@ button{font-family:inherit}
 .result-actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
 
 /* ───── 수정 요청서 ───── */
-.sheet{max-width:1240px;margin:18px auto 0;padding:0 22px}
+.sheet{max-width:1240px;margin:18px auto 0;padding:0 22px;scroll-margin-top:84px}
 .sheet-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:16px 18px;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:rgba(22,30,46,.9)}
 .sheet-head h2{font-size:16px}
 .sheet-actions{display:flex;gap:8px;flex-wrap:wrap}
