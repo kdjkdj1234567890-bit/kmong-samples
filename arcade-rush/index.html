@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#05070F">
+<title>ARCADE RUSH — 60초 서바이벌</title>
+<meta name="description" content="60초 동안 쏟아지는 적을 뚫고 살아남는 원버튼 아케이드. 자동 사격, 대시 한 방, 콤보 배수. PC·모바일 즉시 플레이.">
+<meta property="og:title" content="ARCADE RUSH — 60초 서바이벌">
+<meta property="og:description" content="끝없이 몰려오는 네온 적들. 60초만 버텨라. 드래그로 피하고 대시로 베어라.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070B16'/%3E%3Cpath d='M32 10 50 48 32 40 14 48Z' fill='%2339E6FF'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" aria-label="ARCADE RUSH 게임 화면" role="img"></canvas>
+
+  <!-- in-game HUD -->
+  <div id="hud" class="hud" aria-hidden="true">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hud-score">
+          <span class="hud-label" id="hudScoreLabel">SCORE</span>
+          <strong id="hudScore">0</strong>
+        </div>
+        <div class="hud-sub">
+          <span id="hudBest">BEST 0</span>
+          <span class="dot">·</span>
+          <span id="hudLevel">Lv 1</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="hearts" id="hearts"></div>
+        <div class="hud-btns">
+          <button class="icon-btn" id="btnMute" title="Sound" aria-label="sound">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h3l4 4V5L7 9H4z" fill="currentColor"/><path class="wave" d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn" id="btnPause" title="Pause" aria-label="pause">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="7" y="5" width="3.4" height="14" rx="1" fill="currentColor"/><rect x="13.6" y="5" width="3.4" height="14" rx="1" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="timer">
+      <div class="timer-fill" id="timerFill"></div>
+    </div>
+
+    <div class="combo" id="combo"><span id="comboMult">x1</span><small id="comboLabel">COMBO</small></div>
+
+    <div class="hud-bottom">
+      <div class="xp">
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      </div>
+      <button class="dash-btn" id="btnDash" aria-label="dash">
+        <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M27 6 12 27h9l-3 15 18-23h-9l2-13z" fill="currentColor"/></svg>
+        <svg class="dash-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" id="dashRing" pathLength="100"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- menu -->
+  <section class="screen menu" id="menu" aria-label="main menu">
+    <div class="menu-inner">
+      <div class="menu-left">
+        <div class="logo">
+          <p class="logo-kicker">NEON SURVIVAL ARCADE</p>
+          <h1>
+            <span class="l1">ARCADE</span>
+            <span class="l2">RUSH</span>
+          </h1>
+          <p class="logo-sub" id="menuTagline">60초, 살아남아라</p>
+        </div>
+
+        <button class="play" id="btnPlay">
+          <span class="play-label" id="playLabel">시작</span>
+          <span class="play-arrow" aria-hidden="true">▸</span>
+        </button>
+        <p class="play-note" id="menuSub">자동 사격 · 손끝 회피 · 대시 한 방</p>
+
+        <div class="stats-row">
+          <div class="stat"><span id="statBestLabel">최고 기록</span><strong id="statBest">0</strong></div>
+          <div class="stat"><span id="statKillsLabel">누적 처치</span><strong id="statKills">0</strong></div>
+          <div class="stat"><span id="statRunsLabel">플레이</span><strong id="statRuns">0</strong></div>
+        </div>
+
+        <div class="menu-foot">
+          <button class="ghost" id="btnLang">EN</button>
+          <button class="ghost" id="btnSound">
+            <span id="soundLabel">소리</span>
+            <span class="pill" id="soundState">ON</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-cards">
+        <div class="card howto">
+          <h2 id="howtoTitle">조작법</h2>
+          <ul>
+            <li><b id="howMove">드래그 / WASD 로 이동</b></li>
+            <li><b id="howFire">공격은 자동 · 가까운 적을 조준</b></li>
+            <li><b id="howDash">스페이스 · 버튼으로 대시</b></li>
+          </ul>
+          <p class="mini" id="howLevel">레벨업마다 강화 1개를 고릅니다</p>
+        </div>
+        <div class="card skins-card">
+          <div class="card-head">
+            <h2 id="skinsTitle">스킨</h2>
+            <span class="kills-total" id="skinKills">0</span>
+          </div>
+          <div class="skins" id="skins"></div>
+        </div>
+        <div class="card specs-card">
+          <h2 id="specsTitle">이 게임의 구성</h2>
+          <div class="specs">
+            <div><b>60<small>s</small></b><span id="specRound">라운드</span></div>
+            <div><b>10</b><span id="specUp">강화</span></div>
+            <div><b>5</b><span id="specEnemy">적 유형</span></div>
+            <div><b>1</b><span id="specBoss">보스</span></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="credit">MADE BY <b>SAMPLE STUDIO</b> · KR</p>
+    </div>
+  </section>
+
+  <!-- level up -->
+  <section class="screen overlay" id="levelup" aria-label="upgrade">
+    <div class="levelup-inner">
+      <p class="over-kicker" id="levelKicker">LEVEL UP</p>
+      <h2 id="levelTitle">강화 선택</h2>
+      <div class="offers" id="offers"></div>
+      <p class="mini" id="levelHint">1 · 2 · 3 키로도 고를 수 있습니다</p>
+    </div>
+  </section>
+
+  <!-- pause -->
+  <section class="screen overlay pause" id="pause" aria-label="paused">
+    <div class="pause-inner">
+      <p class="over-kicker">PAUSED</p>
+      <h2 id="pauseTitle">일시정지</h2>
+      <div class="pause-btns">
+        <button class="play small" id="btnResume"><span id="resumeLabel">계속</span></button>
+        <button class="ghost wide" id="btnQuit"><span id="quitLabel">그만두기</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- result -->
+  <section class="screen overlay result" id="result" aria-label="result">
+    <div class="result-inner">
+      <p class="over-kicker" id="resultKicker">RESULT</p>
+      <h2 id="resultTitle">다운</h2>
+      <div class="record" id="recordBadge" hidden>NEW RECORD</div>
+      <div class="big-score"><span id="resultScore">0</span><small id="scoreLabel2">점수</small></div>
+      <div class="result-grid">
+        <div><span id="rKills">처치</span><b id="resultKills">0</b></div>
+        <div><span id="rCombo">최대 콤보</span><b id="resultCombo">0</b></div>
+        <div><span id="rLevel">Lv</span><b id="resultLevel">1</b></div>
+        <div><span id="rTime">시간</span><b id="resultTime">0s</b></div>
+      </div>
+      <p class="mini" id="resultBest">최고 0</p>
+      <div class="result-btns">
+        <button class="play small" id="btnRetry"><span id="retryLabel">다시</span></button>
+        <button class="ghost wide" id="btnMenu"><span id="menuLabel">메뉴</span></button>
+        <button class="ghost wide" id="btnShare"><span id="shareLabel">결과 공유</span></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="banner" id="banner" aria-live="polite"><span id="bannerText">BOSS APPROACHING</span></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
