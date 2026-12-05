@@ -37,6 +37,7 @@ b{font-weight:700}
 em{font-style:normal}
 button{font-family:inherit}
 ::selection{background:rgba(245,185,66,.28)}
+[hidden]{display:none!important}
 
 /* ───── nav ───── */
 .nav{position:sticky;top:0;z-index:40;background:rgba(11,16,26,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(38,50,74,.7)}
@@ -151,13 +152,14 @@ button{font-family:inherit}
 .law{font-size:11px;color:#93a7c6;border:1px solid var(--line);padding:2px 7px;border-radius:5px;background:rgba(15,20,32,.6);margin-left:auto;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .quote{margin:9px 0 0;padding:9px 11px;border-radius:8px;background:rgba(11,16,26,.62);border:1px solid rgba(38,50,74,.7);font-size:12.5px;color:#c8d3e6;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;line-height:1.7;white-space:pre-wrap;word-break:break-all}
 .quote mark{background:rgba(245,185,66,.22);color:#ffe3a8;border-radius:3px;padding:0 2px}
-.why{font-size:13px;color:#aebbd0;margin-top:9px}
+.why{font-size:13px;color:#aebbd0;margin-top:9px;white-space:pre-line}
 .fixbox{margin-top:10px;border:1px dashed rgba(62,207,142,.4);background:rgba(62,207,142,.06);border-radius:9px;padding:10px 12px}
 .fixbox .fh{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#8fe8c0;letter-spacing:.02em;margin-bottom:6px}
 .fixbox .fh .cp{margin-left:auto;font-size:11px;color:#8fe8c0;border:1px solid rgba(62,207,142,.4);background:rgba(62,207,142,.1);padding:2px 8px;border-radius:6px;cursor:pointer}
 .fixbox .fh .cp:hover{background:rgba(62,207,142,.2)}
-.fixbox p{font-size:13px;color:#d8f4e7;line-height:1.72}
+.fixbox p{font-size:13px;color:#d8f4e7;line-height:1.72;white-space:pre-line}
 .ask{margin-top:9px;font-size:12.5px;color:#c2b08b;display:flex;gap:7px}
+.ask span{white-space:pre-line}
 .ask b{color:#ffd98a;font-weight:700;white-space:nowrap}
 
 .sub-block{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
