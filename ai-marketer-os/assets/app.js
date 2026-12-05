@@ -687,14 +687,15 @@
       $("dLabel").textContent = "DONE";
       $("dTitle").textContent = "1인 마케팅실 완성";
       $("dDesc").textContent = "원고·카피·답글·검수·계산까지 한 화면에서 끝납니다";
+      dFields([["완료", "원고 · 카피 · 답글 · 검수 · 계산"], ["소요", "18초"], ["서버", "사용하지 않음"]]);
       $("dDoc").innerHTML =
-        '<div style="text-align:center;padding:60px 20px">' +
-        '<div style="font-size:13px;letter-spacing:.2em;color:#8b948c;font-weight:800">MEDIMARKETER OS</div>' +
-        '<div style="font-size:36px;font-weight:850;letter-spacing:-.04em;margin:14px 0 8px">마케터 6명 몫을<br>원장님 혼자 5분에</div>' +
-        '<div style="font-size:14px;color:#3d464f">블로그 · 숏폼 · 리뷰 답글 · 의료법 검수 · 절감 계산</div>' +
+        '<div style="min-height:58vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px">' +
+        '<div><div style="font-size:13px;letter-spacing:.2em;color:#8b948c;font-weight:800">MEDIMARKETER OS</div>' +
+        '<div style="font-size:42px;font-weight:850;letter-spacing:-.04em;margin:16px 0 10px;line-height:1.25">마케터 6명 몫을<br>원장님 혼자 5분에</div>' +
+        '<div style="font-size:14.5px;color:#3d464f">블로그 · 숏폼 · 리뷰 답글 · 의료법 검수 · 절감 계산</div>' +
         '<div style="display:flex;justify-content:center;gap:8px;margin-top:26px">' +
         '<button class="btn btn-acc" id="dReplay">다시 재생</button>' +
-        '<button class="btn" id="dClose2">닫기</button></div></div>';
+        '<button class="btn" id="dClose2">닫기</button></div></div></div>';
       $("dReplay").addEventListener("click", function () { runDemo(); });
       $("dClose2").addEventListener("click", closeDemo);
     } catch (e) {
