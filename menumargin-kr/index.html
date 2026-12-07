@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuMargin KR — 메뉴 실마진 계산기</title>
+<meta name="description" content="메뉴 판매가와 식자재 원가를 넣으면 배달앱 중개이용료·결제수수료·배달비·부가세·용기비를 빼고 실수령액과 실마진율, 손익분기 판매량, 적자 메뉴 경고와 권장 최소가까지 계산하는 사장님용 콘솔. 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f2e22">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 10h16a8 8 0 0 1-16 0Z"/><path d="M7 10V7.5A2.5 2.5 0 0 1 9.5 5h5A2.5 2.5 0 0 1 17 7.5V10"/><path d="M8 21v-3M16 21v-3"/>
+        </svg>
+      </span>
+      <span class="brand-txt"><b>MenuMargin KR</b><span>메뉴 실마진 계산기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i>브라우저에서만 계산</span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="kicker">카페·음식점 사장님용 정산 계산기</span>
+      <h1>배달 수수료 다 떼면<br><em>메뉴 하나에 얼마 남을까</em></h1>
+      <p class="lede">판매가와 식자재 원가만 넣으면 중개이용료·결제수수료·배달비·부가세·용기비를 차례로 빼서 실수령액과 실마진율을 보여주고, 적자 메뉴는 바로 드러나며 얼마를 올려야 하는지도 같이 짚어 줍니다</p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary" id="goDash">내 메뉴 계산하기</button>
+        <button type="button" class="btn btn-ghost" id="heroSample">샘플 4개 보기</button>
+      </div>
+    </div>
+    <aside class="receipt" id="heroReceipt" aria-label="정산 예시"></aside>
+  </div>
+</section>
+
+<section class="wrap kpis" aria-label="요약">
+  <div class="kpi">
+    <span class="kpi-l">등록 메뉴</span>
+    <b id="kpiMenus">0</b><span class="kpi-u">개</span>
+    <span class="kpi-s" id="kpiMenusSub">메뉴를 추가해 보세요</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-l">월 순이익 합계</span>
+    <b id="kpiProfit">0</b><span class="kpi-u">원</span>
+    <span class="kpi-s" id="kpiProfitSub">주력 채널 기준</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-l">적자 메뉴</span>
+    <b id="kpiLoss">0</b><span class="kpi-u">개</span>
+    <span class="kpi-s" id="kpiLossSub">팔수록 손해인 메뉴</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-l">평균 실마진</span>
+    <b id="kpiMargin">0</b><span class="kpi-u">%</span>
+    <span class="kpi-s" id="kpiMarginSub">부가세 제외 매출 기준</span>
+  </div>
+</section>
+
+<main class="wrap page">
+
+  <!-- 계산 기준 -->
+  <section class="panel basis" aria-label="계산 기준">
+    <div class="panel-head">
+      <h2>계산 기준</h2>
+      <p>가게 전체에 걸리는 값이라 모든 메뉴에 같이 적용됩니다</p>
+    </div>
+    <div class="basis-grid">
+      <label class="field">
+        <span>월 고정비</span>
+        <span class="money-in"><input id="fixedMonthly" type="text" inputmode="numeric" data-money autocomplete="off">원</span>
+        <small>임대료·인건비·공과금·기타를 더한 금액</small>
+      </label>
+      <label class="field">
+        <span>주문 1건 평균 메뉴 수</span>
+        <span class="money-in"><input id="avgItems" type="number" min="1" step="0.5" inputmode="decimal">개</span>
+        <small>배달비·할인 부담을 메뉴 하나에 나눠 담을 때 씁니다</small>
+      </label>
+      <label class="field">
+        <span>목표 실마진</span>
+        <span class="money-in"><input id="targetMargin" type="number" min="0" max="100" step="1" inputmode="numeric">%</span>
+        <small>이 아래로 내려가면 주의로 표시</small>
+      </label>
+      <label class="check">
+        <input id="vatIncluded" type="checkbox">
+        <span><b>판매가에 부가세 포함</b><small>끄면 판매가를 그대로 매출로 봅니다</small></span>
+      </label>
+    </div>
+  </section>
+
+  <!-- 채널 요금 -->
+  <section class="panel" id="channels">
+    <div class="panel-head row">
+      <div>
+        <h2>채널별 요금</h2>
+        <p>2026년 11월 각사 공지 기준 기본값이니 계약 요율이 다르면 칸에서 바로 고치세요</p>
+      </div>
+      <span class="tag-note">부가세 별도 표기</span>
+    </div>
+    <div class="tablewrap">
+      <table class="chan-table">
+        <thead>
+          <tr>
+            <th scope="col">채널</th>
+            <th scope="col">중개이용료</th>
+            <th scope="col">결제수수료</th>
+            <th scope="col">배달비 부담</th>
+            <th scope="col">할인 부담</th>
+            <th scope="col">수수료 부가세</th>
+            <th scope="col" class="wide">메모</th>
+          </tr>
+        </thead>
+        <tbody id="chanBody"></tbody>
+      </table>
+    </div>
+    <p class="foot-note">중개이용료는 부가세를 뺀 매출에, 결제수수료는 고객이 결제한 금액에 붙고, 부가세를 켜면 수수료·배달비 합계에 10%가 한 번 더 붙습니다</p>
+  </section>
+
+  <!-- 대시보드 -->
+  <section class="panel" id="dashboard">
+    <div class="panel-head row">
+      <div>
+        <h2>메뉴 실마진 대시보드</h2>
+        <p>주력 채널 한 건을 팔았을 때 남는 돈이고, 월 순이익은 여기에 월 판매량을 곱한 값</p>
+      </div>
+      <div class="tools">
+        <label class="sort">
+          <span class="sr">정렬</span>
+          <select id="sortBy">
+            <option value="margin-asc">마진 낮은 순</option>
+            <option value="margin-desc">마진 높은 순</option>
+            <option value="profit-desc">순이익 많은 순</option>
+            <option value="profit-asc">순이익 적은 순</option>
+            <option value="monthly-desc">월 순익 많은 순</option>
+            <option value="name">이름 순</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-primary btn-sm" id="addMenu">+ 메뉴 추가</button>
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <table class="dash-table" id="dashTable">
+        <thead>
+          <tr>
+            <th scope="col">메뉴</th>
+            <th scope="col" class="num">판매가</th>
+            <th scope="col" class="num">식자재</th>
+            <th scope="col">주력 채널</th>
+            <th scope="col" class="num">실수령액</th>
+            <th scope="col" class="num">순이익</th>
+            <th scope="col" class="num">실마진</th>
+            <th scope="col">판정</th>
+            <th scope="col" class="num">월 순익</th>
+            <th scope="col"><span class="sr">관리</span></th>
+          </tr>
+        </thead>
+        <tbody id="dashBody"></tbody>
+      </table>
+      <div class="empty" id="dashEmpty" hidden>
+        <b>아직 등록한 메뉴가 없어요</b>
+        <p>메뉴 추가를 누르거나 샘플 4개를 불러와서 감을 잡아 보세요</p>
+        <button type="button" class="btn btn-primary btn-sm" id="emptySample">샘플 4개 불러오기</button>
+      </div>
+    </div>
+
+    <div class="dash-foot" id="dashFoot"></div>
+
+    <div class="warn-block" id="warnBlock">
+      <div class="warn-head">
+        <h3>적자·주의 메뉴</h3>
+        <p>지금 가격으로는 목표 마진에 못 미치는 메뉴이니 옆 버튼으로 목표 마진에 맞는 가격을 바로 적용해 보세요</p>
+      </div>
+      <div class="warn-list" id="warnList"></div>
+    </div>
+  </section>
+
+  <!-- 채널 비교 -->
+  <section class="panel" id="compare">
+    <div class="panel-head row">
+      <div>
+        <h2>같은 메뉴, 채널 바꾸면</h2>
+        <p>한 메뉴를 홀·포장·배달앱에서 각각 팔았을 때 남는 돈을 나란히 비교합니다</p>
+      </div>
+      <label class="sort">
+        <span class="sr">비교할 메뉴</span>
+        <select id="cmpMenu"></select>
+      </label>
+    </div>
+    <div class="cmp-summary" id="cmpSummary"></div>
+    <div class="tablewrap">
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th scope="col">채널</th>
+            <th scope="col" class="num">실수령액</th>
+            <th scope="col" class="num">수수료 합계</th>
+            <th scope="col" class="num">식자재+용기</th>
+            <th scope="col" class="num">순이익</th>
+            <th scope="col" class="num">실마진</th>
+            <th scope="col">판정</th>
+          </tr>
+        </thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 시뮬레이터 -->
+  <section class="panel" id="simulator">
+    <div class="panel-head row">
+      <div>
+        <h2>가격 올리면 어떻게 될까</h2>
+        <p>가격을 바꾸기 전에 마진과 월 순익이 어떻게 움직이는지 먼저 확인하세요</p>
+      </div>
+    </div>
+    <div class="sim-grid">
+      <div class="sim-controls">
+        <label class="field">
+          <span>메뉴</span>
+          <select id="simMenu"></select>
+        </label>
+        <label class="field">
+          <span>가격 인상액</span>
+          <span class="range-row">
+            <input id="simDelta" type="range" min="-3000" max="6000" step="500" value="1000">
+            <output id="simDeltaOut" for="simDelta">+1,000원</output>
+          </span>
+          <span class="chips" id="simChips">
+            <button type="button" class="chip" data-d="-1000">-1,000</button>
+            <button type="button" class="chip" data-d="500">+500</button>
+            <button type="button" class="chip" data-d="1000">+1,000</button>
+            <button type="button" class="chip" data-d="2000">+2,000</button>
+          </span>
+        </label>
+        <label class="field">
+          <span>인상 후 판매량 변화</span>
+          <span class="money-in"><input id="simQty" type="number" min="-90" max="200" step="5" value="0">%</span>
+          <small>손님이 줄어드는 걸 가정해 볼 수 있으니 줄이면 -10처럼 넣으세요</small>
+        </label>
+        <button type="button" class="btn btn-line btn-sm" id="simApplyMin">목표 마진 가격으로 맞추기</button>
+        <button type="button" class="btn btn-primary btn-sm" id="simApply">이 가격으로 적용</button>
+      </div>
+      <div class="sim-out" id="simOut"></div>
+    </div>
+  </section>
+
+  <!-- 저장/내보내기 -->
+  <section class="panel" id="data">
+    <div class="panel-head row">
+      <div>
+        <h2>저장과 내보내기</h2>
+        <p>입력한 값은 이 브라우저에 자동으로 저장되고, 파일로 받아 두면 다른 기기에서도 그대로 열 수 있어요</p>
+      </div>
+      <span class="save-state" id="saveState">자동 저장 켜짐</span>
+    </div>
+    <div class="data-actions">
+      <button type="button" class="btn btn-line" id="exportJson">JSON으로 저장</button>
+      <button type="button" class="btn btn-line" id="exportCsv">CSV로 저장</button>
+      <label class="btn btn-line file-btn">불러오기<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+      <button type="button" class="btn btn-line" id="loadSamples">샘플 메뉴로 되돌리기</button>
+      <button type="button" class="btn btn-danger" id="clearAll">전체 비우기</button>
+    </div>
+    <p class="foot-note">불러오기는 이 앱이 내보낸 JSON만 받고, 메뉴·채널 요율·계산 기준이 한 번에 바뀌니 지금 값이 필요하면 먼저 JSON으로 저장해 두세요</p>
+  </section>
+
+  <section class="panel about">
+    <h2>계산 방식</h2>
+    <ol class="steps">
+      <li><b>부가세를 뺀 실매출</b> 판매가 ÷ 1.1, 부가세는 손님이 낸 돈이지 가게 매출이 아닙니다</li>
+      <li><b>중개이용료</b> 실매출 × 요율, 배민·쿠팡이츠 상생요금제는 매출 구간별 2.0~7.8%이고 기본값은 7.8%</li>
+      <li><b>결제수수료</b> 고객 결제금액 × 3%(배달앱) 또는 1.5%(홀 카드)</li>
+      <li><b>배달비 부담</b> 주문 1건에 붙는 고정 비용이라 주문당 메뉴 수로 나눠 담습니다</li>
+      <li><b>수수료 부가세</b> 중개·결제 수수료와 배달비는 대부분 부가세 별도라 합계에 10%가 더 붙습니다</li>
+      <li><b>순이익</b> 실매출 − 수수료 − 식자재 − 용기비, 여기서 월 고정비를 빼야 통장에 남는 돈입니다</li>
+    </ol>
+    <p class="foot-note">일반과세자는 수수료에 붙은 부가세를 매입세액으로 돌려받을 수 있어 실제 부담이 계산보다 조금 낮고, 간이·면세 사업자라면 계산값이 거의 맞습니다</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <b>MenuMargin KR</b>
+      <p>크몽 포트폴리오용 샘플이라 실제 가게 정산과는 요율·계약에 따라 차이가 날 수 있습니다</p>
+    </div>
+    <p class="foot-right">계산은 브라우저 안에서만 이루어지고 어디로도 전송되지 않습니다</p>
+  </div>
+</footer>
+
+<!-- 메뉴 편집 -->
+<dialog id="menuDialog" class="dlg">
+  <form method="dialog" id="menuForm" novalidate>
+    <div class="dlg-head">
+      <h2 id="dlgTitle">메뉴 추가</h2>
+      <button type="button" class="icon-btn" id="dlgClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div class="row2">
+        <label class="field">
+          <span>메뉴 이름</span>
+          <input id="fName" type="text" maxlength="40" placeholder="예: 아메리카노" required>
+        </label>
+        <label class="field">
+          <span>분류</span>
+          <input id="fCategory" type="text" maxlength="20" list="catList" placeholder="음료">
+          <datalist id="catList">
+            <option value="음료"></option><option value="디저트"></option><option value="식사"></option><option value="사이드"></option><option value="주류"></option>
+          </datalist>
+        </label>
+      </div>
+      <div class="row3">
+        <label class="field">
+          <span>판매가</span>
+          <span class="money-in"><input id="fPrice" type="text" inputmode="numeric" data-money required autocomplete="off">원</span>
+        </label>
+        <label class="field">
+          <span>포장·용기비</span>
+          <span class="money-in"><input id="fPack" type="text" inputmode="numeric" data-money autocomplete="off">원</span>
+        </label>
+        <label class="field">
+          <span>월 판매량</span>
+          <span class="money-in"><input id="fQty" type="text" inputmode="numeric" data-money autocomplete="off">개</span>
+        </label>
+      </div>
+      <label class="field">
+        <span>주력 채널</span>
+        <select id="fChannel"></select>
+        <small>대시보드와 월 순익은 이 채널 기준으로 계산합니다</small>
+      </label>
+
+      <div class="cost-mode">
+        <span class="cost-mode-l">식자재 원가</span>
+        <div class="seg" role="group" aria-label="원가 입력 방식">
+          <button type="button" class="seg-b on" data-mode="items">레시피로 넣기</button>
+          <button type="button" class="seg-b" data-mode="lump">총액으로 넣기</button>
+        </div>
+      </div>
+
+      <div id="recipeBox">
+        <div class="recipe-head">
+          <span>재료</span><span>사용량</span><span>단위</span><span>단가(원)</span><span>금액</span><span></span>
+        </div>
+        <div id="recipeRows"></div>
+        <div class="recipe-foot">
+          <button type="button" class="btn btn-line btn-sm" id="addItem">+ 재료 추가</button>
+          <span class="recipe-sum">식자재 합계 <b id="recipeSum">0원</b></span>
+        </div>
+      </div>
+
+      <label class="field" id="lumpBox" hidden>
+        <span>식자재 원가 총액</span>
+        <span class="money-in"><input id="fLump" type="text" inputmode="numeric" data-money autocomplete="off">원</span>
+        <small>레시피를 나누기 번거로우면 한 끼 원가를 그대로 넣으세요</small>
+      </label>
+
+      <div class="dlg-preview" id="dlgPreview"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-danger btn-sm" id="dlgDelete">삭제</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-line" id="dlgCancel">취소</button>
+      <button type="submit" class="btn btn-primary" id="dlgSave">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
