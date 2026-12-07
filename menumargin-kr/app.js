@@ -406,10 +406,10 @@
     var rows = (items && items.length ? items : [{ name: '', qty: 1, unit: '개', unitCost: '' }]);
     $('#recipeRows').innerHTML = rows.map(function (it, i) {
       return '<div class="recipe-row" data-i="' + i + '">' +
-        '<input type="text" data-f="name" value="' + esc(it.name || '') + '" placeholder="재료 이름" aria-label="재료 이름">' +
-        '<input type="number" data-f="qty" min="0" step="0.1" value="' + (it.qty === '' ? '' : it.qty) + '" aria-label="사용량">' +
-        '<input type="text" data-f="unit" value="' + esc(it.unit || '') + '" placeholder="g" aria-label="단위">' +
-        '<input type="number" data-f="unitCost" min="0" step="1" value="' + (it.unitCost === '' ? '' : it.unitCost) + '" aria-label="단가">' +
+        '<label class="rf rf-name"><span>재료</span><input type="text" data-f="name" value="' + esc(it.name || '') + '" placeholder="재료 이름" aria-label="재료 이름"></label>' +
+        '<label class="rf"><span>사용량</span><input type="number" data-f="qty" min="0" step="0.1" value="' + (it.qty === '' ? '' : it.qty) + '" aria-label="사용량"></label>' +
+        '<label class="rf"><span>단위</span><input type="text" data-f="unit" value="' + esc(it.unit || '') + '" placeholder="g" aria-label="단위"></label>' +
+        '<label class="rf"><span>단가(원)</span><input type="number" data-f="unitCost" min="0" step="1" value="' + (it.unitCost === '' ? '' : it.unitCost) + '" aria-label="단가"></label>' +
         '<span class="amt">0원</span>' +
         '<button type="button" class="icon-btn" data-del="' + i + '" aria-label="재료 삭제">✕</button>' +
         '</div>';
