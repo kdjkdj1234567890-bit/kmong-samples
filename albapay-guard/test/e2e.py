@@ -259,6 +259,7 @@ def main():
             if re.search(r"[가-힣A-Za-z)\]』」”’]\.$", line):
                 bad.append(line)
         ok("문장 끝 마침표 없음", len(bad) == 0, bad[:5])
+        ok("화면에 undefined 없음", "undefined" not in text, [l for l in text.splitlines() if "undefined" in l][:3])
         ok("AI 상투어 없음", not any(w in text for w in ["결론적으로", "시사하는 바가", "매우 중요합니다", "도움이 되셨"]), "")
 
         # ── 10) 저장 유지 ──

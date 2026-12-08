@@ -191,7 +191,7 @@
 
     /* 입력 힌트 */
     els.weeklyHint.textContent = c.weeklyHours + '시간';
-    els.monthHint.textContent = '월 ' + c.monthHours + '시간 · 주휴 ' + c.monthlyHolidayHours + '시간';
+    els.monthHint.textContent = '월 ' + c.monthlyHours + '시간 · 주휴 ' + c.monthlyHolidayHours + '시간';
     els.breakHint.textContent = c.requiredBreak + '분';
     els.breakHint.style.color = (state.breakMode === 'none' || c.breakGiven < c.requiredBreak) ? 'var(--red)' : 'var(--blue)';
     els.appliedHint.textContent = AP.fmt(c.hourlyApplied) + '원';
