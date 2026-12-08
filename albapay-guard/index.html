@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlbaPay Guard — 알바 급여·주휴수당 검산기</title>
+<meta name="description" content="시급과 근무시간을 넣으면 주휴수당·연장·야간·휴일 가산수당·4대보험·퇴직금을 다시 계산하고 최저임금·수습 감액·휴게시간·근로계약서 리스크까지 짚는 알바·소상공인 급여 검산 도구. 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101a33">
+<link rel="icon" href="data:,">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="print-head" aria-hidden="true">
+  <b>AlbaPay Guard 급여 검산 리포트</b>
+  <span id="printDate"></span>
+</div>
+<div class="print-meta" id="printMeta" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3 4.5 6v6c0 4.5 3.2 7.6 7.5 9 4.3-1.4 7.5-4.5 7.5-9V6L12 3Z"/><path d="m8.7 12 2.2 2.2 4.4-4.4"/>
+        </svg>
+      </span>
+      <span class="brand-txt"><b>AlbaPay Guard</b><span>알바 급여 검산기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i>브라우저에서만 계산</span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="kicker">알바생·사장님 급여 검산</span>
+      <h1>이번 달 알바비,<br><em>이대로 주면 되나</em></h1>
+      <p class="lede">시급과 근무시간만 넣으면 주휴수당·가산수당·4대보험·퇴직금을 다시 계산하고, 최저임금·수습 감액·휴게시간·계약서까지 걸리는 항목을 한 번에 짚습니다</p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary" id="goCalc">내 조건으로 검산</button>
+        <button type="button" class="btn btn-ghost" id="goPresets">프리셋 4개 보기</button>
+      </div>
+      <p class="hero-note">가입 없음 · 서버 전송 없음 · 2025·2026년 최저임금 반영</p>
+    </div>
+    <aside class="payslip" id="heroSlip" aria-label="이번 달 계산서 요약">
+      <div class="ps-head">
+        <div>
+          <b>이번 달 계산서</b>
+          <span>PAY SLIP</span>
+        </div>
+        <span class="ps-stamp" id="heroStamp">검산 중</span>
+      </div>
+      <div class="ps-meta" id="heroMeta">주 40시간 · 5인 이상</div>
+      <ul class="ps-lines" id="heroRows"></ul>
+      <div class="ps-total"><span>실수령</span><b id="heroNet">0원</b></div>
+      <div class="ps-foot" id="heroRisk">리스크를 계산하는 중</div>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap kpis" aria-label="핵심 요약">
+  <div class="kpi">
+    <span class="kpi-l">올해 최저임금</span>
+    <b id="kpiMin">10,320</b><span class="kpi-u">원/시</span>
+    <span class="kpi-s" id="kpiMinSub">월 209시간 2,156,880원</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-l">세전 급여</span>
+    <b id="kpiGross">0</b><span class="kpi-u">원</span>
+    <span class="kpi-s" id="kpiGrossSub">기본급 + 주휴 + 가산</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-l">근로자 실수령</span>
+    <b id="kpiNet">0</b><span class="kpi-u">원</span>
+    <span class="kpi-s" id="kpiNetSub">4대보험 공제 후</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-l">리스크 점수</span>
+    <b id="kpiScore">100</b><span class="kpi-u">점</span>
+    <span class="kpi-s" id="kpiScoreSub">문제 없음</span>
+  </div>
+</section>
+
+<main class="wrap page">
+
+  <section class="presets" id="presets" aria-label="업종별 프리셋">
+    <div class="preset-head">
+      <h2>자주 나오는 조건으로 먼저 해 보기</h2>
+      <p>누르면 아래 입력칸이 그 조건으로 바뀝니다</p>
+    </div>
+    <div class="preset-row" id="presetRow"></div>
+  </section>
+
+  <div class="layout">
+
+    <!-- ── 입력 ── -->
+    <div class="forms" id="calc">
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step">01</span>
+          <div>
+            <h2>일한 조건</h2>
+            <p>시급과 하루 몇 시간, 주에 며칠 일했는지부터</p>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <span class="lab">최저임금 기준 연도</span>
+            <div class="seg" role="group" aria-label="최저임금 기준 연도">
+              <button type="button" class="seg-b" data-year="2025">2025년</button>
+              <button type="button" class="seg-b" data-year="2026">2026년</button>
+            </div>
+            <small id="yearHint">2026년 최저임금 10,320원</small>
+          </div>
+          <div class="field">
+            <span class="lab">급여 형태</span>
+            <div class="seg" role="group" aria-label="급여 형태">
+              <button type="button" class="seg-b" data-pay="hourly">시급</button>
+              <button type="button" class="seg-b" data-pay="monthly">월급</button>
+            </div>
+            <small id="payHint">시간급으로 계약한 경우</small>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label class="field" id="hourlyBox">
+            <span class="lab">시급</span>
+            <span class="money-in"><input id="hourlyWage" type="number" min="0" step="10" inputmode="numeric"><i>원</i></span>
+            <small id="hourlyHint">최저임금 10,320원</small>
+          </label>
+          <label class="field" id="monthlyBox" hidden>
+            <span class="lab">월급</span>
+            <span class="money-in"><input id="monthlyWage" type="number" min="0" step="10000" inputmode="numeric"><i>원</i></span>
+            <small>주휴수당 포함 금액으로 봅니다</small>
+          </label>
+        </div>
+
+        <div class="field-row triple">
+          <label class="field">
+            <span class="lab">하루 근무시간</span>
+            <span class="money-in"><input id="hoursPerDay" type="number" min="0" max="16" step="0.5" inputmode="decimal"><i>시간</i></span>
+          </label>
+          <label class="field">
+            <span class="lab">주 근무일수</span>
+            <span class="money-in"><input id="daysPerWeek" type="number" min="0" max="7" step="1" inputmode="numeric"><i>일</i></span>
+          </label>
+          <div class="field readonly">
+            <span class="lab">주 소정근로</span>
+            <b class="calcline" id="weeklyHint">40시간</b>
+            <small id="monthHint">월 209시간 · 주휴 35시간</small>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="lab">사업장 규모</span>
+          <div class="seg" role="group" aria-label="사업장 규모">
+            <button type="button" class="seg-b" data-size5="true">5인 이상</button>
+            <button type="button" class="seg-b" data-size5="false">5인 미만</button>
+          </div>
+          <small id="sizeHint">연장·야간·휴일 가산수당과 연차 의무가 붙습니다</small>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step">02</span>
+          <div>
+            <h2>계약과 수습</h2>
+            <p>여기서 걸리는 항목이 가장 많습니다</p>
+          </div>
+        </div>
+
+        <label class="switch-row">
+          <span><b>수습기간 적용</b><small>수습 3개월 안에 최저임금의 90%까지 깎을 수 있는 조건이 따로 있습니다</small></span>
+          <input id="probation" type="checkbox" class="switch">
+        </label>
+
+        <div id="probationBox" hidden>
+          <div class="field-row triple">
+            <label class="field">
+              <span class="lab">수습 개월</span>
+              <span class="money-in"><input id="probationMonths" type="number" min="0" max="12" step="1" inputmode="numeric"><i>개월</i></span>
+            </label>
+            <label class="field">
+              <span class="lab">감액률</span>
+              <span class="money-in"><input id="reductionPct" type="number" min="0" max="50" step="1" inputmode="numeric"><i>%</i></span>
+            </label>
+            <div class="field readonly">
+              <span class="lab">적용 시급</span>
+              <b class="calcline" id="appliedHint">9,288원</b>
+            </div>
+          </div>
+          <div class="field-row">
+            <label class="check">
+              <input id="contractOverYear" type="checkbox">
+              <span><b>계약기간 1년 이상</b><small>1년 미만이면 수습 감액이 안 됩니다</small></span>
+            </label>
+            <label class="check">
+              <input id="simpleLabor" type="checkbox">
+              <span><b>단순노무직</b><small>편의점·주유소·배달 등은 감액 대상이 아닙니다</small></span>
+            </label>
+          </div>
+          <p class="inline-alert" id="probationNote" hidden></p>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="lab">근로계약서</span>
+            <select id="contractDoc">
+              <option value="delivered">서면 작성하고 사본 줌</option>
+              <option value="notDelivered">작성했지만 사본 안 줌</option>
+              <option value="none">작성 안 함</option>
+            </select>
+            <small>임금·근로시간·휴게·휴일은 서면으로 적어야 합니다</small>
+          </label>
+          <div class="field">
+            <span class="lab">법정 휴게시간</span>
+            <b class="calcline" id="breakHint">60분</b>
+            <small>4시간당 30분, 8시간 이상 1시간</small>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="lab">실제로 준 휴게</span>
+          <div class="seg seg-3" role="group" aria-label="휴게 부여 방식">
+            <button type="button" class="seg-b" data-break="full">제대로 부여</button>
+            <button type="button" class="seg-b" data-break="split">쪼개서 부여</button>
+            <button type="button" class="seg-b" data-break="none">안 줌</button>
+          </div>
+        </div>
+        <label class="field" id="breakMinBox">
+          <span class="lab">1일 휴게 시간</span>
+          <span class="money-in"><input id="breakMinutes" type="number" min="0" max="240" step="10" inputmode="numeric"><i>분</i></span>
+        </label>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step">03</span>
+          <div>
+            <h2>수당과 근속</h2>
+            <p>가산수당과 퇴직금은 여기 값으로 갈립니다</p>
+          </div>
+        </div>
+
+        <div class="field-row quad">
+          <label class="field">
+            <span class="lab">주 연장근로</span>
+            <span class="money-in"><input id="overtimeHours" type="number" min="0" max="40" step="0.5" inputmode="decimal"><i>시간</i></span>
+          </label>
+          <label class="field">
+            <span class="lab">주 야간근로</span>
+            <span class="money-in"><input id="nightHours" type="number" min="0" max="40" step="0.5" inputmode="decimal"><i>시간</i></span>
+            <small>22시~06시</small>
+          </label>
+          <label class="field">
+            <span class="lab">주 휴일근로</span>
+            <span class="money-in"><input id="holidayHours" type="number" min="0" max="24" step="0.5" inputmode="decimal"><i>시간</i></span>
+            <small>8시간 이내</small>
+          </label>
+          <label class="field">
+            <span class="lab">휴일 8시간 초과</span>
+            <span class="money-in"><input id="holidayOverHours" type="number" min="0" max="16" step="0.5" inputmode="decimal"><i>시간</i></span>
+            <small>2배 적용</small>
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="lab">월 고정OT 수당</span>
+            <span class="money-in"><input id="fixedOT" type="number" min="0" step="10000" inputmode="numeric"><i>원</i></span>
+            <small>월급에 이미 들어 있는 연장수당</small>
+          </label>
+          <label class="field">
+            <span class="lab">근속 개월</span>
+            <span class="money-in"><input id="tenureMonths" type="number" min="0" max="480" step="1" inputmode="numeric"><i>개월</i></span>
+            <small>퇴직금·연차 기준</small>
+          </label>
+        </div>
+
+        <div class="switch-grid">
+          <label class="switch-row">
+            <span><b>주휴수당 지급</b><small>주 15시간 이상·개근이면 의무</small></span>
+            <input id="weeklyHolidayPaid" type="checkbox" class="switch">
+          </label>
+          <label class="switch-row">
+            <span><b>소정근로일 개근</b><small>결근이 있으면 주휴가 빠집니다</small></span>
+            <input id="attendance" type="checkbox" class="switch">
+          </label>
+          <label class="switch-row">
+            <span><b>퇴직금 적립</b><small>1년 이상이면 월 급여의 1/12</small></span>
+            <input id="severanceSet" type="checkbox" class="switch">
+          </label>
+          <label class="switch-row">
+            <span><b>연차 부여</b><small>5인 이상 사업장 의무</small></span>
+            <input id="annualGiven" type="checkbox" class="switch">
+          </label>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <span class="lab">고용 형태</span>
+            <div class="seg" role="group" aria-label="고용 형태">
+              <button type="button" class="seg-b" data-emp="employee">4대보험 근로자</button>
+              <button type="button" class="seg-b" data-emp="freelancer">3.3% 사업소득</button>
+            </div>
+            <small id="empHint">4대보험·퇴직금·연차가 모두 적용됩니다</small>
+          </div>
+          <label class="field">
+            <span class="lab">산재보험 요율</span>
+            <span class="money-in"><input id="industrialRate" type="number" min="0" max="20" step="0.01" inputmode="decimal"><i>%</i></span>
+            <small>업종 평균 1.47%, 사장님 부담</small>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel export">
+        <div class="panel-head">
+          <span class="step">04</span>
+          <div>
+            <h2>리포트로 남기기</h2>
+            <p>인쇄하면 계산서와 리스크 진단만 깔끔하게 나옵니다</p>
+          </div>
+        </div>
+        <div class="export-actions">
+          <button type="button" class="btn btn-primary" id="btnPrint">인쇄·PDF 저장</button>
+          <button type="button" class="btn btn-line" id="btnJson">JSON 저장</button>
+          <button type="button" class="btn btn-line" id="btnCsv">CSV 저장</button>
+          <button type="button" class="btn btn-danger" id="btnReset">입력 초기화</button>
+        </div>
+        <p class="foot-note">JSON은 이 앱에서만 다시 불러올 수 있고, CSV는 엑셀에서 바로 열립니다 · 입력값은 이 브라우저에만 저장됩니다</p>
+      </section>
+    </div>
+
+    <!-- ── 결과 ── -->
+    <aside class="result-col">
+      <section class="panel result" aria-label="이번 달 계산서">
+        <div class="result-head">
+          <div>
+            <h2>이번 달 계산서</h2>
+            <p id="resultMeta">주 40시간 · 월 209시간 기준</p>
+          </div>
+          <span class="result-year" id="resultYear">2026</span>
+        </div>
+        <div class="chips" id="chipRow"></div>
+        <table class="pay-table">
+          <tbody id="payRows"></tbody>
+        </table>
+        <div class="pay-total">
+          <span>세전 급여</span>
+          <b id="grossTotal">0원</b>
+        </div>
+        <div class="pay-deduct">
+          <span>4대보험 근로자분</span>
+          <span id="deductLine">-0원</span>
+        </div>
+        <div class="pay-net" aria-live="polite">
+          <div>
+            <span>실수령</span>
+            <small id="netNote">소득세 제외</small>
+          </div>
+          <b id="netTotal">0원</b>
+        </div>
+        <div class="employer-line">
+          <span>사장님 총부담 <small>급여 + 사업주 보험 + 퇴직금 적립</small></span>
+          <b id="employerTotal">0원</b>
+        </div>
+
+        <details class="compare">
+          <summary>4대보험 vs 3.3% 나란히 보기</summary>
+          <table class="cmp-table">
+            <thead><tr><th></th><th>4대보험</th><th>3.3%</th></tr></thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+          <p class="foot-note">3.3%는 사업소득세 3%와 지방소득세 0.3%입니다 · 근로자로 일하는데 3.3%로 처리하면 4대보험·퇴직금·연차가 빠집니다</p>
+        </details>
+      </section>
+
+      <section class="panel risk" aria-label="노무 리스크 진단">
+        <div class="risk-head">
+          <div class="dial" id="riskDial">
+            <b id="riskScore">100</b>
+            <span>점</span>
+          </div>
+          <div class="risk-head-txt">
+            <h2 id="riskLevel">안전</h2>
+            <p id="riskSummary">지금 조건에서 걸리는 항목이 없습니다</p>
+          </div>
+        </div>
+        <div class="risk-list" id="riskList"></div>
+        <details class="ok-list" id="okWrap">
+          <summary>잘 지켜진 항목 <span id="okCount">0</span>개</summary>
+          <ul id="okList"></ul>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <section class="panel about">
+    <h2>계산 방식</h2>
+    <ol class="steps">
+      <li><b>월 시간</b> 주 소정근로시간 × 4.345주를 반올림하고, 주 40시간이면 주휴 35시간을 더해 209시간이 됩니다</li>
+      <li><b>주휴수당</b> 주 15시간 이상·개근이면 1일 소정근로시간분, 주 40시간을 넘으면 8시간까지만 인정합니다</li>
+      <li><b>가산수당</b> 연장 1.5배, 야간 0.5배 추가, 휴일 8시간 이내 1.5배·초과 2배이며 5인 이상 사업장에만 적용됩니다</li>
+      <li><b>4대보험</b> 2026년 국민연금 9.5%, 건강보험 7.19%, 장기요양 건강보험료의 13.14%, 고용보험 1.8%를 근로자와 사업주가 절반씩 부담합니다</li>
+      <li><b>퇴직금</b> 1년 이상·주 15시간 이상이면 월 급여의 1/12씩 쌓이는 것으로 보고, 재직 개월 수를 곱해 누적액을 냅니다</li>
+      <li><b>연차</b> 5인 이상 사업장에서 1년 미만은 개월당 1일, 1년 이상은 15일부터 2년마다 1일씩 늘어납니다</li>
+    </ol>
+    <p class="foot-note">2025년 최저임금 10,030원, 2026년 10,320원 고시 기준입니다 · 실제 정산은 근로계약·취업규칙·근로자성 판단에 따라 달라질 수 있고, 이 화면은 법률 자문이 아닌 검산 참고 도구입니다</p>
+  </section>
+
+  <p class="print-note" aria-hidden="true">이 리포트는 입력한 조건으로 다시 계산한 검산 참고 자료이고 법률 자문이 아닙니다 · 기준 최저임금 2025년 10,030원 / 2026년 10,320원</p>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <b>AlbaPay Guard</b>
+      <p>크몽 포트폴리오용 샘플입니다 · 실제 급여·노무 판단과 다를 수 있습니다</p>
+    </div>
+    <p class="foot-right">입력값은 브라우저 밖으로 나가지 않습니다</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
