@@ -187,6 +187,7 @@ def main():
         ok("수습 프리셋: 시급 9,300원", page.input_value("#hourlyWage") == "9300", page.input_value("#hourlyWage"))
         ok("수습 프리셋: 위험 신호", page.inner_text("#riskLevel") == "위험", page.inner_text("#riskLevel"))
         ok("수습 프리셋: 위험 카드 3건 이상", page.locator(".risk-card.high").count() >= 3, page.locator(".risk-card.high").count())
+        ok("수습 프리셋: 계산서도 3.3% 기준", page.inner_text("#deductLabel") == "3.3% 사업소득세" and "1,691,602" in page.inner_text("#netTotal"), page.inner_text("#deductLabel") + " / " + page.inner_text("#netTotal"))
         ok("수습 프리셋: 계약서·3.3% 함께 적발",
            "근로계약서 미작성" in page.inner_text("#riskList") and "3.3%" in page.inner_text("#riskList"))
         shot(page, "03-preset-probation.png", full=True)

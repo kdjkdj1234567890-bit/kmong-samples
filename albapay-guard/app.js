@@ -113,10 +113,17 @@
     var chipsHtml = chips(c);
     els.chipRow.innerHTML = chipsHtml;
 
+    var isFree = state.employmentType === 'freelancer';
+    var net = isFree ? c.netFreelancer : c.netEmployee;
+    var deduct = isFree ? c.freelancerTax : c.employeeDeduction;
+
     els.grossTotal.textContent = won(c.gross);
-    els.deductLine.textContent = '-' + won(c.employeeDeduction);
-    els.netTotal.textContent = won(c.netEmployee);
-    els.employerTotal.textContent = won(c.employerTotal);
+    els.deductLabel.textContent = isFree ? '3.3% 사업소득세' : '4대보험 근로자분';
+    els.deductLine.textContent = '-' + won(deduct);
+    els.netTotal.textContent = won(net);
+    els.netNote.textContent = isFree ? '3.3% 원천징수 후' : '소득세 제외';
+    els.employerTotal.textContent = won(isFree ? c.gross : c.employerTotal);
+    els.employerNote.textContent = isFree ? '4대보험·퇴직금 없음 · 근로자성 리스크' : '급여 + 사업주 보험 + 퇴직금 적립';
     els.resultMeta.textContent = '주 ' + c.weeklyHours + '시간 · 월 ' + c.totalMonthHours + '시간 · ' + c.year + '년 기준';
     els.resultYear.textContent = c.year;
 
@@ -136,7 +143,7 @@
     els.kpiMin.textContent = AP.fmt(c.minWage);
     els.kpiMinSub.textContent = '월 209시간 ' + AP.fmt(c.minMonthly) + '원';
     els.kpiGross.textContent = AP.fmt(c.gross);
-    els.kpiNet.textContent = AP.fmt(c.netEmployee);
+    els.kpiNet.textContent = AP.fmt(isFree ? c.netFreelancer : c.netEmployee);
     els.kpiNetSub.textContent = state.employmentType === 'freelancer' ? '3.3% 공제 후 ' + AP.fmt(c.netFreelancer) + '원' : '4대보험 공제 후';
     els.kpiScore.textContent = c.risk.score;
     els.kpiScoreSub.textContent = c.risk.level === 'safe' ? '문제 없음' : c.risk.level === 'watch' ? '확인 필요 ' + c.risk.caught.length + '건' : '위험 ' + c.risk.caught.length + '건';
@@ -147,9 +154,9 @@
     hr.push('<li><span>주휴수당</span><span>' + AP.fmt(c.weeklyHolidayPay) + '</span></li>');
     var allow = c.extraOT + c.nightPay + c.holidayWorkPay;
     hr.push('<li><span>가산수당</span><span>' + AP.fmt(allow) + '</span></li>');
-    hr.push('<li><span>4대보험</span><span>-' + AP.fmt(c.employeeDeduction) + '</span></li>');
+    hr.push('<li><span>' + (isFree ? '3.3% 공제' : '4대보험') + '</span><span>-' + AP.fmt(deduct) + '</span></li>');
     els.heroRows.innerHTML = hr.join('');
-    els.heroNet.textContent = won(c.netEmployee);
+    els.heroNet.textContent = won(net);
     els.heroMeta.textContent = '주 ' + c.weeklyHours + '시간 · ' + (state.size5 ? '5인 이상' : '5인 미만') + ' · ' + c.year + '년';
     var stamp = els.heroStamp;
     stamp.className = 'ps-stamp ' + (c.risk.level === 'safe' ? '' : c.risk.level === 'watch' ? 'warn' : 'bad');
@@ -371,7 +378,7 @@
 
   function init() {
     idList.forEach(function (id) { els[id] = $(id); });
-    ['payRows', 'chipRow', 'grossTotal', 'deductLine', 'netTotal', 'employerTotal', 'resultMeta', 'resultYear',
+    ['payRows', 'chipRow', 'grossTotal', 'deductLine', 'deductLabel', 'netTotal', 'netNote', 'employerTotal', 'employerNote', 'resultMeta', 'resultYear',
       'compareBody', 'kpiMin', 'kpiMinSub', 'kpiGross', 'kpiNet', 'kpiNetSub', 'kpiScore', 'kpiScoreSub',
       'heroRows', 'heroNet', 'heroMeta', 'heroStamp', 'heroRisk', 'riskScore', 'riskDial', 'riskLevel',
       'riskSummary', 'riskList', 'okList', 'okCount', 'okWrap', 'weeklyHint', 'monthHint', 'breakHint',
