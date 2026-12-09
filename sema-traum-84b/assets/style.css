@@ -342,7 +342,13 @@ input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:10p
   .cell:first-child,.cell:nth-child(3){padding-left:0}
   .hero{min-height:90svh}
   .hero-in{width:min(100% - 32px,var(--max));padding-bottom:96px}
-  .hero-media img{object-position:62% 58%}
+  .hero-media img{object-position:62% 62%}
+  .hero-media::after{
+    background:
+      linear-gradient(180deg,rgba(8,14,24,.78) 0%,rgba(8,14,24,.42) 24%,rgba(8,14,24,.74) 56%,rgba(8,14,24,.97) 100%),
+      linear-gradient(90deg,rgba(8,14,24,.5),rgba(8,14,24,.08) 70%);
+  }
+  .hero-in .label{color:#d6bd8c;text-shadow:0 1px 10px rgba(0,0,0,.6)}
   .hero-cta{gap:8px}
   .hero-cta .btn{flex:1 1 auto;padding:14px 16px;font-size:14px}
   .cards3{grid-template-columns:1fr;gap:8px}
