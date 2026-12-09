@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediBill Guard — 비급여 진료비 적정가·실손 청구 점검</title>
+<meta name="description" content="치과·피부과·도수치료·한의원·안과 비급여 견적을 항목별 참고 시세와 대조해 과다 청구를 짚고 실손보험 세대별 예상 보상까지 확인하는 진단 콘솔 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#0a1929; --ink2:#33475b; --mut:#6a7e8f; --line:#e2e9ee; --line2:#eef3f6;
+  --paper:#f1f5f7; --white:#fff;
+  --navy:#071c2c; --navy2:#0b2a3f; --accent:#0fa995; --accent2:#0a8778; --accent-soft:#e2f7f2;
+  --blue:#2a6f97; --blue-soft:#eaf2f8;
+  --amber:#b07200; --amber-soft:#fff4df; --red:#c33b3b; --red-soft:#fdecec; --green:#0e8a63; --green-soft:#e7f7f0;
+  --shadow:0 14px 38px rgba(7,28,44,.09); --shadow-sm:0 2px 9px rgba(7,28,44,.06);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+  color:var(--ink); background:var(--paper); line-height:1.62; font-size:15.5px;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* header */
+.top{background:var(--navy);color:#dfeaf0;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(145deg,#18c3ae,#088173);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(15,169,149,.38)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.025em;line-height:1.2}
+.brand span{display:block;font-size:11.5px;color:#8ea6b4;letter-spacing:.02em;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#7ee0d1;background:rgba(15,169,149,.12);border:1px solid rgba(15,169,149,.3);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#2fe3c9;box-shadow:0 0 0 3px rgba(47,227,201,.2)}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#071c2c;background:#f0c15b;padding:6px 9px;border-radius:6px}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#0b2638 70%,#0e2e42 100%);color:#fff;padding:34px 0 40px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.055) 1px,transparent 0);background-size:24px 24px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-130px;top:-170px;width:430px;height:430px;border-radius:50%;background:radial-gradient(circle,rgba(15,169,149,.24),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#7ee0d1;border:1px solid rgba(126,224,209,.32);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(24px,3.2vw,33px);line-height:1.28;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:#4fe0c9;box-shadow:inset 0 -.3em 0 rgba(79,224,201,.18)}
+.hero p{margin:0;color:#aabfca;font-size:15px;max-width:690px}
+.hero-side{display:flex;gap:24px;padding:16px 22px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035);flex:none}
+.hero-side div{text-align:left}
+.hero-side b{display:block;font-size:22px;letter-spacing:-.03em;line-height:1.2}
+.hero-side span{font-size:11.5px;color:#8ea6b4}
+
+/* app layout */
+.app{padding:26px 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,468px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15.5px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:12px;color:var(--mut)}
+.panel-body{padding:16px 18px}
+
+/* fields */
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:8px;letter-spacing:.01em}
+.field-label span{font-weight:500;color:var(--mut);font-size:11.5px;text-align:right}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:#fbfcfc;color:var(--ink2);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:600;transition:.15s;line-height:1.25;text-align:left}
+.pill:hover{border-color:#b9c9d1}
+.pill[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 3px 10px rgba(7,28,44,.18)}
+.pill small{display:block;font-size:10px;font-weight:500;color:inherit;opacity:.62;margin-top:2px;white-space:nowrap}
+.pills.gen .pill{min-width:64px;text-align:center;padding:8px 10px}
+
+/* presets */
+.samples{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.sample{display:flex;align-items:center;gap:11px;text-align:left;width:100%;min-width:0;border:1px solid var(--line);background:#fbfcfc;border-radius:12px;padding:10px 12px;transition:.15s}
+.sample:hover{border-color:var(--accent);background:#f3fdfa;transform:translateY(-1px)}
+.sample .ic{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent2)}
+.sample .ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sample .tx{min-width:0;flex:1}
+.sample b{display:block;font-size:13.5px;letter-spacing:-.01em}
+.sample span{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sample .go{font-size:11px;font-weight:700;color:var(--accent2);flex:none}
+.sample[data-active="true"]{border-color:var(--accent);background:#f0fcf9;box-shadow:0 0 0 1px var(--accent) inset}
+
+/* items */
+.items-head{display:grid;grid-template-columns:minmax(0,1fr) 98px 58px 30px;gap:6px;font-size:11px;font-weight:700;color:var(--mut);padding:0 2px 6px;letter-spacing:.02em}
+.items-head span:nth-child(2),.items-head span:nth-child(3){text-align:right}
+.item-row{display:grid;grid-template-columns:minmax(0,1fr) 98px 58px 30px;gap:6px;margin-bottom:6px;align-items:center}
+.item-row input{border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff;width:100%;min-width:0;transition:.15s}
+.item-row input:hover{border-color:#c7d4da}
+.item-row input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,169,149,.13)}
+.item-row input.num{text-align:right;font-variant-numeric:tabular-nums}
+.item-row .del{border:0;background:transparent;color:#a9b7bf;font-size:16px;line-height:1;padding:6px 0;border-radius:6px}
+.item-row .del:hover{color:var(--red);background:var(--red-soft)}
+.items-empty{font-size:12.5px;color:var(--mut);padding:14px 2px;text-align:center;border:1px dashed var(--line);border-radius:10px;margin-bottom:8px}
+.addrow{width:100%;border:1px dashed #b9cdd5;background:#fbfdfd;color:var(--accent2);font-weight:700;font-size:13px;border-radius:10px;padding:9px;margin-top:2px}
+.addrow:hover{background:#f2fcfa;border-color:var(--accent)}
+.input-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)}
+.sum-live{font-size:12.5px;color:var(--mut)}
+.sum-live b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums;margin-left:4px}
+.hosp input{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;font-family:inherit;background:#fff}
+.hosp input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,169,149,.13)}
+
+/* buttons */
+.btn{border:0;border-radius:11px;padding:12px 18px;font-size:14.5px;font-weight:800;letter-spacing:-.01em;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn-primary{background:linear-gradient(180deg,#13bda7,#0a8778);color:#fff;box-shadow:0 6px 16px rgba(10,135,120,.28);width:100%}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-primary:disabled{background:#cfd9dd;color:#fff;box-shadow:none;cursor:not-allowed}
+.btn-ghost{border:1px solid var(--line);background:#fff;color:var(--ink2);font-weight:700;font-size:12.5px;padding:8px 11px;border-radius:9px}
+.btn-ghost:hover{border-color:#b9c9d1;background:#fafcfc}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* result */
+.result-wrap{position:sticky;top:14px}
+.result-empty{padding:48px 20px;text-align:center;color:var(--mut)}
+.result-empty .big{width:58px;height:58px;margin:0 auto 14px;border-radius:16px;background:#f0f5f6;display:grid;place-items:center;color:#9db0ba}
+.result-empty .big svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.result-empty b{display:block;color:var(--ink2);font-size:14.5px;margin-bottom:4px}
+.result-empty span{font-size:12.5px}
+
+.summary{padding:18px 18px 16px;border-bottom:1px solid var(--line2);background:linear-gradient(180deg,#fbfdfd,#fff)}
+.sum-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.sum-cut small{display:block;font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.04em}
+.sum-cut b{display:block;font-size:clamp(30px,4vw,40px);font-weight:800;letter-spacing:-.04em;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.sum-cut b .won{font-size:19px;font-weight:700;color:var(--ink2);margin-left:2px}
+.sum-cut .pct{display:inline-block;margin-top:5px;font-size:12px;font-weight:800;color:var(--accent2);background:var(--accent-soft);border-radius:999px;padding:3px 9px}
+.sum-nums{text-align:right;font-size:12px;color:var(--mut);line-height:1.9;font-variant-numeric:tabular-nums}
+.sum-nums b{color:var(--ink2);font-weight:700}
+.gauge{margin-top:15px}
+.gauge-bar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:#eef2f4}
+.gauge-bar i{display:block;height:100%}
+.g-over{background:linear-gradient(90deg,#e05252,#c33b3b)}
+.g-warn{background:linear-gradient(90deg,#f0b54a,#dd9a17)}
+.g-ok{background:linear-gradient(90deg,#1fb98a,#0e8a63)}
+.g-unk{background:#cfd9dd}
+.gauge-legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.lg{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);background:#f6f9fa;border:1px solid var(--line2);border-radius:999px;padding:3px 9px}
+.lg i{width:7px;height:7px;border-radius:50%}
+.lg b{font-variant-numeric:tabular-nums}
+
+.res-body{padding:16px 18px}
+.res-sec-title{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--mut);margin:0 0 10px}
+.res-sec-title span{font-weight:600;letter-spacing:0;color:#93a4ae}
+.issue{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;background:#fff;border-left:3px solid var(--line)}
+.issue.lv-over{border-left-color:var(--red);background:#fffafa}
+.issue.lv-warn{border-left-color:#dd9a17;background:#fffdfa}
+.issue.lv-ok{border-left-color:var(--green)}
+.issue.lv-unknown{border-left-color:#b9c6cd;background:#fbfcfc}
+.issue-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.issue-name{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:5px;letter-spacing:.01em;white-space:nowrap}
+.tag.over{background:var(--red-soft);color:var(--red)}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.ok{background:var(--green-soft);color:var(--green)}
+.tag.unknown{background:#eef2f4;color:#6b7c88}
+.tag.type{background:#eef4f7;color:#3c5b6b;font-weight:700}
+.tag.info{background:var(--blue-soft);color:var(--blue)}
+.issue-money{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.issue-money.muted{color:var(--mut);font-weight:600}
+.issue ul{margin:7px 0 0;padding:0;list-style:none}
+.issue li{position:relative;padding-left:11px;font-size:11.8px;color:var(--ink2);line-height:1.6;margin-top:3px}
+.issue li:before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:#b9c9d1}
+.issue .ref{margin-top:6px;font-size:11px;color:var(--mut);border-top:1px dashed var(--line2);padding-top:5px}
+.issue .flags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.issue-mini{display:flex;align-items:center;gap:7px;padding:7px 2px;font-size:12px;color:var(--mut);border-bottom:1px dashed var(--line2)}
+.issue-mini:last-child{border-bottom:0}
+.issue-mini b{color:var(--ink2);font-weight:600;font-size:12.5px}
+.issue-mini .r{margin-left:auto;font-variant-numeric:tabular-nums}
+.mini-note{font-size:11.5px;color:var(--mut);margin-top:6px;line-height:1.65}
+
+/* insurance */
+.ins-card{margin-top:16px;border:1px solid #d7e9e5;border-radius:13px;overflow:hidden;background:#fbfefd}
+.ins-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;background:linear-gradient(180deg,#eefaf7,#f7fdfb);border-bottom:1px solid #dcf0eb}
+.ins-head b{font-size:12.8px;display:flex;align-items:center;gap:6px;letter-spacing:-.01em}
+.ins-head b svg{width:15px;height:15px;fill:none;stroke:var(--accent2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.genbadge{font-size:10.5px;font-weight:800;color:var(--accent2);background:#dcf5ef;border:1px solid #bce9df;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.ins-main{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:13px 14px 4px}
+.ins-main small{display:block;font-size:10.8px;color:var(--mut);font-weight:700;letter-spacing:.03em}
+.ins-main b{display:block;font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.25;color:var(--ink)}
+.ins-main .self{font-size:11.5px;color:var(--mut);margin-top:2px}
+.ins-split{text-align:right;font-size:11px;color:var(--mut);line-height:1.85;font-variant-numeric:tabular-nums}
+.ins-split b{font-size:11.5px;color:var(--ink2)}
+.ins-split b{display:inline;font-size:11.5px;color:var(--ink2);font-weight:700;letter-spacing:0;line-height:1.85}
+.ins-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:#eef2f4;margin:11px 14px 0}
+.ins-bar i{display:block;height:100%}
+.ib-cover{background:linear-gradient(90deg,#20bfa7,#0a9a86)}
+.ib-exempt{background:#e2a63a}
+.ib-pending{background:#c6d2d9}
+.ins-legend{display:flex;gap:10px;flex-wrap:wrap;padding:8px 14px 0;font-size:10.8px;color:var(--mut)}
+.ins-legend span{display:inline-flex;align-items:center;gap:4px}
+.ins-legend i{width:6px;height:6px;border-radius:50%}
+.ins-notes{padding:10px 14px 13px;font-size:11.3px;color:var(--ink2);line-height:1.7}
+.ins-notes ul{margin:0;padding:0;list-style:none}
+.ins-notes li{position:relative;padding-left:10px;margin-top:3px}
+.ins-notes li:before{content:"";position:absolute;left:0;top:8px;width:3px;height:3px;border-radius:50%;background:#9fc6bd}
+.ins-cap{margin:7px 14px 0;padding:8px 10px;border-radius:9px;background:var(--amber-soft);border:1px solid #f2dfb4;font-size:11px;color:var(--amber);line-height:1.6}
+.ins-cap b{font-weight:800}
+
+/* checklist */
+.check-card{margin-top:14px;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}
+.check-head{padding:11px 13px;border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fbfcfd}
+.check-head b{font-size:12.8px;display:flex;align-items:center;gap:6px;letter-spacing:-.01em}
+.check-head b svg{width:15px;height:15px;fill:none;stroke:var(--accent2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.check-head span{font-size:10.8px;color:var(--mut)}
+.check-list{list-style:none;margin:0;padding:4px 13px 8px}
+.check-list li{padding:9px 0 9px 22px;border-bottom:1px dashed var(--line2);position:relative;font-size:11.6px;color:var(--ink2);line-height:1.65}
+.check-list li:last-child{border-bottom:0}
+.check-list li .lv{position:absolute;left:0;top:10px;font-size:9px;font-weight:800;padding:1px 5px;border-radius:4px}
+.check-list li .lv.must{background:var(--red-soft);color:var(--red)}
+.check-list li .lv.rec{background:var(--blue-soft);color:var(--blue)}
+.check-list li .lv.warn{background:var(--amber-soft);color:var(--amber)}
+.check-list li b{display:block;font-size:12.4px;color:var(--ink);margin-bottom:1px;font-weight:700}
+
+/* script */
+.script-box{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.script-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#f6f9fa;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.script-head b{font-size:12.5px;display:flex;align-items:center;gap:6px}
+.script-head b svg{width:14px;height:14px;fill:none;stroke:var(--accent2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.script-head span{font-size:11px;color:var(--mut)}
+.script-actions{display:flex;gap:6px;flex-wrap:wrap}
+.copy-btn{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent2);border-radius:8px;padding:6px 11px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.copy-btn:hover{background:#d5f4ef}
+.copy-btn.done{background:var(--green);border-color:var(--green);color:#fff}
+.copy-btn.dark{border-color:#b9c9d1;background:#fff;color:var(--ink2)}
+.copy-btn.dark:hover{background:#f4f8f9}
+.copy-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.script-pre{margin:0;padding:13px 14px;font-family:inherit;font-size:12.2px;line-height:1.75;color:var(--ink2);white-space:pre-wrap;word-break:keep-all;background:#fff;max-height:300px;overflow:auto}
+.script-foot{padding:8px 12px;font-size:11px;color:var(--mut);background:#fbfcfc;border-top:1px solid var(--line2)}
+
+/* extras */
+.notes{margin:14px 0 0;padding:12px 13px;border-radius:11px;background:#f7fafb;border:1px solid var(--line2);font-size:11.5px;color:var(--mut);line-height:1.7}
+.notes b{color:var(--ink2)}
+.how{padding:34px 0 12px}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.how-card .n{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent2);display:grid;place-items:center;margin-bottom:10px;font-weight:800;font-size:13px}
+.how-card b{display:block;font-size:14px;margin-bottom:4px;letter-spacing:-.01em}
+.how-card p{margin:0;font-size:12.4px;color:var(--mut);line-height:1.65}
+.foot{padding:20px 0 40px;font-size:11.5px;color:#8798a2;line-height:1.8}
+.foot .wrap{border-top:1px solid var(--line);padding-top:16px}
+.foot b{color:#5d707c}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--navy);color:#fff;font-size:13px;font-weight:600;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(7,28,44,.3);opacity:0;pointer-events:none;transition:.25s;z-index:80}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* responsive */
+@media (max-width:980px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .result-wrap{position:static}
+  .hero .wrap{grid-template-columns:1fr}
+  .hero-side{display:none}
+  .how-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  body{font-size:15px}
+  .hero{padding:26px 0 30px}
+  .items-head{grid-template-columns:minmax(0,1fr) 88px 48px 26px;font-size:10px}
+  .item-row{grid-template-columns:minmax(0,1fr) 88px 48px 26px}
+  .item-row input{padding:8px 7px;font-size:12.5px}
+  .panel-body{padding:14px}
+  .top .wrap{padding:11px 14px}
+  .badge-local{font-size:10.5px;padding:5px 8px}
+  .badge-sample{display:none}
+  .brand b + span{display:none}
+  .sum-cut b{font-size:30px}
+  .ins-main b{font-size:20px}
+  .script-head{align-items:flex-start}
+}
+
+/* print */
+#printDoc{display:none}
+@media print{
+  @page{size:A4;margin:13mm}
+  html,body{background:#fff!important;font-size:10pt}
+  body>*{display:none!important}
+  #printDoc{display:block!important;color:#111;font-family:"Pretendard","Malgun Gothic","맑은 고딕",sans-serif;font-size:9pt;line-height:1.45}
+  #printDoc .pd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:2px solid #0a1929;padding-bottom:6px;margin-bottom:8px}
+  #printDoc .pd-head h1{margin:0;font-size:18pt;letter-spacing:-.02em}
+  #printDoc .pd-head p{margin:2px 0 0;font-size:8.8pt;color:#555}
+  #printDoc .pd-brand{text-align:right;font-size:8.4pt;color:#555}
+  #printDoc .pd-brand b{display:block;font-size:11pt;color:#0a1929}
+  #printDoc .pd-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:8.8pt;color:#333;margin-bottom:10px}
+  #printDoc .pd-meta b{color:#0a1929}
+  #printDoc h2{font-size:10.2pt;margin:9px 0 4px;padding-bottom:2px;border-bottom:1px solid #cfd8dd;letter-spacing:-.01em;page-break-after:avoid}
+  #printDoc .pd-sum{display:flex;gap:8px;margin:6px 0 2px}
+  #printDoc .pd-sum div{flex:1;border:1px solid #d7dfe4;border-radius:4px;padding:2mm 3mm}
+  #printDoc .pd-sum small{display:block;font-size:7.6pt;color:#666}
+  #printDoc .pd-sum b{font-size:12pt}
+  #printDoc .pd-sum .red{color:#b32d2d}
+  #printDoc table{width:100%;border-collapse:collapse;font-size:8.5pt}
+  #printDoc th{background:#eef3f5;text-align:left;padding:1.6mm 2mm;border-bottom:1px solid #b9c6cd;font-size:8pt}
+  #printDoc td{padding:1.6mm 2mm;border-bottom:1px solid #e2e9ec;vertical-align:top}
+  #printDoc tr{page-break-inside:avoid}
+  #printDoc td.r{text-align:right;font-variant-numeric:tabular-nums}
+  #printDoc .lv-over{color:#b32d2d;font-weight:700}
+  #printDoc .lv-warn{color:#9a6700;font-weight:700}
+  #printDoc .lv-ok{color:#0e7a57;font-weight:700}
+  #printDoc .pd-note{font-size:8pt;color:#555;line-height:1.5}
+  #printDoc .pd-check{list-style:none;margin:0;padding:0;font-size:8.2pt}
+  #printDoc .pd-check li{padding:0.9mm 0 0.9mm 4mm;border-bottom:1px solid #eef2f4;position:relative;page-break-inside:avoid}
+  #printDoc .pd-check li:before{content:"•";position:absolute;left:0;color:#0a8778}
+  #printDoc .pd-check b{font-weight:700;color:#0a1929}
+  #printDoc .pd-foot{margin-top:8px;border-top:1px solid #cfd8dd;padding-top:4px;font-size:7.2pt;color:#666;line-height:1.45}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/><path d="M12 8v6M9 11h6"/></svg></span>
+      <span><b>MediBill Guard</b><span>비급여 진료비 적정가·실손 청구 점검</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i>100% 브라우저 처리 · 전송 0</span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">NON-COVERED BILL CHECK</span>
+      <h1>비급여 견적, 결제 전에 <em>적정가</em>부터</h1>
+      <p>치과·피부과·도수치료·한의원·안과 견적을 항목별 참고 시세와 대조해 과다 청구를 짚고, 실손보험 세대별 예상 보상까지 한 번에 확인합니다</p>
+    </div>
+    <div class="hero-side" aria-hidden="true">
+      <div><b>5</b><span>진료과목</span></div>
+      <div><b>40+</b><span>비급여 항목</span></div>
+      <div><b>0</b><span>서버 전송</span></div>
+    </div>
+  </div>
+</section>
+
+<main class="app">
+  <div class="wrap">
+    <div class="grid">
+
+      <!-- INPUT -->
+      <section class="panel" aria-label="견적 입력">
+        <div class="panel-head">
+          <h2><span class="step">1</span>견적 입력</h2>
+          <span class="hint">예시 견적으로 시작했어요</span>
+        </div>
+        <div class="panel-body">
+
+          <div class="field">
+            <div class="field-label">진료 과목 <span>과목마다 참고 시세가 달라요</span></div>
+            <div class="pills" id="specialtyPills" role="group" aria-label="진료 과목 선택"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">실손보험 세대 <span>가입 시기는 보험사 앱에서 확인하세요</span></div>
+            <div class="pills gen" id="genPills" role="group" aria-label="실손보험 세대 선택"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">프리셋 견적 <span>원클릭 불러오기</span></div>
+            <div class="samples" id="presetList"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">견적 항목 <span>단가는 1회·1개 기준</span></div>
+            <div class="items-head" aria-hidden="true"><span>항목명</span><span>단가(원)</span><span>횟수</span><span></span></div>
+            <div id="rows"></div>
+            <button class="addrow" id="addRow">+ 항목 추가</button>
+            <datalist id="catalogList"></datalist>
+          </div>
+
+          <div class="field hosp">
+            <div class="field-label">병원명 <span>선택 · 리포트에 표시돼요</span></div>
+            <input type="text" id="hospital" placeholder="예: ○○치과의원" aria-label="병원명">
+          </div>
+
+          <div class="input-foot">
+            <span class="sum-live">견적 합계<b id="liveTotal">0원</b></span>
+            <button class="btn-ghost" id="clearAll" type="button">전체 지우기</button>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn btn-primary" id="run">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+              적정가 진단하기
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section class="result-wrap" aria-label="진단 결과">
+        <div class="panel" id="resultPanel">
+          <div class="panel-head">
+            <h2><span class="step">2</span>진단 결과</h2>
+            <span class="hint" id="resultMeta">대기 중</span>
+          </div>
+          <div id="result" aria-live="polite">
+            <div class="result-empty">
+              <div class="big" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/><path d="M12 8v4M12 15.5v.5"/></svg></div>
+              <b>아직 진단한 견적이 없어요</b>
+              <span>왼쪽에서 프리셋을 불러오거나 항목을 직접 넣고 진단하기를 눌러 주세요</span>
+            </div>
+          </div>
+        </div>
+        <div class="notes">
+          <b>참고 기준 안내</b> — 참고 시세는 2025년 건강보험심사평가원 비급여 진료비용 공개자료와 일반 개원가 공개 정보를 바탕으로 만든 범위예요 · 심평원 실시간 조회가 아니라 공개자료를 정리한 참고 범위이며 병원·지역·재료·난이도에 따라 달라지므로 최종 판단은 세부내역서와 병원 설명으로 확인하세요
+        </div>
+      </section>
+
+    </div>
+
+    <section class="how" aria-label="작동 방식">
+      <div class="how-grid">
+        <div class="how-card"><div class="n">01</div><b>참고 시세 대조</b><p>항목별 단가를 2025 심평원 비급여 공개자료와 개원가 범위에 대조해 상한 초과분을 계산합니다</p></div>
+        <div class="how-card"><div class="n">02</div><b>실손 세대별 보상</b><p>1~4세대 자기부담률, 통원 공제, 3대 비급여 특약 한도까지 반영해 예상 보험금을 냅니다</p></div>
+        <div class="how-card"><div class="n">03</div><b>그대로 쓰는 리포트</b><p>판정·체크리스트·병원 확인 문구를 복사하거나 깔끔한 PDF로 인쇄할 수 있습니다</p></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="wrap">
+        <b>MediBill Guard</b> — 크몽 서비스 샘플 · 실제 상담·결제 기능은 없고 모든 입력과 계산은 이 브라우저 안에서만 처리돼요 · 입력값은 어디에도 저장되거나 전송되지 않습니다<br>
+        기준: 2025년 건강보험심사평가원 비급여 진료비용 공개자료 · 금융위원회 4세대 실손의료보험 보도자료 · 손해보험협회 실손 공시 · 참고 시세와 보험 추정은 단순 시뮬레이션이며 실제 가격·지급액과 다를 수 있습니다<br>
+        2026년 5월 6일 이후 신규 가입은 5세대 실손으로 비급여 보장이 더 좁아요 — 이 도구는 1~4세대만 계산합니다
+      </div>
+    </footer>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="printDoc" aria-hidden="true"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var state = { specialty: 'dental', generation: '4', rows: [], result: null, activePreset: null, hospital: '' };
+  var $ = function (id) { return document.getElementById(id); };
+  var rowsEl = $('rows'), resultEl = $('result'), metaEl = $('resultMeta'), liveEl = $('liveTotal');
+  var dateLabel = (function () {
+    var d = new Date();
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  })();
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function fmt(n) { return MBG.fmt(n); }
+  function specObj(id) {
+    return MBG.SPECIALTIES.filter(function (s) { return s.id === id; })[0] || MBG.SPECIALTIES[0];
+  }
+
+  /* ── specialty / generation pills ─────── */
+  function renderSpecialtyPills() {
+    var wrap = $('specialtyPills');
+    wrap.innerHTML = MBG.SPECIALTIES.map(function (s) {
+      return '<button class="pill" data-specialty="' + s.id + '" aria-pressed="' + (s.id === state.specialty ? 'true' : 'false') + '">' + esc(s.label) + '<small>' + esc(s.short) + '</small></button>';
+    }).join('');
+  }
+  function renderGenPills() {
+    var wrap = $('genPills');
+    wrap.innerHTML = ['1', '2', '3', '4'].map(function (g) {
+      var gen = MBG.GENERATIONS[g];
+      return '<button class="pill" data-gen="' + g + '" aria-pressed="' + (g === state.generation ? 'true' : 'false') + '" title="' + esc(gen.period) + '">' + esc(gen.label) + '</button>';
+    }).join('');
+  }
+  $('specialtyPills').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-specialty]');
+    if (!b) return;
+    state.specialty = b.dataset.specialty;
+    state.activePreset = null;
+    renderSpecialtyPills();
+    renderDatalist();
+    highlightPreset();
+    if (state.rows.length) runDiagnose();
+  });
+  $('genPills').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-gen]');
+    if (!b) return;
+    state.generation = b.dataset.gen;
+    renderGenPills();
+    if (state.rows.length) runDiagnose();
+  });
+
+  /* ── presets ───────────────────────────── */
+  function presetIcon(id) {
+    if (id === 'dental') return '<path d="M8 4c-2 0-3 1.4-3 3.4 0 2.4 1 3.3 1.4 5.4.3 1.6.5 3.2 1.3 3.2.9 0 .7-2.2 1.3-3.4.4-.8 1.6-.8 2 0 .6 1.2.4 3.4 1.3 3.4.8 0 1-1.6 1.3-3.2.4-2.1 1.4-3 1.4-5.4C15 5.4 14 4 12 4c-.9 0-1.4.4-2 .4S8.9 4 8 4z"/>';
+    if (id === 'rehab') return '<path d="M6 19V9m12 10V9M6 13h12M9 5v3m6-3v3M4 19h16"/>';
+    if (id === 'derm') return '<path d="M12 4c3 3.5 5 6 5 8.6A5 5 0 0 1 7 12.6C7 10 9 7.5 12 4z"/><path d="M12 11v5m-2-3h4"/>';
+    return '<circle cx="12" cy="12" r="7.5"/><path d="M12 8v8M8 12h8"/>';
+  }
+  function renderPresets() {
+    $('presetList').innerHTML = MBG.PRESETS.map(function (p) {
+      return '<button class="sample" data-preset="' + p.id + '" data-active="false">' +
+        '<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + presetIcon(p.id) + '</svg></span>' +
+        '<span class="tx"><b>' + esc(p.title) + '</b><span>' + esc(p.sub) + '</span></span>' +
+        '<span class="go">불러오기</span></button>';
+    }).join('');
+  }
+  function highlightPreset() {
+    document.querySelectorAll('.sample').forEach(function (b) {
+      b.dataset.active = b.dataset.preset === state.activePreset ? 'true' : 'false';
+    });
+  }
+  $('presetList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-preset]');
+    if (!b) return;
+    var p = MBG.PRESETS.filter(function (x) { return x.id === b.dataset.preset; })[0];
+    if (!p) return;
+    state.specialty = p.specialty;
+    state.activePreset = p.id;
+    state.rows = p.items.map(function (it) { return { name: it.name, unit: it.unit, qty: it.qty }; });
+    renderSpecialtyPills();
+    renderDatalist();
+    highlightPreset();
+    renderRows();
+    runDiagnose();
+    toast(p.title + ' 견적을 불러왔어요');
+  });
+
+  /* ── datalist ──────────────────────────── */
+  function renderDatalist() {
+    var dl = $('catalogList');
+    dl.innerHTML = '';
+    MBG.catalogFor(state.specialty).forEach(function (c) {
+      var o = document.createElement('option');
+      o.value = c.label;
+      o.label = '참고 ' + fmt(c.min) + '~' + fmt(c.max) + '원/' + c.unit;
+      dl.appendChild(o);
+    });
+  }
+
+  /* ── rows ──────────────────────────────── */
+  function renderRows(focusIdx) {
+    rowsEl.innerHTML = '';
+    if (!state.rows.length) {
+      var e = document.createElement('div');
+      e.className = 'items-empty';
+      e.textContent = '항목이 비어 있어요 — 프리셋을 불러오거나 항목 추가를 눌러 주세요';
+      rowsEl.appendChild(e);
+    }
+    state.rows.forEach(function (r, i) {
+      var row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML =
+        '<input type="text" data-i="' + i + '" data-f="name" list="catalogList" placeholder="예: 임플란트(1개)" aria-label="' + (i + 1) + '번 항목명" value="' + esc(r.name) + '">' +
+        '<input type="text" inputmode="numeric" class="num" data-i="' + i + '" data-f="unit" placeholder="0" aria-label="' + (i + 1) + '번 단가" value="' + (r.unit ? fmt(r.unit) : '') + '">' +
+        '<input type="text" inputmode="numeric" class="num" data-i="' + i + '" data-f="qty" placeholder="1" aria-label="' + (i + 1) + '번 횟수" value="' + (r.qty || 1) + '">' +
+        '<button class="del" data-del="' + i + '" aria-label="' + (i + 1) + '번 항목 삭제" title="삭제">×</button>';
+      rowsEl.appendChild(row);
+    });
+    updateLive();
+    if (typeof focusIdx === 'number') {
+      var inp = rowsEl.querySelector('input[data-i="' + focusIdx + '"][data-f="name"]');
+      if (inp) inp.focus();
+    }
+  }
+  function updateLive() {
+    var t = 0;
+    state.rows.forEach(function (r) { t += (Number(r.unit) || 0) * (Number(r.qty) || 1); });
+    liveEl.textContent = fmt(t) + '원';
+    $('run').disabled = !state.rows.length;
+  }
+  var diagTimer = null;
+  function scheduleDiagnose() {
+    clearTimeout(diagTimer);
+    diagTimer = setTimeout(function () {
+      if (state.rows.length) runDiagnose();
+    }, 320);
+  }
+  rowsEl.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t.dataset || t.dataset.i == null) return;
+    var i = +t.dataset.i, f = t.dataset.f;
+    if (f === 'name') state.rows[i].name = t.value;
+    else if (f === 'qty') state.rows[i].qty = Math.max(1, Math.min(999, MBG.parseMoney(t.value) || 1));
+    else state.rows[i].unit = MBG.parseMoney(t.value);
+    state.activePreset = null;
+    highlightPreset();
+    updateLive();
+    scheduleDiagnose();
+  });
+  rowsEl.addEventListener('blur', function (e) {
+    var t = e.target;
+    if (!t.dataset || t.dataset.i == null) return;
+    var f = t.dataset.f, i = +t.dataset.i;
+    if (f === 'unit') {
+      var n = MBG.parseMoney(t.value);
+      state.rows[i].unit = n;
+      t.value = n ? fmt(n) : '';
+    }
+    if (f === 'qty') t.value = state.rows[i].qty;
+  }, true);
+  rowsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]');
+    if (!b) return;
+    state.rows.splice(+b.dataset.del, 1);
+    state.activePreset = null;
+    highlightPreset();
+    renderRows();
+    if (state.rows.length) runDiagnose();
+    else clearResult();
+  });
+  $('addRow').addEventListener('click', function () {
+    state.rows.push({ name: '', unit: 0, qty: 1 });
+    state.activePreset = null;
+    highlightPreset();
+    renderRows(state.rows.length - 1);
+  });
+  $('clearAll').addEventListener('click', function () {
+    state.rows = [];
+    state.activePreset = null;
+    state.hospital = '';
+    $('hospital').value = '';
+    highlightPreset();
+    renderRows();
+    clearResult();
+    toast('입력을 지웠어요');
+  });
+  $('hospital').addEventListener('input', function (e) {
+    state.hospital = e.target.value;
+    if (state.result) {
+      state.result = MBG.diagnose({
+        specialty: state.specialty, generation: state.generation, items: state.rows,
+        hospital: state.hospital, dateLabel: dateLabel
+      });
+      renderResult(state.result);
+    }
+  });
+
+  function clearResult() {
+    state.result = null;
+    metaEl.textContent = '대기 중';
+    resultEl.innerHTML = '<div class="result-empty"><div class="big" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/><path d="M12 8v4M12 15.5v.5"/></svg></div><b>아직 진단한 견적이 없어요</b><span>왼쪽에서 프리셋을 불러오거나 항목을 직접 넣고 진단하기를 눌러 주세요</span></div>';
+    $('printDoc').innerHTML = '';
+  }
+
+  /* ── diagnose / render ─────────────────── */
+  $('run').addEventListener('click', function () { runDiagnose(); });
+
+  function runDiagnose() {
+    if (!state.rows.length) { toast('진단할 항목을 먼저 넣어 주세요'); return; }
+    var hasInput = state.rows.some(function (r) { return String(r.name || '').trim() || Number(r.unit) > 0; });
+    if (!hasInput) { toast('항목명과 금액을 입력해 주세요'); return; }
+    var res = MBG.diagnose({
+      specialty: state.specialty, generation: state.generation, items: state.rows,
+      hospital: state.hospital, dateLabel: dateLabel
+    });
+    state.result = res;
+    renderResult(res);
+  }
+
+  function levelClass(l) { return l === '과잉' ? 'over' : l === '주의' ? 'warn' : l === '적정' ? 'ok' : 'unknown'; }
+
+  function renderResult(res) {
+    var t = res.totals, ins = res.insurance;
+    metaEl.textContent = res.specialty.label + ' · ' + ins.gen.label + ' 실손';
+    var h = '';
+
+    /* summary */
+    h += '<div class="summary">';
+    h += '<div class="sum-top"><div class="sum-cut">';
+    h += '<small>과다 청구 추정</small>';
+    h += '<b>' + fmt(t.savings) + '<span class="won">원</span></b>';
+    if (t.quoted > 0) h += '<span class="pct">견적의 ' + MBG.pct(t.savings / t.quoted) + '</span>';
+    h += '</div><div class="sum-nums">견적 <b>' + fmt(t.quoted) + '원</b><br>참고 적정 <b>' + fmt(t.fair) + '원</b><br>항목 <b>' + res.rows.length + '건</b></div></div>';
+
+    var n = t.counts, total = n['과잉'] + n['주의'] + n['적정'] + n['미확인'] || 1;
+    h += '<div class="gauge"><div class="gauge-bar" aria-hidden="true">';
+    if (n['과잉']) h += '<i class="g-over" style="width:' + (n['과잉'] / total * 100) + '%"></i>';
+    if (n['주의']) h += '<i class="g-warn" style="width:' + (n['주의'] / total * 100) + '%"></i>';
+    if (n['적정']) h += '<i class="g-ok" style="width:' + (n['적정'] / total * 100) + '%"></i>';
+    if (n['미확인']) h += '<i class="g-unk" style="width:' + (n['미확인'] / total * 100) + '%"></i>';
+    h += '</div><div class="gauge-legend">';
+    h += '<span class="lg"><i style="background:#c33b3b"></i>과잉 <b>' + n['과잉'] + '</b></span>';
+    h += '<span class="lg"><i style="background:#dd9a17"></i>주의 <b>' + n['주의'] + '</b></span>';
+    h += '<span class="lg"><i style="background:#0e8a63"></i>적정 <b>' + n['적정'] + '</b></span>';
+    if (n['미확인']) h += '<span class="lg"><i style="background:#b9c6cd"></i>미확인 <b>' + n['미확인'] + '</b></span>';
+    h += '</div></div></div>';
+
+    h += '<div class="res-body">';
+
+    /* flagged */
+    var flagged = res.rows.filter(function (r) {
+      return r.issues.length > 0 || r.flags.some(function (f) { return f.level === 'warn'; }) || (r.item && r.item.kind === '급여');
+    });
+    var clean = res.rows.filter(function (r) {
+      return r.issues.length === 0 && !r.flags.some(function (f) { return f.level === 'warn'; }) && r.matched && r.level === '적정' && !(r.item && r.item.kind === '급여');
+    });
+    var unknown = res.rows.filter(function (r) { return !r.matched; });
+
+    h += '<div class="res-sec-title">따져 볼 항목 <span>' + flagged.length + '건</span></div>';
+    if (!flagged.length) {
+      h += '<div class="issue lv-ok"><div class="issue-top"><span class="issue-name">참고 범위 안의 견적이에요</span><span class="tag ok">적정</span></div><div style="font-size:12px;color:var(--mut);margin-top:4px">시세 상한을 넘는 항목이 없습니다 — 그래도 포함 범위와 재료는 한 번 확인하세요</div></div>';
+    }
+    flagged.forEach(function (r) {
+      var lv = r.level === '과잉' ? 'over' : r.level === '주의' ? 'warn' : r.level === '적정' ? 'ok' : 'unknown';
+      h += '<div class="issue lv-' + lv + '">';
+      h += '<div class="issue-top"><span class="issue-name">' + esc(r.name || '이름 없는 항목') + '</span>';
+      h += '<span class="tag ' + lv + '">' + r.level + '</span>';
+      r.issues.forEach(function (it) {
+        if (it.type !== '시세 미확인' && it.type !== '금액 없음') h += '<span class="tag type">' + esc(it.type) + '</span>';
+      });
+      if (r.savings > 0) h += '<span class="issue-money">-' + fmt(r.savings) + '원</span>';
+      else if (r.level !== '적정') h += '<span class="issue-money muted">실측 확인</span>';
+      h += '</div><ul>';
+      r.issues.forEach(function (it) { h += '<li>' + esc(it.detail) + '</li>'; });
+      h += '</ul>';
+      if (r.flags.length) {
+        h += '<div class="flags">';
+        r.flags.forEach(function (f) { h += '<span class="tag ' + (f.level === 'warn' ? 'warn' : 'info') + '">' + esc(f.type) + '</span>'; });
+        h += '</div>';
+      }
+      if (r.ref) {
+        h += '<div class="ref">참고 시세 ' + fmt(r.ref.min) + '~' + fmt(r.ref.max) + '원/' + r.ref.unit + ' · ' + r.qty + r.unitLabel + ' 기준 ' + fmt(r.ref.lineMin) + '~' + fmt(r.ref.lineMax) + '원</div>';
+      }
+      h += '</div>';
+    });
+
+    if (clean.length) {
+      h += '<div class="res-sec-title" style="margin-top:14px">범위 안 항목 <span>' + clean.length + '건</span></div>';
+      clean.forEach(function (r) {
+        h += '<div class="issue-mini"><span class="tag ok">적정</span><b>' + esc(r.name) + '</b><span class="r">' + fmt(r.quote) + '원</span></div>';
+      });
+    }
+    if (unknown.length) {
+      h += '<div class="res-sec-title" style="margin-top:14px">시세 미확인 <span>' + unknown.length + '건</span></div>';
+      unknown.forEach(function (r) {
+        h += '<div class="issue-mini"><span class="tag unknown">미확인</span><b>' + esc(r.name || '이름 없는 항목') + '</b><span class="r">' + fmt(r.quote) + '원</span></div>';
+      });
+      h += '<div class="mini-note">카탈로그에 없는 항목은 진료비 세부내역서의 공식 항목명과 단가를 병원에 직접 확인하세요</div>';
+    }
+
+    /* insurance */
+    var insurable = ins.coveredTotal + ins.nonTotal + ins.specialTotal + ins.injectionTotal;
+    var barTotal = t.quoted || 1;
+    h += '<div class="ins-card">';
+    h += '<div class="ins-head"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4.5"/></svg>실손보험 예상 보상</b><span class="genbadge">' + esc(ins.gen.label) + ' · ' + esc(ins.gen.selfLabel) + '</span></div>';
+    h += '<div class="ins-main"><div><small>예상 보험금</small><b>' + fmt(ins.payoutLow) + (ins.payoutHigh !== ins.payoutLow ? '~' + fmt(ins.payoutHigh) : '') + '원</b><span class="self">예상 본인부담 ' + fmt(t.quoted - ins.payoutHigh) + (ins.payoutHigh !== ins.payoutLow ? '~' + fmt(t.quoted - ins.payoutLow) : '') + '원</span></div>';
+    h += '<div class="ins-split">보장 대상 <b>' + fmt(insurable) + '원</b><br>미용·면책 <b>' + fmt(ins.exemptTotal) + '원</b><br>미확인 <b>' + fmt(ins.pendingTotal) + '원</b></div></div>';
+    h += '<div class="ins-bar" aria-hidden="true">';
+    if (insurable) h += '<i class="ib-cover" style="width:' + (insurable / barTotal * 100) + '%"></i>';
+    if (ins.exemptTotal) h += '<i class="ib-exempt" style="width:' + (ins.exemptTotal / barTotal * 100) + '%"></i>';
+    if (ins.pendingTotal) h += '<i class="ib-pending" style="width:' + (ins.pendingTotal / barTotal * 100) + '%"></i>';
+    h += '</div><div class="ins-legend"><span><i style="background:#0a9a86"></i>보장 대상</span><span><i style="background:#e2a63a"></i>미용·면책</span>' + (ins.pendingTotal ? '<span><i style="background:#c6d2d9"></i>미확인</span>' : '') + '</div>';
+    ins.caps.forEach(function (c) { h += '<div class="ins-cap"><b>' + esc(c.label) + '</b> — ' + esc(c.detail) + '</div>'; });
+    h += '<div class="ins-notes"><ul>';
+    ins.notes.forEach(function (note) { h += '<li>' + esc(note) + '</li>'; });
+    h += '</ul></div></div>';
+
+    /* checklist */
+    h += '<div class="check-card"><div class="check-head"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>실손·청구 체크리스트</b><span>' + res.checklist.length + '개</span></div><ul class="check-list">';
+    res.checklist.forEach(function (c) {
+      var lv = c.level === '필수' ? 'must' : c.level === '주의' ? 'warn' : 'rec';
+      h += '<li><span class="lv ' + lv + '">' + esc(c.level) + '</span><b>' + esc(c.title) + '</b>' + esc(c.detail) + '</li>';
+    });
+    h += '</ul></div>';
+
+    /* report */
+    h += '<div class="script-box">';
+    h += '<div class="script-head"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16H7z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg>진단 리포트 요약</b><span>' + esc(ins.gen.label) + ' 기준</span>';
+    h += '<div class="script-actions"><button class="copy-btn" id="copyReport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M15 5H7a2 2 0 0 0-2 2v8"/></svg>복사</button>';
+    h += '<button class="copy-btn dark" id="printBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg>인쇄·PDF</button></div></div>';
+    h += '<pre class="script-pre" id="reportText">' + esc(res.report) + '</pre>';
+    h += '<div class="script-foot">리포트는 참고용이에요 — 그대로 복사해 비교 메모나 병원 문의에 쓰세요 · 스크롤하면 전체 내용이 보여요</div></div>';
+
+    /* script */
+    h += '<div class="script-box">';
+    h += '<div class="script-head"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 14h5"/><path d="M5 5h14v11H9l-4 4V5z"/></svg>병원에 보낼 확인 문구</b><span>' + (res.rows.filter(function (r) { return r.level === '과잉' || r.level === '주의'; }).length) + '개 항목</span>';
+    h += '<div class="script-actions"><button class="copy-btn" id="copyScript"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M15 5H7a2 2 0 0 0-2 2v8"/></svg>복사</button></div></div>';
+    h += '<pre class="script-pre" id="scriptText">' + esc(res.script) + '</pre>';
+    h += '<div class="script-foot">복사해서 문자·카톡으로 그대로 붙여넣으면 됩니다 — 정중한 확인 요청 톤으로 만들었어요</div></div>';
+
+    h += '</div>';
+    resultEl.innerHTML = h;
+
+    $('copyReport').addEventListener('click', function () { copyText(res.report, 'copyReport', '리포트를 복사했어요'); });
+    $('copyScript').addEventListener('click', function () { copyText(res.script, 'copyScript', '확인 문구를 복사했어요'); });
+    $('printBtn').addEventListener('click', printReport);
+    $('printDoc').innerHTML = buildPrintDoc(res, dateLabel, state.hospital);
+  }
+
+  /* ── print doc ─────────────────────────── */
+  function buildPrintDoc(res, date, hospital) {
+    var t = res.totals, ins = res.insurance;
+    var h = '<div class="pd">';
+    h += '<div class="pd-head"><div><h1>MediBill Guard 진단 리포트</h1><p>' + esc(res.specialty.label) + ' · ' + esc(ins.gen.label) + ' 실손 기준 · ' + esc(date) + '</p></div><div class="pd-brand"><b>MediBill Guard</b>비급여 진료비 적정가 점검</div></div>';
+    h += '<div class="pd-meta"><span>병원 <b>' + esc(hospital || '미입력') + '</b></span><span>진료과목 <b>' + esc(res.specialty.label) + '</b></span><span>실손 <b>' + esc(ins.gen.label) + '</b></span><span>항목 <b>' + res.rows.length + '건</b></span></div>';
+
+    h += '<h2>총괄</h2>';
+    h += '<div class="pd-sum"><div><small>견적 합계</small><b>' + fmt(t.quoted) + '원</b></div><div><small>참고 적정액</small><b>' + fmt(t.fair) + '원</b></div><div><small>과다 청구 추정</small><b class="red">' + fmt(t.savings) + '원</b></div><div><small>예상 보험금</small><b>' + fmt(ins.payoutLow) + (ins.payoutHigh !== ins.payoutLow ? '~' + fmt(ins.payoutHigh) : '') + '원</b></div></div>';
+    h += '<p class="pd-note">판정: 과잉 ' + t.counts['과잉'] + '건 · 주의 ' + t.counts['주의'] + '건 · 적정 ' + t.counts['적정'] + '건' + (t.counts['미확인'] ? ' · 미확인 ' + t.counts['미확인'] + '건' : '') + '</p>';
+
+    h += '<h2>항목별 판정</h2>';
+    h += '<table><thead><tr><th>항목</th><th>단가</th><th>횟수</th><th>합계</th><th>판정</th><th>과다 추정</th></tr></thead><tbody>';
+    res.rows.forEach(function (r) {
+      var lvCls = r.level === '과잉' ? 'lv-over' : r.level === '주의' ? 'lv-warn' : r.level === '적정' ? 'lv-ok' : '';
+      h += '<tr><td>' + esc(r.name || '이름 없는 항목') + '</td><td class="r">' + fmt(r.unit) + '원</td><td class="r">' + r.qty + '</td><td class="r">' + fmt(r.quote) + '원</td><td class="' + lvCls + '">' + esc(r.level) + '</td><td class="r">' + (r.savings ? fmt(r.savings) + '원' : '-') + '</td></tr>';
+    });
+    h += '</tbody></table>';
+
+    h += '<h2>실손보험 예상 보상 (' + esc(ins.gen.label) + ')</h2>';
+    h += '<p class="pd-note">보장 대상 ' + fmt(ins.coveredTotal + ins.nonTotal + ins.specialTotal + ins.injectionTotal) + '원 · 미용·면책 ' + fmt(ins.exemptTotal) + '원 · 미확인 ' + fmt(ins.pendingTotal) + '원<br>예상 보험금 ' + fmt(ins.payoutLow) + (ins.payoutHigh !== ins.payoutLow ? '~' + fmt(ins.payoutHigh) : '') + '원 · 예상 본인부담 ' + fmt(t.quoted - ins.payoutHigh) + (ins.payoutHigh !== ins.payoutLow ? '~' + fmt(t.quoted - ins.payoutLow) : '') + '원</p>';
+    ins.caps.forEach(function (c) { h += '<p class="pd-note">- ' + esc(c.label) + ': ' + esc(c.detail) + '</p>'; });
+    ins.notes.forEach(function (n) { h += '<p class="pd-note">- ' + esc(n) + '</p>'; });
+
+    h += '<h2>체크리스트</h2><ul class="pd-check">';
+    res.checklist.forEach(function (c) {
+      h += '<li><b>[' + esc(c.level) + '] ' + esc(c.title) + '</b> — ' + esc(c.detail) + '</li>';
+    });
+    h += '</ul>';
+
+    h += '<div class="pd-foot">참고 시세는 2025년 건강보험심사평가원 비급여 진료비용 공개자료와 일반 개원가 공개 정보를 바탕으로 만든 범위이며, 병원·지역·재료·난이도에 따라 실제 가격은 달라집니다<br>실손보험 계산은 세대별 평균 자기부담률과 공개 한도를 적용한 단순 추정으로 실제 지급액과 다를 수 있습니다 · 이 리포트는 의료 판단이나 법적 효력이 없는 참고 자료입니다</div>';
+    h += '</div>';
+    return h;
+  }
+
+  function printReport() {
+    if (!state.result) return;
+    $('printDoc').innerHTML = buildPrintDoc(state.result, dateLabel, state.hospital);
+    window.print();
+  }
+
+  /* ── copy ──────────────────────────────── */
+  function copyText(text, btnId, msg) {
+    if (!text) return;
+    var btn = $(btnId);
+    var ok = function () {
+      if (btn) {
+        btn.classList.add('done');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>복사됨';
+        setTimeout(function () {
+          btn.classList.remove('done');
+          btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M15 5H7a2 2 0 0 0-2 2v8"/></svg>복사';
+        }, 2200);
+      }
+      toast(msg);
+    };
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var flag = false;
+      try { flag = document.execCommand('copy'); } catch (e) { flag = false; }
+      document.body.removeChild(ta);
+      if (flag) ok();
+      else toast('복사가 막혀 있어요 — 문구를 길게 눌러 직접 복사해 주세요');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok).catch(fallback);
+    } else fallback();
+  }
+
+  /* ── toast ─────────────────────────────── */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  /* ── init ──────────────────────────────── */
+  renderSpecialtyPills();
+  renderGenPills();
+  renderPresets();
+  renderDatalist();
+  renderRows();
+
+  /* 첫 화면이 비어 보이지 않게 치과 프리셋을 자동 진단
+     사용자가 항목을 바꾸면 그때부터 실시간 재진단 */
+  (function boot() {
+    var p = MBG.PRESETS[0];
+    state.activePreset = p.id;
+    state.rows = p.items.map(function (it) { return { name: it.name, unit: it.unit, qty: it.qty }; });
+    highlightPreset();
+    renderRows();
+    runDiagnose();
+  })();
+
+  window.__mbgReady = true;
+})();
+</script>
+</body>
+</html>
