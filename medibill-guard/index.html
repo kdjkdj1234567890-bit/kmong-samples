@@ -731,7 +731,9 @@ a{color:inherit}
     if (clean.length) {
       h += '<div class="res-sec-title" style="margin-top:14px">범위 안 항목 <span>' + clean.length + '건</span></div>';
       clean.forEach(function (r) {
-        h += '<div class="issue-mini"><span class="tag ok">적정</span><b>' + esc(r.name) + '</b><span class="r">' + fmt(r.quote) + '원</span></div>';
+        h += '<div class="issue-mini"><span class="tag ok">적정</span><b>' + esc(r.name) + '</b>';
+        if (r.flags.some(function (f) { return f.type === '일부 급여'; })) h += '<span class="tag info">일부 급여</span>';
+        h += '<span class="r">' + fmt(r.quote) + '원</span></div>';
       });
     }
     if (unknown.length) {
