@@ -221,6 +221,9 @@ select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .risk-card.high:before{background:var(--red)}
 .risk-card.mid{border-color:#eedfbe;background:#fffcf5}
 .risk-card.mid:before{background:var(--amber)}
+.risk-card.low{background:#fbfcfe}
+.risk-card.low:before{background:var(--faint)}
+.risk-card.low .rc-level{background:#eef1f7;color:var(--mut)}
 .rc-top{display:flex;align-items:center;gap:7px;margin-bottom:4px}
 .rc-level{font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:4px;background:var(--red-soft);color:#a03224}
 .risk-card.mid .rc-level{background:var(--amber-soft);color:#8d5e10}

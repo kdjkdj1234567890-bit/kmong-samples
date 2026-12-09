@@ -321,6 +321,15 @@ test('위반이 겹치면 위험 구간', () => {
   assert.ok(c.risk.score < 55);
   assert.strictEqual(c.risk.level, 'danger');
 });
+test('주 40시간 초과인데 연장 0이면 참고 안내', () => {
+  const c = calc({ hoursPerDay: 8, daysPerWeek: 6, overtimeHours: 0 });
+  assert.ok(c.risk.items.find((i) => i.id === 'over40'));
+  assert.strictEqual(c.risk.score, 100);
+});
+test('연장 시간을 넣으면 참고 안내 사라짐', () => {
+  const c = calc({ hoursPerDay: 8, daysPerWeek: 6, overtimeHours: 8 });
+  assert.strictEqual(c.risk.items.find((i) => i.id === 'over40'), undefined);
+});
 test('5인 미만이면 가산수당 안내 항목', () => {
   const c = calc({ size5: false });
   assert.ok(c.risk.caught.find((i) => i.id === 'size5_under') === undefined);

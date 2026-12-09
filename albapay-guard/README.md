@@ -40,8 +40,8 @@ index.html            화면
 styles.css            스타일 (인쇄 스타일 포함)
 engine.js             계산·진단 엔진 (순수 함수, Node에서도 실행)
 app.js                입력 상태와 화면 렌더링
-test/engine.test.js   단위 테스트 68개 (node --test)
-test/e2e.py           브라우저 E2E 66개 체크 (Playwright Chromium)
+test/engine.test.js   단위 테스트 70개 (node --test)
+test/e2e.py           브라우저 E2E 69개 체크 (Playwright Chromium)
 screenshots/          대표 스크린샷
 ```
 

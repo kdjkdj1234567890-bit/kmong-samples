@@ -175,8 +175,16 @@
       var rank = { high: 0, mid: 1 };
       return rank[a.level] - rank[b.level];
     });
+    var notes = c.risk.items.filter(function (i) { return i.level === 'low'; });
+    var noteHtml = notes.map(function (it) {
+      return '<article class="risk-card low">'
+        + '<div class="rc-top"><span class="rc-level">참고</span><b>' + it.title + '</b></div>'
+        + '<p class="rc-find">' + it.finding + '</p>'
+        + (it.law ? '<div class="rc-meta"><span class="rc-law">' + it.law + '</span></div>' : '')
+        + '</article>';
+    }).join('');
     if (!caught.length) {
-      els.riskList.innerHTML = '<div class="risk-card ok"><div class="rc-top"><b>걸리는 항목이 없습니다</b></div><p class="rc-find">최저임금·주휴수당·휴게시간·계약서·4대보험·퇴직금·연차를 모두 확인했고 기준을 넘습니다</p></div>';
+      els.riskList.innerHTML = '<div class="risk-card ok"><div class="rc-top"><b>걸리는 항목이 없습니다</b></div><p class="rc-find">최저임금·주휴수당·휴게시간·계약서·4대보험·퇴직금·연차를 모두 확인했고 기준을 넘습니다</p></div>' + noteHtml;
     } else {
       els.riskList.innerHTML = caught.map(function (it) {
         return '<article class="risk-card ' + it.level + '">'
@@ -188,7 +196,7 @@
           + (it.fix ? '<p class="rc-fix">해결 · ' + it.fix + '</p>' : '')
           + (it.penalty ? '<p class="rc-penalty">벌칙 · ' + it.penalty + '</p>' : '')
           + '</article>';
-      }).join('');
+      }).join('') + noteHtml;
     }
 
     var okOnly = c.risk.items.filter(function (i) { return i.level === 'ok'; });

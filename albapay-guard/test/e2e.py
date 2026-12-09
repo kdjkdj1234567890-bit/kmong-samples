@@ -109,6 +109,12 @@ def main():
         ok("주 15시간이면 주휴 3시간", "주휴 3시간" in page.inner_text("#chipRow"), page.inner_text("#chipRow"))
         page.fill("#hoursPerDay", "8")
 
+        page.fill("#daysPerWeek", "6")
+        page.wait_for_timeout(150)
+        ok("주 40시간 초과 참고 안내", "주 40시간 초과 근무" in page.inner_text("#riskList"), page.inner_text("#riskList")[-80:])
+        page.fill("#daysPerWeek", "5")
+        page.wait_for_timeout(150)
+
         # 5인 미만/이상 가산
         page.fill("#overtimeHours", "8")
         page.wait_for_timeout(150)
