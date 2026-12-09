@@ -348,7 +348,8 @@ input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:10p
       linear-gradient(180deg,rgba(8,14,24,.8) 0%,rgba(8,14,24,.45) 24%,rgba(8,14,24,.72) 56%,rgba(8,14,24,.97) 100%),
       linear-gradient(90deg,rgba(8,14,24,.82) 0%,rgba(8,14,24,.6) 58%,rgba(8,14,24,.18) 100%);
   }
-  .hero-in .label{color:#e0c795;text-shadow:0 1px 10px rgba(0,0,0,.75);max-width:66%}
+  .hero-in .label{color:#e0c795;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+  .lb-date{display:none}
   .hero-cta{gap:8px}
   .hero-cta .btn{flex:1 1 auto;padding:14px 16px;font-size:14px}
   .cards3{grid-template-columns:1fr;gap:8px}
