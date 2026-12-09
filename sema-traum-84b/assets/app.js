@@ -62,7 +62,7 @@
 
     outNet.textContent = (net >= 0 ? "+" : "−") + man(Math.abs(net));
     outNet.classList.toggle("neg", net < 0);
-    outEquity.textContent = eok(equity) + " (취득세 포함)";
+    outEquity.textContent = eok(equity);
     outYear.textContent = (yearNet >= 0 ? "+" : "−") + man(Math.abs(yearNet));
     outYear.classList.toggle("neg", yearNet < 0);
     outYield.textContent = (yieldPct >= 0 ? "" : "−") + Math.abs(yieldPct).toFixed(2) + "%";
@@ -177,7 +177,7 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduce && "IntersectionObserver" in window) {
     var targets = document.querySelectorAll(
-      ".sec-head, .tabs, .card, .steps li, .callout, .calc, .loc-big, .loc-txt, .cav, .spec > div, .ask-list li"
+      ".sec-head, .tabs, .card, .steps li, .callout, .calc, .loc-txt, .route, .rg, .cav, .spec > div, .ask-list li, .faq details"
     );
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
