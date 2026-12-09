@@ -342,7 +342,7 @@ input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:10p
   .cell:first-child,.cell:nth-child(3){padding-left:0}
   .hero{min-height:90svh}
   .hero-in{width:min(100% - 32px,var(--max));padding-bottom:96px}
-  .hero-media img{object-position:62% 62%}
+  .hero-media img{object-position:62% 58%}
   .hero-cta{gap:8px}
   .hero-cta .btn{flex:1 1 auto;padding:14px 16px;font-size:14px}
   .cards3{grid-template-columns:1fr;gap:8px}
@@ -377,7 +377,7 @@ input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:10p
   .faq .a{padding-left:0}
   .hero-pills{margin-bottom:26px}
 }
-@media (max-width:400px){
+@media (max-width:380px){
   .float{font-size:13px;padding:14px 16px}
   .route-grid{grid-template-columns:1fr}
 }
