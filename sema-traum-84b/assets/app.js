@@ -86,19 +86,21 @@
   /* ---------- 갤러리 필터 ---------- */
   var gal = document.getElementById("gal");
   var shots = gal ? Array.prototype.slice.call(gal.querySelectorAll(".shot")) : [];
+  var galCta = document.getElementById("galCta");
 
   document.querySelectorAll(".tab").forEach(function (tab) {
     tab.addEventListener("click", function () {
       document.querySelectorAll(".tab").forEach(function (t) {
         t.classList.remove("is-on");
-        t.setAttribute("aria-selected", "false");
+        t.setAttribute("aria-pressed", "false");
       });
       tab.classList.add("is-on");
-      tab.setAttribute("aria-selected", "true");
+      tab.setAttribute("aria-pressed", "true");
       var cat = tab.dataset.cat;
       shots.forEach(function (s) {
         s.classList.toggle("hide", cat !== "all" && s.dataset.cat !== cat);
       });
+      if (galCta) galCta.classList.toggle("hide", cat !== "all");
     });
   });
 
