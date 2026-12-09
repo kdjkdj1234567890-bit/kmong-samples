@@ -603,6 +603,7 @@ a{color:inherit}
   rowsEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-del]');
     if (!b) return;
+    clearTimeout(diagTimer);
     state.rows.splice(+b.dataset.del, 1);
     state.activePreset = null;
     highlightPreset();
@@ -617,6 +618,7 @@ a{color:inherit}
     renderRows(state.rows.length - 1);
   });
   $('clearAll').addEventListener('click', function () {
+    clearTimeout(diagTimer);
     state.rows = [];
     state.activePreset = null;
     state.hospital = '';
