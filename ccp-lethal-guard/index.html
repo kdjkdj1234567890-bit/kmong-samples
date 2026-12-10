@@ -507,7 +507,11 @@ footer.foot b{color:var(--ink2)}
     var verdictWord = res.verdict === 'pass' ? '적합' : (res.verdict === 'warn' ? '주의' : '부적합');
     var heatCell = res.criteria.heat === false
       ? { cls: '', val: '—', sub: '가열 검증 제외' }
-      : (m.maxTemp < res.criteria.targetTemp || m.hold + 1e-9 < res.criteria.holdMin ? { cls: 'bad', val: dur(m.hold), sub: '기준 ' + dur(res.criteria.holdMin) + ' 미달' } : { cls: 'good', val: dur(m.hold), sub: '기준 ' + dur(res.criteria.holdMin) + ' 충족' });
+      : (m.maxTemp < res.criteria.targetTemp
+        ? { cls: 'bad', val: dur(m.hold), sub: '기준온도 ' + fmt(res.criteria.targetTemp, 1) + '℃ 미달' }
+        : (res.criteria.holdMin > 0 && m.hold + 1e-9 < res.criteria.holdMin
+          ? { cls: 'bad', val: dur(m.hold), sub: '기준 ' + dur(res.criteria.holdMin) + ' 미달' }
+          : { cls: 'good', val: dur(m.hold), sub: res.criteria.holdMin > 0 ? '기준 ' + dur(res.criteria.holdMin) + ' 충족' : '유지 하한 없음' }));
     var c1 = m.cool.stage1;
     var c2 = m.cool.stage2;
     var c1cell = c1 == null ? { cls: 'warn', val: '—', sub: m.cool.hotStart ? '기록 없음' : '시작온도 미달' } : (c1 > res.criteria.cool1Limit ? { cls: 'bad', val: dur(c1), sub: '한도 ' + dur(res.criteria.cool1Limit) + ' 초과' } : { cls: c1 > res.criteria.cool1Limit * 0.8 ? 'warn' : 'good', val: dur(c1), sub: '한도 ' + dur(res.criteria.cool1Limit) });

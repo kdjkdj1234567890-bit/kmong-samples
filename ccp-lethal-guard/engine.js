@@ -444,7 +444,7 @@
     var parts = [];
     parts.push('최고 ' + fmt(m.maxTemp, 1) + '℃');
     if (res.criteria.heat !== false) parts.push('유지 ' + fmtDur(m.hold));
-    parts.push('F0 ' + fmt(m.f0, 2));
+    parts.push('F0 ' + (m.f0 > 0 && m.f0 < 0.01 ? '<0.01' : fmt(m.f0, 2)));
     if (m.cool.stage1 != null) parts.push('냉각 ' + fmtDur(m.cool.stage1) + (m.cool.stage2 != null ? ' / ' + fmtDur(m.cool.stage2) : ''));
     parts.push('판정 ' + res.verdictLabel);
     return parts.join(' · ');
