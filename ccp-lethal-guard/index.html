@@ -397,6 +397,7 @@ footer.foot b{color:var(--ink2)}
   }
   function fmt(n, d) { return CCPG.fmt(n, d); }
   function dur(m) { return CCPG.fmtDur(m); }
+  function f0Text(v) { return (v > 0 && v < 0.01) ? '&lt;0.01' : fmt(v, 2); }
   function toast(msg) {
     var t = $('toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
@@ -523,7 +524,7 @@ footer.foot b{color:var(--ink2)}
           '<div class="quick">' +
             '<span class="qchip">최고 <b>' + fmt(m.maxTemp, 1) + '℃</b></span>' +
             (res.criteria.heat === false ? '' : '<span class="qchip">유지 <b>' + dur(m.hold) + '</b></span>') +
-            '<span class="qchip">F0 <b>' + fmt(m.f0, 2) + '</b></span>' +
+            '<span class="qchip">F0 <b>' + f0Text(m.f0) + '</b></span>' +
             '<span class="qchip">총 <b>' + dur(m.duration) + '</b></span>' +
           '</div>' +
         '</div>' +
@@ -534,12 +535,12 @@ footer.foot b{color:var(--ink2)}
         '<div class="mcell ' + c2cell.cls + '"><small>2단 냉각 21→5℃</small><b>' + c2cell.val + '</b><em>' + c2cell.sub + '</em></div>' +
         '<div class="mcell ' + zoneCell.cls + '"><small>위험온도대 체류</small><b>' + zoneCell.val + '</b><em>' + zoneCell.sub + '</em></div>' +
         '<div class="mcell ' + gapCell.cls + '"><small>측정 최대 간격</small><b>' + gapCell.val + '</b><em>' + gapCell.sub + '</em></div>' +
-        '<div class="mcell"><small>살균도 F0 (' + fmt(m.f0Ref, 1) + '℃, z=' + fmt(m.f0z, 1) + ')</small><b>' + fmt(m.f0, 2) + '<i>분</i></b><em>참조온도 기준 적분</em></div>' +
+        '<div class="mcell"><small>살균도 F0 (' + fmt(m.f0Ref, 1) + '℃, z=' + fmt(m.f0z, 1) + ')</small><b>' + f0Text(m.f0) + '<i>분</i></b><em>참조온도 기준 적분</em></div>' +
       '</div>' +
       '<div class="chartbox">' +
         '<div class="chart-head"><b>중심온도 곡선</b><span class="legend"><span><i style="background:#0f9f7f"></i>온도</span><span><i style="background:#e0a028"></i>기준온도</span><span><i style="background:#f5e3bd"></i>5~57℃</span></span></div>' +
         '<canvas id="tempChart" aria-label="온도 곡선"></canvas>' +
-        '<div class="chart-head" style="margin-top:2px"><b>살균도 누적 (F0)</b><span class="legend"><span>최종 ' + fmt(m.f0, 2) + '분</span></span></div>' +
+        '<div class="chart-head" style="margin-top:2px"><b>살균도 누적 (F0)</b><span class="legend"><span>최종 ' + f0Text(m.f0) + '분</span></span></div>' +
         '<canvas id="f0Chart" aria-label="살균도 누적 곡선"></canvas>' +
       '</div>' +
       '<div class="issues"><h3>검증 항목 ' + res.issues.length + '건</h3>' +
@@ -805,7 +806,7 @@ footer.foot b{color:var(--ink2)}
         '<div><small>판정</small><b class="' + verdictCls + '">' + esc(res.verdictLabel) + '</b></div>' +
         '<div><small>최고 중심온도</small><b>' + fmt(m.maxTemp, 1) + '℃</b></div>' +
         '<div><small>기준온도 이상 유지</small><b>' + (res.criteria.heat === false ? '—' : dur(m.hold)) + '</b></div>' +
-        '<div><small>살균도 F0</small><b>' + fmt(m.f0, 2) + '분</b></div>' +
+        '<div><small>살균도 F0</small><b>' + f0Text(m.f0) + '분</b></div>' +
       '</div>' +
       '<h2>한계기준</h2>' +
       '<div class="pd-meta">' +

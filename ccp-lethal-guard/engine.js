@@ -363,7 +363,7 @@
       } else {
         issues.push({
           level: 'ok', code: 'hold-ok', title: '기준온도 유지 충족',
-          detail: fmt(crit.targetTemp, 1) + '℃ 이상 ' + fmtDur(hold.minutes) + ' 유지 (기준 ' + fmtDur(crit.holdMin) + ')'
+          detail: fmt(crit.targetTemp, 1) + '℃ 이상 ' + fmtDur(hold.minutes) + ' 유지' + (crit.holdMin > 0 ? ' (기준 ' + fmtDur(crit.holdMin) + ')' : ' · 유지시간 하한 없음')
         });
       }
     }
@@ -388,7 +388,7 @@
     } else if (cool.stage1 > crit.cool1Limit + 1e-9) {
       issues.push({
         level: 'fail', code: 'cool1-slow', title: '1단 냉각 초과',
-        detail: fmt(crit.cool1From, 0) + '→' + fmt(crit.cool1To, 0) + '℃ ' + fmtDur(cool.stage1) + ' · 한도 ' + fmtDur(crit.cool1Limit) + '를 ' + fmtDur(cool.stage1 - crit.cool1Limit) + ' 넘었습니다'
+        detail: fmt(crit.cool1From, 0) + '→' + fmt(crit.cool1To, 0) + '℃ ' + fmtDur(cool.stage1) + ' · 한도 ' + fmtDur(crit.cool1Limit) + '보다 ' + fmtDur(cool.stage1 - crit.cool1Limit) + ' 깁니다'
       });
     } else if (cool.stage1 > crit.cool1Limit * 0.8) {
       issues.push({ level: 'warn', code: 'cool1-close', title: '1단 냉각 한도 근접', detail: fmtDur(cool.stage1) + ' / 한도 ' + fmtDur(crit.cool1Limit) });
@@ -401,7 +401,7 @@
     } else if (cool.stage2 > crit.cool2Limit + 1e-9) {
       issues.push({
         level: 'fail', code: 'cool2-slow', title: '2단 냉각 초과',
-        detail: fmt(crit.cool1To, 0) + '→' + fmt(crit.cool2To, 0) + '℃ ' + fmtDur(cool.stage2) + ' · 한도 ' + fmtDur(crit.cool2Limit) + '를 ' + fmtDur(cool.stage2 - crit.cool2Limit) + ' 넘었습니다'
+        detail: fmt(crit.cool1To, 0) + '→' + fmt(crit.cool2To, 0) + '℃ ' + fmtDur(cool.stage2) + ' · 한도 ' + fmtDur(crit.cool2Limit) + '보다 ' + fmtDur(cool.stage2 - crit.cool2Limit) + ' 깁니다'
       });
     } else if (cool.stage2 > crit.cool2Limit * 0.8) {
       issues.push({ level: 'warn', code: 'cool2-close', title: '2단 냉각 한도 근접', detail: fmtDur(cool.stage2) + ' / 한도 ' + fmtDur(crit.cool2Limit) });
@@ -412,7 +412,7 @@
     /* 위험온도대 체류 */
     if (zone > crit.maxZoneMin + 1e-9) {
       issues.push({
-        level: 'warn', code: 'zone-long', title: '위험온도대 체류 김',
+        level: 'warn', code: 'zone-long', title: '위험온도대 체류 초과',
         detail: fmt(crit.zoneLow, 0) + '~' + fmt(crit.zoneHigh, 0) + '℃에서 ' + fmtDur(zone) + ' · 경고 기준 ' + fmtDur(crit.maxZoneMin)
       });
     } else {
