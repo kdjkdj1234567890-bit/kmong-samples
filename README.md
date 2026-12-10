@@ -5,7 +5,7 @@
 - 샘플 허브: https://kdjkdj1234567890-bit.github.io/kmong-samples/
 - 제작 문의: https://kmong.com/gig/893254
 
-## 업무 웹앱 18종
+## 업무 웹앱 20종
 
 | # | 도구 | 데모 |
 |---|---|---|
@@ -27,7 +27,9 @@
 | 16 | CLAIMTREE · 특허 청구항 진단 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/claimtree/) |
 | 17 | EVENTGATE · 응모 검수 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/eventgate/) |
 | 18 | TLS PQC 진단 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/pqc-check/) |
+| 19 | BidScope · 공공입찰 진단 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/bidscope/) |
+| 20 | ARCADE RUSH · 게임 데모 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/arcade-rush/) |
 
-그 밖에 ARCADE RUSH(게임 데모), BidScope(공공입찰 진단)가 있고, 매물 안내 페이지 2건(sema-traum-84b·starhorse-st1001)은 서비스 데모와 별개입니다
+매물 안내 페이지 2건(sema-traum-84b·starhorse-st1001)은 서비스 데모와 별개입니다
 
 모든 데모는 포트폴리오용 샘플이며 실제 법률·노무·의료·세무 판단과 다를 수 있습니다
