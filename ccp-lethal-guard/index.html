@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCP Lethal Guard — 식품 열처리·냉각 살균도 검증기</title>
+<meta name="description" content="배치 시간-온도 로그를 붙여넣으면 살균도(F0)·기준온도 유지시간·2단 냉각·위험온도대 체류를 계산해 CCP 적합 여부와 서명란 있는 기록지를 만드는 도구 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#0c1c1a; --ink2:#2f4642; --mut:#69807a; --line:#dde7e3; --line2:#eef4f1;
+  --paper:#f2f6f4; --white:#fff;
+  --pine:#08211d; --pine2:#0c2e28;
+  --accent:#0f9f7f; --accent2:#0a7f66; --accent-soft:#e0f6ef;
+  --amber:#b17608; --amber-soft:#fff5e2;
+  --red:#bb3a34; --red-soft:#fdeceb; --green:#0c7f5f; --green-soft:#e6f7f0;
+  --shadow:0 14px 38px rgba(8,33,29,.08); --shadow-sm:0 2px 9px rgba(8,33,29,.05);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--pine);color:#dcebe6;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(145deg,#19b892,#0a7f66);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(15,159,127,.35)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2}
+.brand span{display:block;font-size:11.5px;color:#8fada5;letter-spacing:.01em;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#7fe2c9;background:rgba(15,159,127,.13);border:1px solid rgba(15,159,127,.32);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#37e2bb;box-shadow:0 0 0 3px rgba(55,226,187,.18)}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#08211d;background:#efc25c;padding:6px 9px;border-radius:6px}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--pine) 0%,#0a2722 72%,#0d312a 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 0);background-size:24px 24px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-130px;top:-170px;width:430px;height:430px;border-radius:50%;background:radial-gradient(circle,rgba(15,159,127,.24),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.11em;color:#7fe2c9;border:1px solid rgba(127,226,201,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.2vw,33px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:#54e3c3;box-shadow:inset 0 -.3em 0 rgba(84,227,195,.16)}
+.hero p{margin:0;color:#a8c3bb;font-size:15px;max-width:700px}
+.hero-side{display:flex;gap:24px;padding:16px 22px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035);flex:none}
+.hero-side b{display:block;font-size:21px;letter-spacing:-.03em;line-height:1.2}
+.hero-side span{font-size:11.5px;color:#8fada5}
+
+/* layout */
+.app{padding:26px 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15.5px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--pine);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:12px;color:var(--mut);text-align:right}
+.panel-body{padding:16px 18px}
+
+/* fields */
+.field{margin-bottom:15px}
+.field:last-child{margin-bottom:0}
+.field-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:7px}
+.field-label span{font-weight:500;color:var(--mut);font-size:11.5px;text-align:right}
+input[type=text],input[type=number],textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fff;transition:.15s}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,159,127,.13)}
+textarea{resize:vertical;line-height:1.65;font-variant-numeric:tabular-nums}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.crit-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.crit-grid .field{margin-bottom:0}
+.crit-grid label{display:block;font-size:11.5px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:#fbfcfc;color:var(--ink2);border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700;transition:.15s;line-height:1.2;text-align:left}
+.pill:hover{border-color:#b5c9c2}
+.pill[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fff;box-shadow:0 3px 10px rgba(8,33,29,.16)}
+.pill small{display:block;font-size:10px;font-weight:500;opacity:.62;margin-top:2px;white-space:nowrap}
+details{border:1px solid var(--line);border-radius:11px;background:#fbfcfc;padding:10px 12px}
+details summary{font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary:before{content:"▸ ";color:var(--accent2)}
+details[open] summary:before{content:"▾ "}
+details .crit-grid{margin-top:11px}
+.samples{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.sample{border:1px solid var(--line);background:#fbfcfc;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;color:var(--ink2);transition:.15s}
+.sample:hover{border-color:var(--accent);background:#f2fcf8}
+.parse{margin-top:8px;font-size:12px;color:var(--mut);min-height:18px}
+.parse.err{color:var(--red)}
+.parse.ok{color:var(--green)}
+.actions{display:flex;gap:8px;margin-top:12px}
+.btn{border:0;border-radius:11px;padding:12px 18px;font-size:14.5px;font-weight:800;letter-spacing:-.01em;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn-primary{background:linear-gradient(180deg,#12b391,#0a7f66);color:#fff;box-shadow:0 6px 16px rgba(10,127,102,.26);flex:1}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-ghost{border:1px solid var(--line);background:#fff;color:var(--ink2);font-weight:700;font-size:12.5px;padding:8px 11px;border-radius:9px}
+.btn-ghost:hover{border-color:#b5c9c2;background:#fafcfc}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* result */
+.result-empty{padding:46px 20px;text-align:center;color:var(--mut);font-size:13.5px}
+.result-empty b{display:block;color:var(--ink2);font-size:15px;margin:10px 0 4px}
+.result-empty .big{width:58px;height:58px;margin:0 auto;border-radius:16px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent2)}
+.result-empty .big svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.verdict{padding:18px 18px 14px;border-bottom:1px solid var(--line2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.vbadge{width:96px;height:96px;border-radius:20px;display:grid;place-items:center;text-align:center;flex:none;border:1px solid transparent}
+.vbadge b{display:block;font-size:20px;letter-spacing:-.03em;line-height:1.15}
+.vbadge span{display:block;font-size:10.5px;letter-spacing:.1em;font-weight:800;opacity:.75;margin-bottom:2px}
+.v-pass{background:var(--green-soft);border-color:#b6e6d5;color:#0a6b50}
+.v-warn{background:var(--amber-soft);border-color:#efd9a8;color:#8c5c04}
+.v-fail{background:var(--red-soft);border-color:#f2c4c1;color:#9c2d28}
+.v-none{background:#eef2f1;border-color:#dbe4e1;color:#5d706b}
+.vtext b{font-size:15.5px;letter-spacing:-.01em}
+.vtext p{margin:4px 0 0;font-size:12.8px;color:var(--ink2)}
+.vtext .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.qchip{font-size:11.5px;font-weight:700;background:#f5f9f7;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.qchip b{color:var(--ink);font-weight:800}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line2)}
+.mcell{padding:12px 14px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.mcell:nth-child(3n){border-right:0}
+.mcell:nth-last-child(-n+3){border-bottom:0}
+.mcell small{display:block;font-size:11px;color:var(--mut);margin-bottom:3px}
+.mcell b{font-size:16px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:block;line-height:1.25}
+.mcell b i{font-style:normal;font-size:11.5px;color:var(--mut);font-weight:600;margin-left:3px}
+.mcell em{font-style:normal;font-size:11px;color:var(--mut)}
+.mcell.bad b{color:var(--red)}
+.mcell.warn b{color:var(--amber)}
+.mcell.good b{color:var(--green)}
+.chartbox{padding:12px 14px 4px;border-bottom:1px solid var(--line2)}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.chart-head b{font-size:12px;color:var(--ink2);letter-spacing:.01em}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:var(--mut)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:1px}
+canvas{display:block;width:100%}
+#tempChart{height:230px}
+#f0Chart{height:74px;margin-top:2px}
+.issues{padding:6px 14px 12px}
+.issues h3{font-size:12px;color:var(--ink2);margin:8px 0 6px;letter-spacing:.01em}
+.issue{display:grid;grid-template-columns:18px minmax(0,1fr);gap:9px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:12.6px}
+.issue:last-child{border-bottom:0}
+.issue .dot{width:16px;height:16px;border-radius:50%;margin-top:2px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}
+.issue.ok .dot{background:var(--green)}
+.issue.warn .dot{background:#d99b1e}
+.issue.fail .dot{background:var(--red)}
+.issue b{display:block;font-size:12.8px;letter-spacing:-.01em}
+.issue span{color:var(--mut);font-size:12px}
+.issue.fail b{color:#9c2d28}
+.issue.warn b{color:#8c5c04}
+.res-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:1px solid var(--line2);background:#fbfdfc;border-radius:0 0 16px 16px}
+.res-actions .btn-ghost{flex:1;min-width:110px;text-align:center;justify-content:center}
+.saved{margin-top:14px}
+.saved-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:11.5px;color:var(--ink2);font-weight:600}
+.chip:hover{border-color:var(--accent)}
+.chip b{font-weight:800}
+.chip .st{width:6px;height:6px;border-radius:50%}
+.notes{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 16px;font-size:12.3px;color:var(--mut);line-height:1.6}
+.notes b{color:var(--ink2)}
+
+/* how */
+.how{padding:34px 0 6px}
+.how h2{font-size:19px;margin:0 0 4px;letter-spacing:-.02em}
+.how p.lead{margin:0 0 16px;color:var(--mut);font-size:13.5px}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 17px}
+.how-card .n{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--accent2);margin-bottom:6px}
+.how-card b{display:block;font-size:14px;margin-bottom:5px;letter-spacing:-.01em}
+.how-card p{margin:0;font-size:12.4px;color:var(--mut);line-height:1.6}
+
+footer.foot{border-top:1px solid var(--line);margin-top:26px;padding:22px 0 34px;color:var(--mut);font-size:12px;line-height:1.65}
+footer.foot b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--pine);color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* print */
+#printDoc{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important;font-size:10pt}
+  body>*{display:none!important}
+  #printDoc{display:block!important;color:#111;font-family:"Pretendard","Malgun Gothic","맑은 고딕",sans-serif;font-size:9pt;line-height:1.45}
+  #printDoc .pd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:2px solid #08211d;padding-bottom:6px;margin-bottom:8px}
+  #printDoc .pd-head h1{margin:0;font-size:17pt;letter-spacing:-.02em}
+  #printDoc .pd-head p{margin:2px 0 0;font-size:8.6pt;color:#555}
+  #printDoc .pd-brand{text-align:right;font-size:8.2pt;color:#555}
+  #printDoc .pd-brand b{display:block;font-size:10.5pt;color:#08211d}
+  #printDoc .pd-meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font-size:8.8pt;color:#333;margin-bottom:8px}
+  #printDoc .pd-meta b{color:#08211d}
+  #printDoc h2{font-size:10pt;margin:8px 0 4px;padding-bottom:2px;border-bottom:1px solid #cfd8dd;page-break-after:avoid}
+  #printDoc .pd-sum{display:flex;gap:7px;margin:5px 0 4px}
+  #printDoc .pd-sum div{flex:1;border:1px solid #d7dfe4;border-radius:4px;padding:2mm 3mm}
+  #printDoc .pd-sum small{display:block;font-size:7.4pt;color:#666}
+  #printDoc .pd-sum b{font-size:11.5pt}
+  #printDoc .pd-sum .bad{color:#a32a25}
+  #printDoc table{width:100%;border-collapse:collapse;font-size:8.4pt}
+  #printDoc th{background:#eef3f1;text-align:left;padding:1.4mm 2mm;border-bottom:1px solid #b9c6c2;font-size:7.9pt}
+  #printDoc td{padding:1.3mm 2mm;border-bottom:1px solid #e2e9e6}
+  #printDoc td.r{text-align:right;font-variant-numeric:tabular-nums}
+  #printDoc tr{page-break-inside:avoid}
+  #printDoc .pd-issue{font-size:8.3pt;padding:1mm 0;border-bottom:1px solid #eef2f0}
+  #printDoc .pd-issue b{color:#08211d}
+  #printDoc .pd-sign{display:flex;gap:8mm;margin-top:7mm;font-size:8.6pt}
+  #printDoc .pd-sign div{flex:1;border-top:1px solid #888;padding-top:2mm;color:#333}
+  #printDoc .pd-foot{margin-top:6mm;border-top:1px solid #cfd8dd;padding-top:3mm;font-size:7pt;color:#666;line-height:1.5}
+}
+@media(max-width:960px){
+  .grid{grid-template-columns:1fr}
+  .hero .wrap{grid-template-columns:1fr}
+  .hero-side{display:none}
+  .how-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .mgrid{grid-template-columns:1fr 1fr}
+  .mcell{border-right:0}
+  .mcell:nth-child(2n){border-right:0}
+  .verdict{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .meta-grid,.crit-grid{grid-template-columns:1fr}
+  .res-actions .btn-ghost{min-width:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/><path d="M8.5 12.2l2.3 2.3 4.7-4.9"/></svg></span>
+      <span><b>CCP Lethal Guard</b><span>식품 열처리·냉각 살균도 검증</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i>브라우저에서만 계산</span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">FOOD SAFETY · CCP VERIFICATION</span>
+      <h1>배치 온도 로그 한 장으로<br><em>살균도와 냉각</em>을 증명한다</h1>
+      <p>시간-온도 표와 한계기준만 넣으면 F0·기준온도 유지시간·2단 냉각·위험온도대 체류를 계산해 적합·주의·부적합을 가리고, 서명란 있는 CCP 기록지로 인쇄합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b>0원</b><span>서버·API 비용</span></div>
+      <div><b>9항목</b><span>자동 검증</span></div>
+      <div><b>없음</b><span>입력값 전송</span></div>
+    </div>
+  </div>
+</section>
+
+<main class="app">
+  <div class="wrap">
+    <div class="grid">
+
+      <!-- 입력 -->
+      <section class="panel" aria-label="공정 설정과 로그 입력">
+        <div class="panel-head">
+          <h2><span class="step">1</span>공정 설정 · 배치 로그</h2>
+          <span class="hint" id="presetHint">가열살균 · 중심 75℃ / 1분</span>
+        </div>
+        <div class="panel-body">
+
+          <div class="field">
+            <div class="field-label">공정 프리셋 <span>기준값을 한 번에 채움</span></div>
+            <div class="pills" id="presetPills" role="group" aria-label="공정 프리셋"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">배치 정보 <span>기록지·저장에 표시</span></div>
+            <div class="meta-grid">
+              <input type="text" id="mProduct" placeholder="제품명 예: 양념 닭갈비" aria-label="제품명">
+              <input type="text" id="mBatch" placeholder="배치번호 예: B-2026-1211-01" aria-label="배치번호">
+              <input type="text" id="mEquip" placeholder="설비 예: 가열솥 2호" aria-label="설비명">
+              <input type="text" id="mWorker" placeholder="작업자" aria-label="작업자">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">핵심 한계기준 <span>업체 HACCP 계획서 수치</span></div>
+            <div class="crit-grid">
+              <div><label for="cTemp">기준온도 (℃)</label><input type="number" id="cTemp" step="0.1" value="75"></div>
+              <div><label for="cHold">최소 유지 (분)</label><input type="number" id="cHold" step="0.25" value="1"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <details>
+              <summary>추가 기준 · 살균도 · 냉각 한도</summary>
+              <div class="crit-grid">
+                <div><label for="cMinF0">F0 최소 (분)</label><input type="number" id="cMinF0" step="0.1" value="0"></div>
+                <div><label for="cRef">참조온도 (℃)</label><input type="number" id="cRef" step="0.1" value="121.1"></div>
+                <div><label for="cZ">z값 (℃)</label><input type="number" id="cZ" step="0.1" value="10"></div>
+                <div><label for="cCool1">1단 냉각 한도 (분)</label><input type="number" id="cCool1" step="1" value="120"></div>
+                <div><label for="cCool2">2단 냉각 한도 (분)</label><input type="number" id="cCool2" step="1" value="240"></div>
+                <div><label for="cZone">위험온도대 경고 (분)</label><input type="number" id="cZone" step="1" value="240"></div>
+                <div><label for="cCool1From">냉각 1단 시작 (℃)</label><input type="number" id="cCool1From" step="0.5" value="57"></div>
+                <div><label for="cCool1To">냉각 1단 도달 (℃)</label><input type="number" id="cCool1To" step="0.5" value="21"></div>
+                <div><label for="cCool2To">냉각 2단 도달 (℃)</label><input type="number" id="cCool2To" step="0.5" value="5"></div>
+                <div><label for="cGap">측정간격 기준 (분)</label><input type="number" id="cGap" step="1" value="15"></div>
+                <div><label for="cZoneLow">위험온도 하한 (℃)</label><input type="number" id="cZoneLow" step="0.5" value="5"></div>
+                <div><label for="cZoneHigh">위험온도 상한 (℃)</label><input type="number" id="cZoneHigh" step="0.5" value="57"></div>
+              </div>
+            </details>
+          </div>
+
+          <div class="field">
+            <div class="field-label">배치 로그 <span>한 줄에 시간, 온도</span></div>
+            <div class="samples">
+              <button class="sample" type="button" data-sample="pass">적합 예시</button>
+              <button class="sample" type="button" data-sample="slow">냉각 지연</button>
+              <button class="sample" type="button" data-sample="retort">레토르트 F0</button>
+              <button class="sample" type="button" data-sample="clear">지우기</button>
+            </div>
+            <textarea id="log" rows="13" spellcheck="false" aria-label="시간 온도 로그" placeholder="07:00, 22&#10;07:10, 45&#10;07:20, 66&#10;...&#10;시각(HH:MM), 또는 경과분(0, 10, 20)으로 적어도 됩니다"></textarea>
+            <div class="parse" id="parseLine">로그를 넣으면 측정점과 소요 시간을 셉니다</div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="run">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+              CCP 검증하기
+            </button>
+            <button class="btn-ghost" id="reset" type="button">초기화</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 결과 -->
+      <section aria-label="검증 결과">
+        <div class="panel" id="resultPanel">
+          <div class="panel-head">
+            <h2><span class="step">2</span>검증 결과</h2>
+            <span class="hint" id="resultMeta">대기 중</span>
+          </div>
+          <div id="result" aria-live="polite">
+            <div class="result-empty">
+              <div class="big" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/><path d="M12 8v4M12 15.5v.5"/></svg></div>
+              <b>아직 검증한 배치가 없어요</b>
+              <span>왼쪽에서 프리셋과 로그를 넣고 CCP 검증하기를 눌러 주세요</span>
+            </div>
+          </div>
+        </div>
+        <div class="saved">
+          <div class="saved-head"><span>이 브라우저에 저장한 기록</span><button class="btn-ghost" id="clearSaved" type="button" style="padding:4px 9px;font-size:11.5px">전체 삭제</button></div>
+          <div class="chips" id="savedChips"><span style="font-size:12px;color:var(--mut)">저장한 기록이 없습니다</span></div>
+        </div>
+        <div class="notes">
+          <b>기본값 안내</b> — 75℃ 1분, 63℃ 30분, 72℃ 15초, F0 3분, 57→21℃ 2시간, 21→5℃ 4시간은 흔히 쓰이는 참고치입니다. 실제 한계기준·검증 방법은 업체 HACCP 계획서와 식약처 고시를 따르고, 위 입력칸에 그 수치를 넣어 판정하세요
+        </div>
+      </section>
+
+    </div>
+
+    <section class="how" aria-label="작동 방식">
+      <h2>로그를 증빙으로 바꾸는 세 단계</h2>
+      <p class="lead">수기 일지에 남는 숫자를 계산 결과와 서명 있는 기록지로 바꿉니다</p>
+      <div class="how-grid">
+        <div class="how-card"><div class="n">01</div><b>로그를 계산으로</b><p>시간-온도 표를 살균도 적분(F0)·기준온도 유지시간·2단 냉각 통과·위험온도대 체류로 바꿉니다</p></div>
+        <div class="how-card"><div class="n">02</div><b>한계기준은 직접</b><p>업체 HACCP 계획서 수치를 그대로 넣고 그 기준으로만 판정합니다. 기본값은 참고치입니다</p></div>
+        <div class="how-card"><div class="n">03</div><b>서명 있는 기록지</b><p>배치마다 인쇄해 작업자·검증자 서명을 받고 보관할 수 있는 CCP 모니터링 일지가 나옵니다</p></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <div class="wrap">
+      <b>CCP Lethal Guard</b> — 크몽 서비스 샘플 · 실제 인증·결제 기능은 없고 모든 입력과 계산은 이 브라우저 안에서만 처리됩니다. 입력값은 저장 버튼을 누를 때만 이 브라우저에 남고 밖으로 전송되지 않습니다<br>
+      계산 보조 도구이며 HACCP 인증이나 법적 적합성을 보증하지 않습니다. 기본값은 참고치이고 최종 판단은 업체 HACCP 계획서·검증 결과·식약처 고시를 따릅니다<br>
+      살균도 F0 = Σ10<sup>(T−참조온도)/z</sup>Δt 적분 · 냉각 1단 57→21℃, 2단 21→5℃ 기준은 입력값으로 바꿀 수 있습니다
+      <div class="kmong-hub-cta" style="margin-top:12px;padding:14px 20px 2px;border-top:1px solid rgba(128,128,128,.25);display:flex;flex-wrap:wrap;justify-content:center;gap:18px;align-items:center;font-size:13px;line-height:1.5"><a href="../" style="text-decoration:none;opacity:.85">샘플 21종 전체 보기</a><span style="opacity:.3">|</span><a href="https://kmong.com/gig/893254" target="_blank" rel="noopener" style="color:#fbbf24;font-weight:700;text-decoration:none">크몽에서 문의 →</a></div>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="printDoc" aria-hidden="true"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { preset: 'cook75', criteria: {}, parsed: null, result: null, meta: {}, log: '' };
+  var SAMPLES = {
+    pass: '07:00, 22\n07:10, 45\n07:20, 66\n07:30, 76\n07:40, 79\n07:50, 78\n08:00, 76\n08:10, 70\n08:20, 60\n08:35, 52\n08:50, 40\n09:05, 28\n09:20, 21\n09:35, 14\n09:50, 9\n10:05, 6\n10:20, 5\n10:35, 4',
+    slow: '07:00, 20\n07:15, 52\n07:30, 74\n07:40, 78\n07:50, 77\n08:00, 74\n08:15, 68\n08:30, 60\n09:00, 55\n09:30, 48\n10:00, 40\n10:30, 30\n11:00, 22\n11:30, 16\n12:00, 10\n12:30, 6\n13:00, 4',
+    retort: '09:00, 60\n09:10, 90\n09:20, 110\n09:30, 118\n09:40, 121\n09:50, 122\n10:00, 121.5\n10:10, 121\n10:20, 119\n10:30, 115\n10:45, 105\n11:00, 90\n11:15, 70\n11:30, 55\n11:45, 40\n12:00, 28\n12:30, 18\n13:00, 10\n13:30, 5'
+  };
+  var F0_KEY = 'ccp-lethal-records-v1';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function fmt(n, d) { return CCPG.fmt(n, d); }
+  function dur(m) { return CCPG.fmtDur(m); }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  /* ── 프리셋 ─────────────────────────────── */
+  function renderPresets() {
+    var box = $('presetPills');
+    box.innerHTML = CCPG.PRESETS.map(function (p) {
+      return '<button type="button" class="pill" data-preset="' + p.id + '" aria-pressed="' + (state.preset === p.id) + '">' +
+        esc(p.label) + '<small>' + esc(p.sub) + '</small></button>';
+    }).join('');
+    box.querySelectorAll('[data-preset]').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset'), true); });
+    });
+  }
+
+  function applyPreset(id, runNow) {
+    var p = CCPG.PRESETS.filter(function (x) { return x.id === id; })[0] || CCPG.PRESETS[0];
+    state.preset = p.id;
+    var c = p.criteria;
+    $('cTemp').value = c.targetTemp;
+    $('cHold').value = c.holdMin;
+    $('cMinF0').value = c.minF0;
+    $('cRef').value = c.refTemp;
+    $('cZ').value = c.z;
+    $('cCool1').value = c.cool1Limit;
+    $('cCool2').value = c.cool2Limit;
+    $('cZone').value = c.maxZoneMin;
+    $('cCool1From').value = '57';
+    $('cCool1To').value = '21';
+    $('cCool2To').value = '5';
+    $('cGap').value = '15';
+    $('cZoneLow').value = '5';
+    $('cZoneHigh').value = '57';
+    $('presetHint').textContent = p.label + ' · ' + p.sub;
+    document.querySelectorAll('[data-preset]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-preset') === p.id));
+    });
+    if (runNow) run();
+  }
+
+  function readCriteria() {
+    return {
+      targetTemp: $('cTemp').value,
+      holdMin: $('cHold').value,
+      minF0: $('cMinF0').value,
+      refTemp: $('cRef').value,
+      z: $('cZ').value,
+      cool1Limit: $('cCool1').value,
+      cool2Limit: $('cCool2').value,
+      maxZoneMin: $('cZone').value,
+      cool1From: $('cCool1From').value,
+      cool1To: $('cCool1To').value,
+      cool2To: $('cCool2To').value,
+      maxGapMin: $('cGap').value,
+      zoneLow: $('cZoneLow').value,
+      zoneHigh: $('cZoneHigh').value,
+      heat: state.preset !== 'cool'
+    };
+  }
+
+  function readMeta() {
+    return {
+      product: $('mProduct').value.trim(),
+      batch: $('mBatch').value.trim(),
+      equipment: $('mEquip').value.trim(),
+      worker: $('mWorker').value.trim()
+    };
+  }
+
+  /* ── 로그 파싱 표시 ─────────────────────── */
+  function updateParse() {
+    var text = $('log').value;
+    state.log = text;
+    var parsed = CCPG.parseLog(text);
+    var line = $('parseLine');
+    if (!text.trim()) {
+      line.className = 'parse';
+      line.textContent = '로그를 넣으면 측정점과 소요 시간을 셉니다';
+      return parsed;
+    }
+    if (!parsed.ok) {
+      line.className = 'parse err';
+      line.textContent = parsed.errors[0] + (parsed.errors.length > 1 ? ' 외 ' + (parsed.errors.length - 1) + '건' : '');
+      return parsed;
+    }
+    var range = parsed.startClock ? ' · ' + parsed.startClock + '~' + parsed.endClock : '';
+    line.className = 'parse ok';
+    line.textContent = '측정 ' + parsed.rows.length + '점 · ' + dur(parsed.duration) + range +
+      (parsed.warnings.length ? ' · 확인 ' + parsed.warnings.length + '건' : '');
+    return parsed;
+  }
+
+  /* ── 결과 렌더 ─────────────────────────── */
+  function render(res) {
+    var box = $('result');
+    var meta = state.meta;
+    $('resultMeta').textContent = (meta.product || '배치') + ' · ' + (res.metrics ? res.metrics.points + '점' : '판정 불가');
+
+    if (!res.ok) {
+      box.innerHTML = '<div class="result-empty"><div class="big" aria-hidden="true" style="background:var(--red-soft);color:var(--red)"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg></div><b>판정할 수 없어요</b><span>' + esc(res.issues[0] ? res.issues[0].detail : '로그를 확인해 주세요') + '</span></div>';
+      return;
+    }
+    var m = res.metrics;
+    var vClass = res.verdict === 'pass' ? 'v-pass' : (res.verdict === 'warn' ? 'v-warn' : 'v-fail');
+    var verdictWord = res.verdict === 'pass' ? '적합' : (res.verdict === 'warn' ? '주의' : '부적합');
+    var heatCell = res.criteria.heat === false
+      ? { cls: '', val: '—', sub: '가열 검증 제외' }
+      : (m.maxTemp < res.criteria.targetTemp || m.hold + 1e-9 < res.criteria.holdMin ? { cls: 'bad', val: dur(m.hold), sub: '기준 ' + dur(res.criteria.holdMin) + ' 미달' } : { cls: 'good', val: dur(m.hold), sub: '기준 ' + dur(res.criteria.holdMin) + ' 충족' });
+    var c1 = m.cool.stage1;
+    var c2 = m.cool.stage2;
+    var c1cell = c1 == null ? { cls: 'warn', val: '—', sub: m.cool.hotStart ? '기록 없음' : '시작온도 미달' } : (c1 > res.criteria.cool1Limit ? { cls: 'bad', val: dur(c1), sub: '한도 ' + dur(res.criteria.cool1Limit) + ' 초과' } : { cls: c1 > res.criteria.cool1Limit * 0.8 ? 'warn' : 'good', val: dur(c1), sub: '한도 ' + dur(res.criteria.cool1Limit) });
+    var c2cell = c2 == null ? { cls: 'warn', val: '—', sub: '기록 없음' } : (c2 > res.criteria.cool2Limit ? { cls: 'bad', val: dur(c2), sub: '한도 ' + dur(res.criteria.cool2Limit) + ' 초과' } : { cls: c2 > res.criteria.cool2Limit * 0.8 ? 'warn' : 'good', val: dur(c2), sub: '한도 ' + dur(res.criteria.cool2Limit) });
+    var zoneCell = m.zone > res.criteria.maxZoneMin ? { cls: 'warn', val: dur(m.zone), sub: '경고 ' + dur(res.criteria.maxZoneMin) + ' 초과' } : { cls: '', val: dur(m.zone), sub: '5~57℃ 체류' };
+    var gapCell = m.gap > res.criteria.maxGapMin ? { cls: 'warn', val: dur(m.gap), sub: '기준 ' + dur(res.criteria.maxGapMin) + ' 초과' } : { cls: '', val: dur(m.gap), sub: '최대 간격' };
+
+    box.innerHTML =
+      '<div class="verdict">' +
+        '<div class="vbadge ' + vClass + '"><div><span>CCP</span><b>' + verdictWord + '</b></div></div>' +
+        '<div class="vtext">' +
+          '<b>' + esc(res.summary) + '</b>' +
+          '<p>' + (res.verdict === 'pass' ? '넣은 한계기준을 모두 통과했습니다. 기록지를 인쇄해 서명·보관하세요' : res.verdict === 'warn' ? '기준은 통과했지만 확인할 항목이 있습니다. 아래 주의 항목을 먼저 보세요' : '한계기준을 벗어난 항목이 있습니다. 이 배치는 재검토·격리가 필요합니다') + '</p>' +
+          '<div class="quick">' +
+            '<span class="qchip">최고 <b>' + fmt(m.maxTemp, 1) + '℃</b></span>' +
+            (res.criteria.heat === false ? '' : '<span class="qchip">유지 <b>' + dur(m.hold) + '</b></span>') +
+            '<span class="qchip">F0 <b>' + fmt(m.f0, 2) + '</b></span>' +
+            '<span class="qchip">총 <b>' + dur(m.duration) + '</b></span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mgrid">' +
+        '<div class="mcell ' + heatCell.cls + '"><small>기준온도 이상 유지</small><b>' + heatCell.val + '</b><em>' + heatCell.sub + '</em></div>' +
+        '<div class="mcell ' + c1cell.cls + '"><small>1단 냉각 57→21℃</small><b>' + c1cell.val + '</b><em>' + c1cell.sub + '</em></div>' +
+        '<div class="mcell ' + c2cell.cls + '"><small>2단 냉각 21→5℃</small><b>' + c2cell.val + '</b><em>' + c2cell.sub + '</em></div>' +
+        '<div class="mcell ' + zoneCell.cls + '"><small>위험온도대 체류</small><b>' + zoneCell.val + '</b><em>' + zoneCell.sub + '</em></div>' +
+        '<div class="mcell ' + gapCell.cls + '"><small>측정 최대 간격</small><b>' + gapCell.val + '</b><em>' + gapCell.sub + '</em></div>' +
+        '<div class="mcell"><small>살균도 F0 (' + fmt(m.f0Ref, 1) + '℃, z=' + fmt(m.f0z, 1) + ')</small><b>' + fmt(m.f0, 2) + '<i>분</i></b><em>참조온도 기준 적분</em></div>' +
+      '</div>' +
+      '<div class="chartbox">' +
+        '<div class="chart-head"><b>중심온도 곡선</b><span class="legend"><span><i style="background:#0f9f7f"></i>온도</span><span><i style="background:#e0a028"></i>기준온도</span><span><i style="background:#f5e3bd"></i>5~57℃</span></span></div>' +
+        '<canvas id="tempChart" aria-label="온도 곡선"></canvas>' +
+        '<div class="chart-head" style="margin-top:2px"><b>살균도 누적 (F0)</b><span class="legend"><span>최종 ' + fmt(m.f0, 2) + '분</span></span></div>' +
+        '<canvas id="f0Chart" aria-label="살균도 누적 곡선"></canvas>' +
+      '</div>' +
+      '<div class="issues"><h3>검증 항목 ' + res.issues.length + '건</h3>' +
+        res.issues.map(function (it) {
+          return '<div class="issue ' + it.level + '"><span class="dot">' + (it.level === 'ok' ? '✓' : it.level === 'warn' ? '!' : '✕') + '</span><div><b>' + esc(it.title) + '</b><span>' + esc(it.detail) + '</span></div></div>';
+        }).join('') +
+      '</div>' +
+      '<div class="res-actions">' +
+        '<button class="btn-ghost" id="copyBtn" type="button">요약 복사</button>' +
+        '<button class="btn-ghost" id="printBtn" type="button">기록지 인쇄</button>' +
+        '<button class="btn-ghost" id="saveBtn" type="button">기록 저장</button>' +
+      '</div>';
+
+    drawTemp(res);
+    drawF0(res);
+    $('copyBtn').addEventListener('click', copySummary);
+    $('printBtn').addEventListener('click', printRecord);
+    $('saveBtn').addEventListener('click', saveRecord);
+  }
+
+  /* ── 차트 ───────────────────────────────── */
+  function prepCanvas(cv, cssH) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cv.clientWidth || 520;
+    var h = cssH;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawTemp(res) {
+    var cv = $('tempChart');
+    if (!cv) return;
+    var rows = res.rows, m = res.metrics;
+    var box = prepCanvas(cv, 230), ctx = box.ctx, W = box.w, H = box.h;
+    var padL = 40, padR = 12, padT = 12, padB = 24;
+    var iw = W - padL - padR, ih = H - padT - padB;
+    var yMin = Math.min(0, Math.floor((Math.min(m.minTemp, res.criteria.zoneLow) - 5) / 10) * 10);
+    var yMax = Math.max(80, Math.ceil((Math.max(m.maxTemp, res.criteria.targetTemp) + 4) / 10) * 10);
+    var xMax = Math.max(m.duration, 1);
+    var X = function (t) { return padL + (t / xMax) * iw; };
+    var Y = function (v) { return padT + ih - ((v - yMin) / (yMax - yMin)) * ih; };
+
+    // 위험온도대
+    ctx.fillStyle = '#fbf0d7';
+    ctx.fillRect(padL, Y(res.criteria.zoneHigh), iw, Math.max(1, Y(res.criteria.zoneLow) - Y(res.criteria.zoneHigh)));
+
+    // 격자
+    ctx.strokeStyle = '#eef3f1'; ctx.lineWidth = 1;
+    ctx.font = '10px -apple-system,Pretendard,sans-serif'; ctx.fillStyle = '#7b8f89';
+    for (var i = 0; i <= 4; i++) {
+      var v = yMin + (yMax - yMin) * (i / 4);
+      var y = Y(v);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(Math.round(v) + '℃', padL - 6, y);
+    }
+    for (var k = 0; k <= 4; k++) {
+      var t = xMax * (k / 4);
+      var x = X(t);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(t === 0 ? '0' : dur(t), x, H - padB + 6);
+    }
+
+    // 기준온도선
+    if (res.criteria.heat !== false) {
+      ctx.strokeStyle = '#e0a028'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, Y(res.criteria.targetTemp)); ctx.lineTo(W - padR, Y(res.criteria.targetTemp)); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 면적
+    ctx.beginPath();
+    rows.forEach(function (r, idx) { var x = X(r.t), y = Y(r.temp); if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.lineTo(X(rows[rows.length - 1].t), padT + ih);
+    ctx.lineTo(X(rows[0].t), padT + ih);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(0, padT, 0, padT + ih);
+    g.addColorStop(0, 'rgba(15,159,127,.20)'); g.addColorStop(1, 'rgba(15,159,127,.02)');
+    ctx.fillStyle = g; ctx.fill();
+
+    // 선
+    ctx.beginPath();
+    rows.forEach(function (r, idx) { var x = X(r.t), y = Y(r.temp); if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.strokeStyle = '#0f9f7f'; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.stroke();
+
+    // 측정점
+    ctx.fillStyle = '#0a7f66';
+    rows.forEach(function (r) { ctx.beginPath(); ctx.arc(X(r.t), Y(r.temp), 1.6, 0, Math.PI * 2); ctx.fill(); });
+
+    // 냉각 단계 표시
+    var marks = [[m.cool.startT, res.criteria.cool1From], [m.cool.midT, res.criteria.cool1To], [m.cool.lowT, res.criteria.cool2To]];
+    marks.forEach(function (mk) {
+      if (mk[0] == null) return;
+      var x = X(mk[0]), y = Y(mk[1]);
+      ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.strokeStyle = '#0a7f66'; ctx.lineWidth = 2; ctx.stroke();
+    });
+
+    // 피크 라벨
+    var px = X(m.maxAt), py = Y(m.maxTemp);
+    ctx.fillStyle = '#0c1c1a'; ctx.font = '700 10.5px -apple-system,Pretendard,sans-serif';
+    ctx.textAlign = px > W - 90 ? 'right' : 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('최고 ' + fmt(m.maxTemp, 1) + '℃', px + (px > W - 90 ? -6 : 6), py - 5);
+  }
+
+  function drawF0(res) {
+    var cv = $('f0Chart');
+    if (!cv || !res.f0curve) return;
+    var box = prepCanvas(cv, 74), ctx = box.ctx, W = box.w, H = box.h;
+    var padL = 40, padR = 12, padT = 6, padB = 14;
+    var iw = W - padL - padR, ih = H - padT - padB;
+    var curve = res.f0curve;
+    var maxF = Math.max(curve[curve.length - 1].cum, res.criteria.minF0 || 0, 0.001);
+    var xMax = Math.max(res.metrics.duration, 1);
+    ctx.strokeStyle = '#eef3f1'; ctx.beginPath(); ctx.moveTo(padL, padT + ih); ctx.lineTo(W - padR, padT + ih); ctx.stroke();
+    ctx.beginPath();
+    curve.forEach(function (p, i) {
+      var x = padL + (p.t / xMax) * iw;
+      var y = padT + ih - (p.cum / (maxF * 1.15)) * ih;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#2f6f8f'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.lineTo(padL + iw, padT + ih); ctx.lineTo(padL, padT + ih); ctx.closePath();
+    ctx.fillStyle = 'rgba(47,111,143,.10)'; ctx.fill();
+    ctx.fillStyle = '#7b8f89'; ctx.font = '10px -apple-system,Pretendard,sans-serif';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(fmt(maxF, 2), padL - 6, padT + ih - ih * 0.5);
+    if (res.criteria.minF0 > 0) {
+      var yl = padT + ih - (res.criteria.minF0 / (maxF * 1.15)) * ih;
+      ctx.strokeStyle = '#e0a028'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(padL, yl); ctx.lineTo(W - padR, yl); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+
+  /* ── 실행 ───────────────────────────────── */
+  function run() {
+    var parsed = updateParse();
+    state.parsed = parsed;
+    state.meta = readMeta();
+    var res = CCPG.evaluate({ parsed: parsed, criteria: readCriteria(), log: $('log').value });
+    state.result = res;
+    render(res);
+    if (res.ok) {
+      var panel = $('resultPanel');
+      panel.classList.remove('flash');
+    }
+  }
+
+  /* ── 복사 ───────────────────────────────── */
+  function summaryText() {
+    var res = state.result, m = state.meta;
+    if (!res || !res.ok) return '';
+    var lines = [];
+    lines.push('[CCP 검증] ' + (m.product || '제품 미기재') + ' / 배치 ' + (m.batch || '-'));
+    lines.push('설비 ' + (m.equipment || '-') + ' · 작업자 ' + (m.worker || '-'));
+    lines.push('판정 ' + res.verdictLabel + ' · ' + res.summary);
+    res.issues.forEach(function (it) {
+      lines.push((it.level === 'fail' ? '[부적합] ' : it.level === 'warn' ? '[주의] ' : '[적합] ') + it.title + ' — ' + it.detail);
+    });
+    lines.push('CCP Lethal Guard 로 계산 · 모든 입력은 브라우저에서만 처리');
+    return lines.join('\n');
+  }
+
+  function copySummary() {
+    var text = summaryText();
+    if (!text) { toast('먼저 검증해 주세요'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('요약을 복사했습니다'); }, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('요약을 복사했습니다'); } catch (e) { toast('복사가 막혔습니다'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ── 저장 ───────────────────────────────── */
+  function loadSaved() {
+    try { return JSON.parse(localStorage.getItem(F0_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function persist(list) {
+    try { localStorage.setItem(F0_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) {}
+    renderSaved();
+  }
+  function saveRecord() {
+    var res = state.result;
+    if (!res || !res.ok) { toast('먼저 검증해 주세요'); return; }
+    var list = loadSaved();
+    list.unshift({
+      at: new Date().toISOString(),
+      product: state.meta.product, batch: state.meta.batch,
+      equipment: state.meta.equipment, worker: state.meta.worker,
+      verdict: res.verdict, label: res.verdictLabel, summary: res.summary,
+      log: $('log').value, criteria: res.criteria
+    });
+    persist(list);
+    toast('이 브라우저에 저장했습니다');
+  }
+  function renderSaved() {
+    var box = $('savedChips'), list = loadSaved();
+    if (!list.length) { box.innerHTML = '<span style="font-size:12px;color:var(--mut)">저장한 기록이 없습니다</span>'; return; }
+    box.innerHTML = list.map(function (r, i) {
+      var d = new Date(r.at);
+      var cls = r.verdict === 'pass' ? '#0c7f5f' : r.verdict === 'warn' ? '#d99b1e' : '#bb3a34';
+      return '<button class="chip" type="button" data-idx="' + i + '" title="' + esc(r.summary) + '"><span class="st" style="background:' + cls + '"></span><b>' + esc(r.batch || r.product || '배치') + '</b> ' + esc(r.label || '') + ' <span style="color:var(--mut)">' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '</span></button>';
+    }).join('');
+    box.querySelectorAll('[data-idx]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var r = loadSaved()[parseInt(b.getAttribute('data-idx'), 10)];
+        if (!r) return;
+        $('mProduct').value = r.product || '';
+        $('mBatch').value = r.batch || '';
+        $('mEquip').value = r.equipment || '';
+        $('mWorker').value = r.worker || '';
+        $('log').value = r.log || '';
+        if (r.criteria) {
+          var map = { targetTemp: 'cTemp', holdMin: 'cHold', minF0: 'cMinF0', refTemp: 'cRef', z: 'cZ', cool1Limit: 'cCool1', cool2Limit: 'cCool2', maxZoneMin: 'cZone', cool1From: 'cCool1From', cool1To: 'cCool1To', cool2To: 'cCool2To', maxGapMin: 'cGap', zoneLow: 'cZoneLow', zoneHigh: 'cZoneHigh' };
+          Object.keys(map).forEach(function (k) { if (r.criteria[k] != null) $(map[k]).value = r.criteria[k]; });
+        }
+        run();
+        toast('저장한 기록을 불러왔습니다');
+      });
+    });
+  }
+
+  /* ── 기록지 ─────────────────────────────── */
+  function printRecord() {
+    var res = state.result;
+    if (!res || !res.ok) { toast('먼저 검증해 주세요'); return; }
+    var m = res.metrics, meta = state.meta;
+    var rows = res.rows.map(function (r) {
+      var t = r.clock && state.parsed && state.parsed.startClock ? 'T+' + dur(r.t) : dur(r.t);
+      var note = '';
+      if (res.criteria.heat !== false && r.temp >= res.criteria.targetTemp) note = '기준온도 이상';
+      else if (r.temp >= res.criteria.zoneLow && r.temp <= res.criteria.zoneHigh) note = '위험온도대';
+      return '<tr><td class="r">' + esc(t) + '</td><td class="r">' + fmt(r.temp, 1) + '</td><td>' + note + '</td></tr>';
+    }).join('');
+    var issues = res.issues.filter(function (x) { return x.level !== 'ok'; }).map(function (it) {
+      return '<div class="pd-issue"><b>' + (it.level === 'fail' ? '부적합' : '주의') + '</b> ' + esc(it.title) + ' — ' + esc(it.detail) + '</div>';
+    }).join('') || '<div class="pd-issue">기준 이탈 항목 없음</div>';
+    var today = new Date();
+    var day = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+    var verdictCls = res.verdict === 'pass' ? '' : 'bad';
+
+    $('printDoc').innerHTML =
+      '<div class="pd-head"><div><h1>CCP 모니터링 기록지</h1><p>가열·냉각 공정 살균도 검증 · ' + day + '</p></div>' +
+      '<div class="pd-brand"><b>CCP Lethal Guard</b>계산 보조 · 인증 문서 아님</div></div>' +
+      '<div class="pd-meta">' +
+        '<div><b>제품명</b> ' + esc(meta.product || '-') + '</div>' +
+        '<div><b>배치번호</b> ' + esc(meta.batch || '-') + '</div>' +
+        '<div><b>설비</b> ' + esc(meta.equipment || '-') + '</div>' +
+        '<div><b>작업자</b> ' + esc(meta.worker || '-') + '</div>' +
+        '<div><b>공정</b> ' + esc(($('presetHint').textContent || '').trim()) + '</div>' +
+        '<div><b>로그 구간</b> ' + (state.parsed && state.parsed.startClock ? esc(state.parsed.startClock + '~' + state.parsed.endClock) : dur(0) + '~' + dur(m.duration)) + '</div>' +
+      '</div>' +
+      '<div class="pd-sum">' +
+        '<div><small>판정</small><b class="' + verdictCls + '">' + esc(res.verdictLabel) + '</b></div>' +
+        '<div><small>최고 중심온도</small><b>' + fmt(m.maxTemp, 1) + '℃</b></div>' +
+        '<div><small>기준온도 이상 유지</small><b>' + (res.criteria.heat === false ? '—' : dur(m.hold)) + '</b></div>' +
+        '<div><small>살균도 F0</small><b>' + fmt(m.f0, 2) + '분</b></div>' +
+      '</div>' +
+      '<h2>한계기준</h2>' +
+      '<div class="pd-meta">' +
+        '<div><b>기준온도</b> ' + (res.criteria.heat === false ? '미적용' : fmt(res.criteria.targetTemp, 1) + '℃') + '</div>' +
+        '<div><b>최소 유지</b> ' + (res.criteria.heat === false ? '미적용' : dur(res.criteria.holdMin)) + '</div>' +
+        '<div><b>F0 최소</b> ' + (res.criteria.minF0 > 0 ? fmt(res.criteria.minF0, 1) + '분' : '미적용') + '</div>' +
+        '<div><b>냉각 한도</b> ' + fmt(res.criteria.cool1From, 0) + '→' + fmt(res.criteria.cool1To, 0) + '℃ ' + dur(res.criteria.cool1Limit) + ' / ' + fmt(res.criteria.cool1To, 0) + '→' + fmt(res.criteria.cool2To, 0) + '℃ ' + dur(res.criteria.cool2Limit) + '</div>' +
+        '<div><b>1단 냉각</b> ' + (m.cool.stage1 == null ? '기록 없음' : dur(m.cool.stage1)) + '</div>' +
+        '<div><b>2단 냉각</b> ' + (m.cool.stage2 == null ? '기록 없음' : dur(m.cool.stage2)) + '</div>' +
+        '<div><b>위험온도대 체류</b> ' + dur(m.zone) + ' (경고 ' + dur(res.criteria.maxZoneMin) + ')</div>' +
+        '<div><b>측정점</b> ' + m.points + '점 · 최대 간격 ' + dur(m.gap) + '</div>' +
+      '</div>' +
+      '<h2>조치 필요 항목</h2>' + issues +
+      '<h2>시간-온도 기록</h2>' +
+      '<table><thead><tr><th style="width:22%">경과</th><th style="width:18%">중심온도</th><th>구분</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="pd-sign"><div>작업자 서명 · (인)</div><div>검증자 서명 · (인)</div><div>검토일 · </div></div>' +
+      '<div class="pd-foot">기본값은 참고치이며 실제 한계기준·검증 방법은 업체 HACCP 계획서와 식약처 고시를 따릅니다. 이 기록지는 계산 결과를 정리한 보조 자료이고 HACCP 인증 문서가 아닙니다. 살균도 F0 = Σ10<sup>(T−참조온도)/z</sup>Δt · 계산 도구 CCP Lethal Guard</div>';
+
+    window.print();
+  }
+
+  /* ── 이벤트 ─────────────────────────────── */
+  function bind() {
+    $('run').addEventListener('click', run);
+    $('log').addEventListener('input', function () { updateParse(); });
+    $('reset').addEventListener('click', function () {
+      ['mProduct', 'mBatch', 'mEquip', 'mWorker'].forEach(function (id) { $(id).value = ''; });
+      $('log').value = '';
+      updateParse();
+      applyPreset('cook75', false);
+      $('result').innerHTML = '<div class="result-empty"><div class="big" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/><path d="M12 8v4M12 15.5v.5"/></svg></div><b>아직 검증한 배치가 없어요</b><span>왼쪽에서 프리셋과 로그를 넣고 CCP 검증하기를 눌러 주세요</span></div>';
+      $('resultMeta').textContent = '대기 중';
+      toast('입력을 비웠습니다');
+    });
+    document.querySelectorAll('[data-sample]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-sample');
+        if (k === 'clear') { $('log').value = ''; updateParse(); return; }
+        $('log').value = SAMPLES[k];
+        if (k === 'retort') applyPreset('retort', false);
+        else if (state.preset === 'retort' || state.preset === 'ltlt' || state.preset === 'htst') applyPreset('cook75', false);
+        if (!$('mProduct').value) $('mProduct').value = k === 'retort' ? '레토르트 카레' : '양념 닭갈비';
+        if (!$('mBatch').value) $('mBatch').value = k === 'retort' ? 'B-1211-R02' : 'B-1211-01';
+        if (!$('mEquip').value) $('mEquip').value = k === 'retort' ? '레토르트 1호기' : '가열솥 2호';
+        run();
+      });
+    });
+    $('clearSaved').addEventListener('click', function () {
+      if (!loadSaved().length) { toast('저장한 기록이 없습니다'); return; }
+      if (confirm('이 브라우저에 저장한 기록을 모두 지울까요?')) { localStorage.removeItem(F0_KEY); renderSaved(); toast('저장 기록을 지웠습니다'); }
+    });
+    var rt;
+    window.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () { if (state.result && state.result.ok) { drawTemp(state.result); drawF0(state.result); } }, 120);
+    });
+  }
+
+  renderPresets();
+  bind();
+  applyPreset('cook75', false);
+  $('log').value = SAMPLES.pass;
+  $('mProduct').value = '양념 닭갈비';
+  $('mBatch').value = 'B-1211-01';
+  $('mEquip').value = '가열솥 2호';
+  $('mWorker').value = '';
+  renderSaved();
+  run();
+})();
+</script>
+</body>
+</html>
