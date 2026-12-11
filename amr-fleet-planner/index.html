@@ -197,7 +197,7 @@ footer b{color:var(--ink2)}
   .sec{padding:12px}
 }
 @media print{
-  body{background:#fff;font-size:11.5px}
+  body{background:#fff;font-size:10.5px;line-height:1.5}
   .top,.hero,.left,.ract,.localnote,.toast,footer{display:none!important}
   .app{padding:0}
   .wrap{max-width:none;padding:0}
@@ -205,12 +205,32 @@ footer b{color:var(--ink2)}
   .print-only{display:block}
   .panel{border:0;box-shadow:none}
   .panel-head{display:none}
-  .print-head{display:block;margin:0 0 10px;border-bottom:2px solid #0a1622;padding-bottom:8px}
-  .print-head h1{font-size:17px;margin:0 0 3px;letter-spacing:-.02em}
-  .print-head p{margin:0;font-size:10.5px;color:#556}
+  .print-head{display:block;margin:0 0 8px;border-bottom:2px solid #0a1622;padding-bottom:6px}
+  .print-head h1{font-size:16px;margin:0 0 2px;letter-spacing:-.02em}
+  .print-head p{margin:0;font-size:10px;color:#556}
+  .verdict{padding:9px 12px 7px;gap:11px}
+  .vbadge{width:72px;height:72px;border-radius:14px}
+  .vbadge b{font-size:16px}
+  .vbadge span{font-size:8.5px}
+  .vtext b{font-size:13.5px}
+  .vtext p{font-size:11px}
+  .vtext .quick{margin-top:5px}
+  .qchip{font-size:10px;padding:2px 7px}
+  .mcell{padding:7px 10px}
+  .mcell small{font-size:9.5px;margin-bottom:1px}
+  .mcell b{font-size:14px}
+  .sec{padding:8px 11px 9px}
+  .sec-head{margin-bottom:5px}
+  .issue{padding:5px 8px}
+  .issues{gap:5px}
+  .brow{gap:7px;font-size:10px}
+  .cyclebar{height:12px;margin-bottom:4px}
+  table{font-size:10px}
+  th,td{padding:3px 3px}
+  .tag-note{margin-top:4px;font-size:9px}
   .mgrid,.sec,.verdict{break-inside:avoid}
   .brow .fill,.cyclebar div,.vbadge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  @page{margin:14mm}
+  @page{margin:12mm}
 }
 </style>
 </head>
