@@ -768,8 +768,10 @@ footer b{color:var(--ink2)}
     var csv = rows.map(function (x) { return x.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
     var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
+    var now = new Date();
+    var today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
     a.href = URL.createObjectURL(blob);
-    a.download = 'AMR_대수산정_' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.download = 'AMR_대수산정_' + today + '.csv';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
     toast('계산서 CSV를 내려받았습니다');
