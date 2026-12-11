@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMR Fleet Planner — 창고 AMR 필요 대수·처리량·회수기간 산정기</title>
+<meta name="description" content="하루 출고 라인·이동 거리·피킹 스테이션 조건을 넣으면 필요 AMR 대수, 피크 처리 여유, 충전기 수, 투자 회수 기간을 계산하는 도구 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#0f1a24; --ink2:#33475a; --mut:#6b7f90; --line:#dbe4ec; --line2:#edf2f7;
+  --paper:#f3f6f9; --white:#fff;
+  --navy:#0a1622; --navy2:#102436;
+  --accent:#1f6feb; --accent2:#0b4fc0; --accent-soft:#e8f0fe;
+  --amber:#a86400; --amber-soft:#fff4e0;
+  --red:#b3261e; --red-soft:#fdecea; --green:#0b7a58; --green-soft:#e6f6f0;
+  --shadow:0 16px 40px rgba(10,22,34,.08); --shadow-sm:0 2px 10px rgba(10,22,34,.05);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#cfdae6;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(145deg,#3b8cff,#0b4fc0);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(31,111,235,.35)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2}
+.brand span{display:block;font-size:11.5px;color:#8fa6bd;letter-spacing:.01em;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#9fc6ff;background:rgba(31,111,235,.14);border:1px solid rgba(31,111,235,.34);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#5aa0ff;box-shadow:0 0 0 3px rgba(90,160,255,.18)}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#0a1622;background:#f0c05c;padding:6px 9px;border-radius:6px}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#0c1d2c 68%,#102a3d 100%);color:#fff;padding:32px 0 36px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:34px 34px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-140px;top:-180px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(31,111,235,.24),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.11em;color:#9fc6ff;border:1px solid rgba(159,198,255,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.2vw,33px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:#79b0ff;box-shadow:inset 0 -.3em 0 rgba(121,176,255,.16)}
+.hero p{margin:0;color:#a8bccf;font-size:15px;max-width:700px}
+.hero-side{display:flex;gap:22px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035);flex:none}
+.hero-side b{display:block;font-size:21px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero-side span{font-size:11.5px;color:#8fa6bd;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#9fc6ff;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,452px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15.5px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:15px 18px 17px}
+
+/* fields */
+.proj{margin-bottom:14px}
+.proj label{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-bottom:6px}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.pill{border:1px solid var(--line);background:#fbfcfe;color:var(--ink2);border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700;transition:.15s;line-height:1.2;text-align:left}
+.pill:hover{border-color:#aebfd0}
+.pill[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 3px 10px rgba(10,22,34,.16)}
+.pill small{display:block;font-size:10px;font-weight:500;opacity:.62;margin-top:2px;white-space:nowrap}
+.grp{margin-bottom:13px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;padding:10px 12px}
+.grp h3{margin:0 0 9px;font-size:11.5px;letter-spacing:.02em;color:var(--mut);font-weight:800;text-transform:uppercase}
+.grp.open h3{margin-bottom:10px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.field{margin-bottom:9px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:11.5px;color:var(--ink2);font-weight:700;margin-bottom:4px}
+.field label i{font-style:normal;color:var(--mut);font-weight:500}
+input[type=text],input[type=number]{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fff;transition:.15s;font-variant-numeric:tabular-nums}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,111,235,.13)}
+.money-note{display:block;font-size:10.5px;color:var(--mut);margin-top:3px;min-height:14px}
+details{border:1px solid var(--line);border-radius:12px;background:#fbfcfe;padding:10px 12px;margin-bottom:13px}
+details summary{font-size:12px;font-weight:800;color:var(--ink2);cursor:pointer;list-style:none;letter-spacing:.02em}
+details summary::-webkit-details-marker{display:none}
+details summary:before{content:"▸ ";color:var(--accent2)}
+details[open] summary:before{content:"▾ "}
+details .f2{margin-top:10px}
+.actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.btn{border:0;border-radius:11px;padding:11px 16px;font-size:14px;font-weight:800;letter-spacing:-.01em;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn-primary{background:linear-gradient(180deg,#2e7cf5,#0b4fc0);color:#fff;box-shadow:0 6px 16px rgba(11,79,192,.25);flex:1}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-ghost{border:1px solid var(--line);background:#fff;color:var(--ink2);font-weight:700;font-size:12.5px;padding:8px 11px;border-radius:9px}
+.btn-ghost:hover{border-color:#aebfd0;background:#fafcfe}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.localnote{margin-top:10px;font-size:11px;color:var(--mut);display:flex;gap:6px;align-items:flex-start;line-height:1.5}
+.localnote svg{width:13px;height:13px;flex:none;margin-top:3px;fill:none;stroke:currentColor;stroke-width:2}
+
+/* result */
+.verdict{padding:17px 18px 14px;border-bottom:1px solid var(--line2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.vbadge{width:92px;height:92px;border-radius:20px;display:grid;place-items:center;text-align:center;flex:none;border:1px solid transparent}
+.vbadge b{display:block;font-size:20px;letter-spacing:-.03em;line-height:1.15}
+.vbadge span{display:block;font-size:10px;letter-spacing:.1em;font-weight:800;opacity:.75;margin-bottom:2px}
+.v-pass{background:var(--green-soft);border-color:#b6e6d5;color:#0a6b50}
+.v-warn{background:var(--amber-soft);border-color:#efd9a8;color:#8c5c04}
+.v-fail{background:var(--red-soft);border-color:#f2c4c1;color:#9c2d28}
+.v-none{background:#eef2f6;border-color:#d9e2ea;color:#5d7284}
+.vtext b{font-size:15.5px;letter-spacing:-.01em}
+.vtext p{margin:4px 0 0;font-size:12.8px;color:var(--ink2)}
+.vtext .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.qchip{font-size:11.5px;font-weight:700;background:#f4f7fa;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.qchip b{color:var(--ink);font-weight:800}
+
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line2)}
+.mcell{padding:12px 14px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.mcell:nth-child(3n){border-right:0}
+.mcell:nth-last-child(-n+3){border-bottom:0}
+.mcell small{display:block;font-size:11px;color:var(--mut);margin-bottom:3px}
+.mcell b{font-size:17px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:block;line-height:1.25}
+.mcell b i{font-style:normal;font-size:11.5px;color:var(--mut);font-weight:600;margin-left:3px}
+.mcell em{font-style:normal;font-size:11px;color:var(--mut);display:block;margin-top:2px}
+.mcell.bad b{color:var(--red)}
+.mcell.warn b{color:var(--amber)}
+.mcell.good b{color:var(--green)}
+
+.sec{padding:13px 14px 15px;border-bottom:1px solid var(--line2)}
+.sec:last-child{border-bottom:0}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.sec-head b{font-size:12.5px;color:var(--ink2);letter-spacing:.01em}
+.sec-head span{font-size:10.5px;color:var(--mut)}
+.bars{display:flex;flex-direction:column;gap:7px}
+.brow{display:grid;grid-template-columns:104px minmax(0,1fr) 84px;gap:9px;align-items:center;font-size:11.5px}
+.brow .lb{color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .track{height:14px;background:#eef3f8;border-radius:5px;overflow:hidden;position:relative}
+.brow .fill{height:100%;border-radius:5px;transition:width .35s ease}
+.brow .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+.brow.demand .fill{background:linear-gradient(90deg,#f0a23a,#d98a12)}
+.brow.robot .fill{background:linear-gradient(90deg,#4f8ef7,#1f6feb)}
+.brow.station .fill{background:linear-gradient(90deg,#59c3a4,#12926b)}
+.brow.cap .fill{background:#98a9b9}
+.brow.fail .vl{color:var(--red)}
+.cyclebar{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#eef3f8;margin-bottom:7px}
+.cyclebar div{height:100%}
+.c1{background:#1f6feb}.c2{background:#7aa8f2}.c3{background:#f0a23a}
+.clegend{display:flex;flex-wrap:wrap;gap:12px;font-size:10.5px;color:var(--mut)}
+.clegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+
+.issues{display:flex;flex-direction:column;gap:7px}
+.issue{display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;font-size:12.4px;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:#fbfcfe}
+.issue .dot{width:8px;height:8px;border-radius:50%;margin-top:6px}
+.issue.fail{border-color:#f2c4c1;background:#fff8f7}
+.issue.fail .dot{background:var(--red)}
+.issue.warn{border-color:#efd9a8;background:#fffbf2}
+.issue.warn .dot{background:#d99512}
+.issue.pass{border-color:#c8e8db;background:#f7fdfa}
+.issue.pass .dot{background:var(--green)}
+.issue.info .dot{background:#8fa2b4}
+.issue b{display:block;font-size:12.4px;letter-spacing:-.01em}
+.issue p{margin:1px 0 0;color:var(--ink2);font-size:11.9px;line-height:1.55}
+
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:700;font-size:10.5px;letter-spacing:.02em}
+tr.total td{font-weight:800;border-bottom:0;padding-top:8px}
+td.hi{color:var(--accent2);font-weight:800}
+.sens tr.cur td{background:var(--accent-soft)}
+.tag-note{font-size:10.5px;color:var(--mut);margin-top:7px;line-height:1.5}
+.ract{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:var(--navy);color:#fff;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:50;box-shadow:0 10px 26px rgba(10,22,34,.28)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer{border-top:1px solid var(--line);margin-top:22px;padding:20px 0 42px;color:var(--mut);font-size:12px}
+footer b{color:var(--ink2)}
+.print-only{display:none}
+
+@media(max-width:940px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{justify-content:space-between;gap:12px;padding:13px 15px}
+  .hero-side b{font-size:18px}
+}
+@media(max-width:560px){
+  .top .badge-sample{display:none}
+  .hero{padding:26px 0 28px}
+  .mgrid{grid-template-columns:1fr 1fr}
+  .mcell:nth-child(3n){border-right:1px solid var(--line2)}
+  .mcell:nth-child(2n){border-right:0}
+  .mcell:nth-last-child(-n+3){border-bottom:1px solid var(--line2)}
+  .mcell:nth-last-child(-n+2){border-bottom:0}
+  .brow{grid-template-columns:88px minmax(0,1fr) 74px}
+  .vbadge{width:78px;height:78px}
+  .vbadge b{font-size:18px}
+  .panel-body{padding:13px 14px 15px}
+  .sec{padding:12px}
+}
+@media print{
+  body{background:#fff;font-size:11.5px}
+  .top,.hero,.left,.ract,.localnote,.toast,footer{display:none!important}
+  .app{padding:0}
+  .wrap{max-width:none;padding:0}
+  .grid{display:block}
+  .print-only{display:block}
+  .panel{border:0;box-shadow:none}
+  .panel-head{display:none}
+  .print-head{display:block;margin:0 0 10px;border-bottom:2px solid #0a1622;padding-bottom:8px}
+  .print-head h1{font-size:17px;margin:0 0 3px;letter-spacing:-.02em}
+  .print-head p{margin:0;font-size:10.5px;color:#556}
+  .mgrid,.sec,.verdict{break-inside:avoid}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/></svg></span>
+      <span><b>AMR Fleet Planner</b><span>창고 로봇 대수·처리량 산정</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i>브라우저에서만 계산</span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">WAREHOUSE ROBOTICS · FLEET SIZING</span>
+      <h1>AMR 몇 대인지 <em>계산해서</em> 계약하세요</h1>
+      <p>하루 출고 라인·이동 거리·피킹 스테이션·목표 가동률을 넣으면 필요 AMR 대수, 피크 처리 여유, 충전기 수, 스테이션 병목, 투자 회수 기간이 한 화면에 나옵니다. 서버와 유료 API 없이 브라우저에서만 계산합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="heroFleet">—<i>대</i></b><span>필요 AMR</span></div>
+      <div><b id="heroCycle">—<i>초</i></b><span>임무 주기</span></div>
+      <div><b id="heroPayback">—<i>개월</i></b><span>회수 기간</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="app wrap">
+  <div class="grid">
+
+    <!-- ── 입력 ── -->
+    <section class="panel left">
+      <div class="panel-head">
+        <h2><span class="step">1</span>창고 조건</h2>
+        <span class="hint">값을 바꾸면 바로 다시 계산됩니다</span>
+      </div>
+      <div class="panel-body">
+        <div class="proj">
+          <label for="projName">창고·프로젝트 이름 <i style="font-style:normal;color:#6b7f90;font-weight:500">(선택, 인쇄·복사에 들어감)</i></label>
+          <input type="text" id="projName" placeholder="예: 광주 A센터 3층 피킹존" autocomplete="off">
+        </div>
+
+        <div class="pills" id="presets"></div>
+
+        <div class="grp">
+          <h3>수요</h3>
+          <div class="field">
+            <label for="in-linesPerDay">하루 출고 라인 수 <i>주문 1건 = 1라인</i></label>
+            <input type="text" id="in-linesPerDay" inputmode="numeric" value="6000">
+          </div>
+          <div class="f2">
+            <div class="field">
+              <label for="in-peakFactor">피크 계수 <i>×</i></label>
+              <input type="text" id="in-peakFactor" inputmode="decimal" value="1.8">
+            </div>
+            <div class="field">
+              <label for="in-peakHours">피크 집중 시간 <i>h</i></label>
+              <input type="text" id="in-peakHours" inputmode="decimal" value="4">
+            </div>
+            <div class="field">
+              <label for="in-linesPerTote">토트당 피킹 라인 <i>건</i></label>
+              <input type="text" id="in-linesPerTote" inputmode="decimal" value="8">
+            </div>
+            <div class="field">
+              <label for="in-runHours">하루 가동 시간 <i>h</i></label>
+              <input type="text" id="in-runHours" inputmode="decimal" value="16">
+            </div>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h3>이동·로봇</h3>
+          <div class="f2">
+            <div class="field">
+              <label for="in-travelM">편도 평균 이동 <i>m</i></label>
+              <input type="text" id="in-travelM" inputmode="decimal" value="45">
+            </div>
+            <div class="field">
+              <label for="in-speed">순항 속도 <i>m/s</i></label>
+              <input type="text" id="in-speed" inputmode="decimal" value="1.5">
+            </div>
+            <div class="field">
+              <label for="in-accel">가속도 <i>m/s²</i></label>
+              <input type="text" id="in-accel" inputmode="decimal" value="0.5">
+            </div>
+            <div class="field">
+              <label for="in-dockSec">도킹·상하차 <i>초</i></label>
+              <input type="text" id="in-dockSec" inputmode="decimal" value="45">
+            </div>
+            <div class="field">
+              <label for="in-congestion">교통 혼잡 계수 <i>배</i></label>
+              <input type="text" id="in-congestion" inputmode="decimal" value="1.15">
+            </div>
+            <div class="field">
+              <label for="in-utilTarget">목표 가동률 <i>%</i></label>
+              <input type="text" id="in-utilTarget" inputmode="decimal" value="85">
+            </div>
+            <div class="field">
+              <label for="in-batteryRunH">배터리 가동 <i>h</i></label>
+              <input type="text" id="in-batteryRunH" inputmode="decimal" value="8">
+            </div>
+            <div class="field">
+              <label for="in-chargeH">충전 시간 <i>h</i></label>
+              <input type="text" id="in-chargeH" inputmode="decimal" value="1.5">
+            </div>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h3>피킹 스테이션</h3>
+          <div class="f2">
+            <div class="field">
+              <label for="in-stations">스테이션 수 <i>대</i></label>
+              <input type="text" id="in-stations" inputmode="numeric" value="6">
+            </div>
+            <div class="field">
+              <label for="in-stationSec">1토트 처리 <i>초</i></label>
+              <input type="text" id="in-stationSec" inputmode="decimal" value="55">
+            </div>
+          </div>
+        </div>
+
+        <details open>
+          <summary>투자비·인건비 (회수 기간 계산)</summary>
+          <div class="f2">
+            <div class="field">
+              <label for="in-amrPrice">AMR 대당 가격 <i>원</i></label>
+              <input type="text" id="in-amrPrice" inputmode="numeric" value="25000000">
+              <span class="money-note" id="mn-amrPrice"></span>
+            </div>
+            <div class="field">
+              <label for="in-chargerPrice">충전기 대당 <i>원</i></label>
+              <input type="text" id="in-chargerPrice" inputmode="numeric" value="3500000">
+              <span class="money-note" id="mn-chargerPrice"></span>
+            </div>
+            <div class="field">
+              <label for="in-installCost">설치·공사비 <i>원</i></label>
+              <input type="text" id="in-installCost" inputmode="numeric" value="20000000">
+              <span class="money-note" id="mn-installCost"></span>
+            </div>
+            <div class="field">
+              <label for="in-staffCut">감축 인원 <i>명</i></label>
+              <input type="text" id="in-staffCut" inputmode="numeric" value="8">
+              <span class="money-note"></span>
+            </div>
+            <div class="field">
+              <label for="in-wage">시급 <i>원</i></label>
+              <input type="text" id="in-wage" inputmode="numeric" value="12000">
+              <span class="money-note"></span>
+            </div>
+            <div class="field">
+              <label for="in-shiftHours">1인 1일 근무 <i>h</i></label>
+              <input type="text" id="in-shiftHours" inputmode="decimal" value="8">
+              <span class="money-note"></span>
+            </div>
+            <div class="field">
+              <label for="in-daysPerMonth">월 근무일 <i>일</i></label>
+              <input type="text" id="in-daysPerMonth" inputmode="numeric" value="26">
+              <span class="money-note"></span>
+            </div>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="calcBtn" type="button">
+            <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="10" cy="19" r="1.6" fill="currentColor"/></svg>
+            계산하기
+          </button>
+          <button class="btn btn-ghost" id="saveBtn" type="button">조건 저장</button>
+          <button class="btn btn-ghost" id="loadBtn" type="button">불러오기</button>
+          <button class="btn btn-ghost" id="resetBtn" type="button">초기화</button>
+        </div>
+        <div class="localnote">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>입력값은 서버로 보내지 않습니다. 저장을 누를 때만 이 브라우저(localStorage)에 남습니다</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 결과 ── -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2><span class="step">2</span>산정 결과</h2>
+        <span class="hint" id="stamp">기준 조건 · 소형 3PL</span>
+      </div>
+
+      <div class="print-head">
+        <h1 id="printName">AMR 대수 산정 결과</h1>
+        <p id="printMeta">—</p>
+      </div>
+
+      <div class="verdict">
+        <div class="vbadge v-none" id="vbadge"><span>VERDICT</span><b id="vbadgeText">대기</b></div>
+        <div class="vtext">
+          <b id="vhead">조건을 넣고 계산하세요</b>
+          <p id="vdesc">입력값을 바꾸면 자동으로 다시 계산됩니다</p>
+          <div class="quick" id="vquick"></div>
+        </div>
+      </div>
+
+      <div class="mgrid">
+        <div class="mcell" id="k-fleet"><small>필요 AMR</small><b>—<i>대</i></b><em id="k-fleet-sub"></em></div>
+        <div class="mcell" id="k-charger"><small>충전기</small><b>—<i>대</i></b><em>가동·충전 비율 기준</em></div>
+        <div class="mcell" id="k-cycle"><small>임무 1건 주기</small><b>—<i>초</i></b><em id="k-cycle-sub"></em></div>
+        <div class="mcell" id="k-peak"><small>피크 처리 여유</small><b>—<i>%</i></b><em id="k-peak-sub"></em></div>
+        <div class="mcell" id="k-util"><small>피크 가동률</small><b>—<i>%</i></b><em>목표 대비 실계산</em></div>
+        <div class="mcell" id="k-payback"><small>투자 회수</small><b>—<i>개월</i></b><em id="k-pay-sub"></em></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><b>시간당 처리능력 (토트)</b><span>피크 수요와 비교</span></div>
+        <div class="bars" id="capBars"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><b>임무 주기 분해</b><span id="cycleTotal"></span></div>
+        <div class="cyclebar" id="cycleBar"><div class="c1" style="width:52%"></div><div class="c2" style="width:35%"></div><div class="c3" style="width:13%"></div></div>
+        <div class="clegend">
+          <span><i class="c1" style="background:#1f6feb"></i>왕복 이동</span>
+          <span><i class="c2" style="background:#7aa8f2"></i>도킹·상하차</span>
+          <span><i class="c3" style="background:#f0a23a"></i>혼잡 지연</span>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><b>판정 사유</b><span>고칠 순서대로</span></div>
+        <div class="issues" id="issues"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><b>이동 거리 민감도</b><span>거리 ±30·60%</span></div>
+        <table class="sens">
+          <thead><tr><th>편도 거리</th><th>필요 대수</th><th>투자비</th><th>회수</th></tr></thead>
+          <tbody id="sensBody"></tbody>
+        </table>
+        <div class="tag-note">창고 도면이 확정되기 전에는 이 표로 거리 오차가 대수와 회수 기간을 얼마나 흔드는지 먼저 보십시오</div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><b>투자·회수</b><span>입력값 기준</span></div>
+        <table>
+          <tbody id="capexBody"></tbody>
+        </table>
+        <div class="tag-note">AMR 임대·보조금·지원사업은 반영되지 않았습니다. 인건비 절감은 감축 인원이 실제로 줄 때만 잡히는 값입니다</div>
+      </div>
+
+      <div class="sec ract">
+        <button class="btn btn-ghost" id="copyBtn" type="button">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>
+          요약 복사
+        </button>
+        <button class="btn btn-ghost" id="printBtn" type="button">
+          <svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+          인쇄·PDF
+        </button>
+        <button class="btn btn-ghost" id="csvBtn" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          계산서 CSV
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><b>AMR Fleet Planner</b> · 계산 보조 도구입니다. 실제 대수·견적은 AMR 업체 사양서(속도·가속·배터리·도킹 시간)와 창고 도면, 피킹 실측으로 다시 확인해야 합니다</p>
+    <p>스테이션 용량은 대기행렬 없이 평균 처리시간으로만 계산했습니다. 주문 편중·반품·재고 실사·충전 대기는 별도 여유로 잡아야 합니다</p>
+    <p style="margin-top:10px;color:#8b9cac">제작 문의 · kmong.com/gig/893254</p>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = window.AMRG;
+  var LS = 'amr-fleet-planner:v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var current = null;
+
+  function won(n) { return G.fmt(Math.round(n), 0) + ' 원'; }
+  function wonMan(n) { return G.fmt(Math.round(n / 10000), 0) + '만 원'; }
+  function pct(n) { return G.fmt(n, 1); }
+
+  /* 프리셋 버튼 */
+  var pills = $('presets');
+  G.PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill';
+    b.setAttribute('aria-pressed', p.id === '3pl' ? 'true' : 'false');
+    b.dataset.preset = p.id;
+    b.innerHTML = p.label + '<small>' + p.sub + '</small>';
+    b.addEventListener('click', function () {
+      setInputs(p.v);
+      markPreset(p.id);
+      $('stamp').textContent = '기준 조건 · ' + p.label;
+      calc();
+    });
+    pills.appendChild(b);
+  });
+  function markPreset(id) {
+    Array.prototype.forEach.call(pills.children, function (b) {
+      b.setAttribute('aria-pressed', b.dataset.preset === id ? 'true' : 'false');
+    });
+  }
+  function clearPreset() {
+    Array.prototype.forEach.call(pills.children, function (b) { b.setAttribute('aria-pressed', 'false'); });
+  }
+
+  function setInputs(v) {
+    G.KEYS.forEach(function (k) {
+      var el = $('in-' + k);
+      if (el && v[k] != null) el.value = String(v[k]);
+    });
+    moneyNotes();
+  }
+  function readInputs() {
+    var o = {};
+    G.KEYS.forEach(function (k) {
+      var el = $('in-' + k);
+      o[k] = el ? el.value : '';
+    });
+    return o;
+  }
+  function moneyNotes() {
+    ['amrPrice', 'chargerPrice', 'installCost'].forEach(function (k) {
+      var el = $('in-' + k), note = $('mn-' + k);
+      if (!el || !note) return;
+      var n = G.num(el.value, 0);
+      note.textContent = n > 0 ? wonMan(n) : '금액을 넣으세요';
+    });
+  }
+
+  var t = null;
+  function schedule() {
+    clearTimeout(t);
+    t = setTimeout(calc, 220);
+  }
+
+  function calc() {
+    var res = G.compute(readInputs());
+    current = res;
+    render(res);
+  }
+
+  function render(res) {
+    if (!res.ok) {
+      $('vbadge').className = 'vbadge v-none';
+      $('vbadgeText').textContent = '입력 오류';
+      $('vhead').textContent = '값을 확인하세요';
+      $('vdesc').textContent = res.errors.join(' · ');
+      $('vquick').innerHTML = '';
+      ['fleet', 'charger', 'cycle', 'peak', 'util', 'payback'].forEach(function (k) {
+        var c = $('k-' + k);
+        c.className = 'mcell';
+        c.querySelector('b').innerHTML = '—<i>' + unit(k) + '</i>';
+        var em = c.querySelector('em'); if (em) em.textContent = '';
+      });
+      $('issues').innerHTML = '';
+      $('capBars').innerHTML = '';
+      $('sensBody').innerHTML = '';
+      $('capexBody').innerHTML = '';
+      $('heroFleet').innerHTML = '—<i>대</i>';
+      $('heroCycle').innerHTML = '—<i>초</i>';
+      $('heroPayback').innerHTML = '—<i>개월</i>';
+      return;
+    }
+    var v = res.input, r = res.values;
+
+    $('vbadge').className = 'vbadge ' + ({ pass: 'v-pass', warn: 'v-warn', fail: 'v-fail' })[res.level];
+    $('vbadgeText').textContent = res.levelText;
+    var head = {
+      pass: '이 조건이면 ' + G.fmt(r.fleet, 0) + '대로 피크를 넘깁니다',
+      warn: '이 조건이면 ' + G.fmt(r.fleet, 0) + '대지만 여유가 부족합니다',
+      fail: '이 조건에서는 로봇을 늘려도 스테이션에서 막힙니다'
+    }[res.level];
+    $('vhead').textContent = head;
+    $('vdesc').textContent = '피크 ' + G.fmt(r.requiredTasks, 1) + '토트/h · 로봇 ' + G.fmt(r.capacityLinesPeak, 0) +
+      '라인/h · 스테이션 ' + G.fmt(r.stationCapLines, 0) + '라인/h';
+    var q = [
+      ['대당', G.fmt(r.tasksPerHourPerAmr, 1) + ' 임무/h'],
+      ['스테이션 여유', pct(r.stationMargin) + '%'],
+      ['하루 처리', G.fmt(r.capacityLinesDay, 0) + '라인']
+    ];
+    if (r.utilization > 88) q.push(['권장', '+' + G.fmt(Math.ceil(r.fleet * 0.1), 0) + '대 여유']);
+    $('vquick').innerHTML = q.map(function (x) { return '<span class="qchip">' + x[0] + ' <b>' + x[1] + '</b></span>'; }).join('');
+
+    kpi('fleet', G.fmt(r.fleet, 0), '대', '피크 ' + G.fmt(r.fleetPeak, 0) + ' · 하루 ' + G.fmt(r.fleetDaily, 0), '');
+    kpi('charger', G.fmt(r.chargers, 0), '대', '충전 대기 ' + G.fmt(r.chargeRatio, 1) + '대분', '');
+    kpi('cycle', G.fmt(r.cycleSec, 1), '초', '이동 ' + G.fmt(2 * r.legSec, 1) + 's + 도킹 ' + G.fmt(v.dockSec, 0) + 's', '');
+    var peakCls = r.peakMargin < 5 ? 'bad' : (r.peakMargin < 15 ? 'warn' : 'good');
+    kpi('peak', pct(r.peakMargin), '%', '필요 ' + G.fmt(r.peakLinesPerHour, 0) + '라인/h', peakCls);
+    var utilCls = r.utilization > 92 ? 'bad' : (r.utilization > 88 ? 'warn' : 'good');
+    kpi('util', pct(r.utilization), '%', '목표 ' + G.fmt(v.utilTarget, 0) + '%', utilCls);
+    var payCls = !isFinite(r.payback) ? 'bad' : (r.payback > 36 ? 'bad' : (r.payback > 24 ? 'warn' : 'good'));
+    kpi('payback', isFinite(r.payback) ? G.fmt(r.payback, 1) : '—', '개월', isFinite(r.payback) ? '월 절감 ' + wonMan(r.monthlySaving) : '감축 인원 0', payCls);
+
+    var maxT = Math.max(r.requiredTasks, r.stationCapTotes, r.fleet * r.tasksPerHourPerAmr, 1);
+    $('capBars').innerHTML = [
+      bar('피크 수요', r.requiredTasks, maxT, 'demand', ''),
+      bar('로봇 처리능력', r.fleet * r.tasksPerHourPerAmr, maxT, 'robot', ''),
+      bar('스테이션 처리능력', r.stationCapTotes, maxT, 'station', r.stationCapTotes < r.requiredTasks ? 'fail' : '')
+    ].join('');
+
+    var move = 2 * r.legSec, dock = v.dockSec, cong = r.cycleSec - move - dock;
+    var tot = move + dock + cong;
+    $('cycleBar').innerHTML =
+      '<div class="c1" style="width:' + (move / tot * 100) + '%"></div>' +
+      '<div class="c2" style="width:' + (dock / tot * 100) + '%"></div>' +
+      '<div class="c3" style="width:' + (cong / tot * 100) + '%"></div>';
+    $('cycleTotal').textContent = '합계 ' + G.fmt(r.cycleSec, 1) + '초 · 대당 하루 ' + G.fmt(r.amrTasksPerDay, 0) + '임무';
+
+    $('issues').innerHTML = res.issues.map(function (i) {
+      return '<div class="issue ' + i.level + '"><span class="dot"></span><div><b>' + i.title + '</b><p>' + i.detail + '</p></div></div>';
+    }).join('');
+
+    $('sensBody').innerHTML = res.sensitivity.map(function (s) {
+      var cur = Math.abs(s.travelM - Math.round(v.travelM)) < 3 ? ' class="cur"' : '';
+      return '<tr' + cur + '><td>' + G.fmt(s.travelM, 0) + ' m</td><td class="hi">' + G.fmt(s.fleet, 0) + '대</td><td>' +
+        wonMan(s.capex) + '</td><td>' + (isFinite(s.payback) ? G.fmt(s.payback, 1) + '개월' : '—') + '</td></tr>';
+    }).join('');
+
+    $('capexBody').innerHTML = [
+      row('AMR ' + G.fmt(r.fleet, 0) + '대 × ' + wonMan(v.amrPrice), r.fleet * v.amrPrice),
+      row('충전기 ' + G.fmt(r.chargers, 0) + '대 × ' + wonMan(v.chargerPrice), r.chargers * v.chargerPrice),
+      row('설치·공사', v.installCost),
+      '<tr class="total"><td>투자 합계</td><td colspan="2">' + won(r.capex) + '</td></tr>',
+      row('월 인건비 절감 (' + G.fmt(v.staffCut, 0) + '명 × ' + G.fmt(v.wage, 0) + '원 × ' + G.fmt(v.shiftHours, 0) + 'h × ' + G.fmt(v.daysPerMonth, 0) + '일)', r.monthlySaving),
+      '<tr class="total"><td>회수 기간</td><td colspan="2">' + (isFinite(r.payback) ? G.fmt(r.payback, 1) + '개월' : '계산 불가') + '</td></tr>'
+    ].join('');
+
+    $('heroFleet').innerHTML = G.fmt(r.fleet, 0) + '<i>대</i>';
+    $('heroCycle').innerHTML = G.fmt(r.cycleSec, 1) + '<i>초</i>';
+    $('heroPayback').innerHTML = (isFinite(r.payback) ? G.fmt(r.payback, 1) : '—') + '<i>개월</i>';
+    $('printMeta').textContent = ($('projName').value || '창고 AMR 대수 산정') + ' · ' + res.levelText + ' · 필요 ' +
+      G.fmt(r.fleet, 0) + '대 · ' + new Date().toLocaleDateString('ko-KR');
+    $('printName').textContent = ($('projName').value || '창고') + ' AMR 대수 산정 결과';
+  }
+
+  function unit(k) {
+    return { fleet: '대', charger: '대', cycle: '초', peak: '%', util: '%', payback: '개월' }[k];
+  }
+  function kpi(k, val, u, sub, cls) {
+    var c = $('k-' + k);
+    c.className = 'mcell' + (cls ? ' ' + cls : '');
+    c.querySelector('b').innerHTML = val + '<i>' + u + '</i>';
+    var em = c.querySelector('em');
+    if (em) em.textContent = sub || '';
+  }
+  function bar(label, val, max, cls, extra) {
+    var w = Math.max(0, Math.min(100, val / max * 100));
+    return '<div class="brow ' + cls + ' ' + extra + '"><span class="lb">' + label + '</span><span class="track"><span class="fill" style="width:' + w + '%"></span></span><span class="vl">' + G.fmt(val, 1) + '</span></div>';
+  }
+  function row(label, amount) {
+    return '<tr><td>' + label + '</td><td colspan="2">' + won(amount) + '</td></tr>';
+  }
+
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('on'); }, 1900);
+  }
+
+  /* 이벤트 */
+  G.KEYS.forEach(function (k) {
+    var el = $('in-' + k);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      if (k === 'amrPrice' || k === 'chargerPrice' || k === 'installCost') moneyNotes();
+      clearPreset();
+      $('stamp').textContent = '직접 입력';
+      schedule();
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); calc(); } });
+  });
+  $('projName').addEventListener('input', function () { if (current && current.ok) render(current); });
+  $('calcBtn').addEventListener('click', function () { calc(); toast('계산했습니다'); });
+  $('resetBtn').addEventListener('click', function () {
+    setInputs(G.DEFAULTS); markPreset('3pl'); $('stamp').textContent = '기준 조건 · 소형 3PL'; calc(); toast('기준 조건으로 되돌렸습니다');
+  });
+  $('saveBtn').addEventListener('click', function () {
+    try {
+      localStorage.setItem(LS, JSON.stringify({ v: readInputs(), name: $('projName').value, stamp: $('stamp').textContent }));
+      toast('이 브라우저에 저장했습니다');
+    } catch (e) { toast('저장 공간을 쓸 수 없습니다'); }
+  });
+  $('loadBtn').addEventListener('click', function () {
+    var raw = null;
+    try { raw = localStorage.getItem(LS); } catch (e) { raw = null; }
+    if (!raw) { toast('저장된 조건이 없습니다'); return; }
+    try {
+      var d = JSON.parse(raw);
+      setInputs(d.v || {});
+      $('projName').value = d.name || '';
+      $('stamp').textContent = d.stamp || '불러온 조건';
+      clearPreset();
+      calc();
+      toast('불러왔습니다');
+    } catch (e) { toast('저장된 조건을 읽지 못했습니다'); }
+  });
+  $('copyBtn').addEventListener('click', function () {
+    if (!current || !current.ok) { toast('먼저 계산하세요'); return; }
+    var name = $('projName').value.trim();
+    var text = (name ? '[' + name + ']\n' : '') + G.summary(current);
+    var done = function () { toast('요약을 복사했습니다'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else fallback(text, done);
+  });
+  function fallback(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('복사가 막혔습니다'); }
+    document.body.removeChild(ta);
+  }
+  $('printBtn').addEventListener('click', function () { window.print(); });
+  $('csvBtn').addEventListener('click', function () {
+    if (!current || !current.ok) { toast('먼저 계산하세요'); return; }
+    var r = current.values, v = current.input;
+    var rows = [
+      ['항목', '값', '단위'],
+      ['판정', current.levelText, ''],
+      ['필요 AMR', G.fmt(r.fleet, 0), '대'],
+      ['피크 기준 대수', G.fmt(r.fleetPeak, 0), '대'],
+      ['하루 물량 기준 대수', G.fmt(r.fleetDaily, 0), '대'],
+      ['충전기', G.fmt(r.chargers, 0), '대'],
+      ['임무 주기', G.fmt(r.cycleSec, 1), '초'],
+      ['대당 시간당 임무', G.fmt(r.tasksPerHourPerAmr, 2), '건'],
+      ['피크 수요', G.fmt(r.peakLinesPerHour, 0), '라인/h'],
+      ['로봇 처리능력', G.fmt(r.capacityLinesPeak, 0), '라인/h'],
+      ['스테이션 처리능력', G.fmt(r.stationCapLines, 0), '라인/h'],
+      ['피크 가동률', G.fmt(r.utilization, 1), '%'],
+      ['피크 여유', G.fmt(r.peakMargin, 1), '%'],
+      ['스테이션 여유', G.fmt(r.stationMargin, 1), '%'],
+      ['투자 합계', G.fmt(r.capex, 0), '원'],
+      ['월 인건비 절감', G.fmt(r.monthlySaving, 0), '원'],
+      ['회수 기간', isFinite(r.payback) ? G.fmt(r.payback, 1) : '', '개월'],
+      ['하루 출고 라인', G.fmt(v.linesPerDay, 0), '라인'],
+      ['피크 계수', G.fmt(v.peakFactor, 2), '배'],
+      ['편도 이동', G.fmt(v.travelM, 0), 'm'],
+      ['순항 속도', G.fmt(v.speed, 1), 'm/s'],
+      ['스테이션', G.fmt(v.stations, 0), '대']
+    ];
+    var csv = rows.map(function (x) { return x.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'AMR_대수산정_' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    toast('계산서 CSV를 내려받았습니다');
+  });
+  $('printName').textContent = '창고 AMR 대수 산정 결과';
+
+  moneyNotes();
+  calc();
+})();
+</script>
+</body>
+</html>
