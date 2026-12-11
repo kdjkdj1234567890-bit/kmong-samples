@@ -133,7 +133,7 @@ details .f2{margin-top:10px}
 .brow{display:grid;grid-template-columns:104px minmax(0,1fr) 84px;gap:9px;align-items:center;font-size:11.5px}
 .brow .lb{color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brow .track{height:14px;background:#eef3f8;border-radius:5px;overflow:hidden;position:relative}
-.brow .fill{height:100%;border-radius:5px;transition:width .35s ease}
+.brow .fill{display:block;height:100%;border-radius:5px;transition:width .35s ease}
 .brow .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
 .brow.demand .fill{background:linear-gradient(90deg,#f0a23a,#d98a12)}
 .brow.robot .fill{background:linear-gradient(90deg,#4f8ef7,#1f6feb)}
@@ -209,6 +209,7 @@ footer b{color:var(--ink2)}
   .print-head h1{font-size:17px;margin:0 0 3px;letter-spacing:-.02em}
   .print-head p{margin:0;font-size:10.5px;color:#556}
   .mgrid,.sec,.verdict{break-inside:avoid}
+  .brow .fill,.cyclebar div,.vbadge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{margin:14mm}
 }
 </style>
