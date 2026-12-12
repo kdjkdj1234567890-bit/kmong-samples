@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CleanClass Validator — 클린룸 등급·회복시간·차압 검증기</title>
+<meta name="description" content="실 치수와 FFU 풍량, 입자 측정값, 차압을 넣으면 ISO 14644-1 등급 판정(95% UCL), 회복시간, 필요 풍량·추가 FFU, 차압 구배를 계산하는 도구 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#0d1b21; --ink2:#35505b; --mut:#6a8391; --line:#d6e2e8; --line2:#eaf2f5;
+  --paper:#f2f6f8; --white:#fff;
+  --navy:#071a21; --navy2:#0d2b34;
+  --accent:#0e7c86; --accent2:#0a5f67; --accent-soft:#e4f4f5;
+  --amber:#9a6200; --amber-soft:#fff5e2;
+  --red:#b3261e; --red-soft:#fdecea; --green:#0b7a58; --green-soft:#e6f6f0;
+  --shadow:0 16px 40px rgba(7,26,33,.08); --shadow-sm:0 2px 10px rgba(7,26,33,.05);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+.top{background:var(--navy);color:#c9dde2;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(145deg,#1aa9b4,#0a5f67);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(14,124,134,.34)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2}
+.brand span{display:block;font-size:11.5px;color:#8fb0b9;letter-spacing:.01em;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#a5e5ea;background:rgba(14,124,134,.16);border:1px solid rgba(14,124,134,.38);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#3fc6cf;box-shadow:0 0 0 3px rgba(63,198,207,.18)}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#071a21;background:#f0c05c;padding:6px 9px;border-radius:6px}
+
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#0a222a 68%,#0e3038 100%);color:#fff;padding:32px 0 36px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:34px 34px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-140px;top:-180px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(14,124,134,.28),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.11em;color:#a5e5ea;border:1px solid rgba(165,229,234,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.2vw,33px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:#6fd8e0;box-shadow:inset 0 -.3em 0 rgba(111,216,224,.16)}
+.hero p{margin:0;color:#a2bfc7;font-size:15px;max-width:700px}
+.hero-side{display:flex;flex-wrap:wrap;gap:22px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035);flex:none}
+.hero-side b{display:block;font-size:21px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero-side span{font-size:11.5px;color:#8fb0b9;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#a5e5ea;font-weight:700;margin-left:2px}
+
+.app{padding:24px 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,462px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15.5px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:15px 18px 17px}
+
+.proj{margin-bottom:14px}
+.proj label{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-bottom:6px}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.pill{border:1px solid var(--line);background:#fbfdfe;color:var(--ink2);border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:700;transition:.15s;line-height:1.2;text-align:left;min-height:44px}
+.pill:hover{border-color:#a9c2cc}
+.pill[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 3px 10px rgba(7,26,33,.16)}
+.pill small{display:block;font-size:10px;font-weight:500;opacity:.62;margin-top:2px;white-space:nowrap}
+.grp{margin-bottom:13px;border:1px solid var(--line);border-radius:12px;background:#fbfdfe;padding:10px 12px}
+.grp h3{margin:0 0 9px;font-size:11.5px;letter-spacing:.02em;color:var(--mut);font-weight:800;text-transform:uppercase}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.field{margin-bottom:9px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:11.5px;color:var(--ink2);font-weight:700;margin-bottom:4px}
+.field label i{font-style:normal;color:var(--mut);font-weight:500}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;transition:.15s;font-variant-numeric:tabular-nums;min-height:44px}
+textarea{resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,124,134,.14)}
+.money-note{display:block;font-size:10.5px;color:var(--mut);margin-top:3px;min-height:14px}
+.actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.btn{border:0;border-radius:11px;padding:11px 16px;font-size:14px;font-weight:800;letter-spacing:-.01em;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}
+.btn-primary{background:linear-gradient(180deg,#149aa4,#0a5f67);color:#fff;box-shadow:0 6px 16px rgba(10,95,103,.24);flex:1}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-ghost{border:1px solid var(--line);background:#fff;color:var(--ink2);font-weight:700;font-size:12.5px;padding:9px 11px;border-radius:9px}
+.btn-ghost:hover{border-color:#a9c2cc;background:#fafdfe}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.localnote{margin-top:10px;font-size:11px;color:var(--mut);display:flex;gap:6px;align-items:flex-start;line-height:1.5}
+.localnote svg{width:13px;height:13px;flex:none;margin-top:3px;fill:none;stroke:currentColor;stroke-width:2}
+
+.verdict{padding:17px 18px 14px;border-bottom:1px solid var(--line2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.vbadge{width:92px;height:92px;border-radius:20px;display:grid;place-items:center;text-align:center;flex:none;border:1px solid transparent}
+.vbadge b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.15}
+.vbadge span{display:block;font-size:10px;letter-spacing:.1em;font-weight:800;opacity:.75;margin-bottom:2px}
+.v-pass{background:var(--green-soft);border-color:#b6e6d5;color:#0a6b50}
+.v-warn{background:var(--amber-soft);border-color:#efd9a8;color:#8c5c04}
+.v-fail{background:var(--red-soft);border-color:#f2c4c1;color:#9c2d28}
+.v-none{background:#eef4f6;border-color:#d5e2e8;color:#5d7a86}
+.vtext b{font-size:15.5px;letter-spacing:-.01em}
+.vtext p{margin:4px 0 0;font-size:12.8px;color:var(--ink2)}
+.vtext .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.qchip{font-size:11.5px;font-weight:700;background:#f2f7f9;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.qchip b{color:var(--ink);font-weight:800}
+
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line2)}
+.mcell{padding:12px 14px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.mcell:nth-child(3n){border-right:0}
+.mcell:nth-last-child(-n+3){border-bottom:0}
+.mcell small{display:block;font-size:11px;color:var(--mut);margin-bottom:3px}
+.mcell b{font-size:17px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:block;line-height:1.25}
+.mcell b i{font-style:normal;font-size:11.5px;color:var(--mut);font-weight:600;margin-left:3px}
+.mcell em{font-style:normal;font-size:11px;color:var(--mut);display:block;margin-top:2px}
+.mcell.bad b{color:var(--red)}
+.mcell.warn b{color:var(--amber)}
+.mcell.good b{color:var(--green)}
+
+.sec{padding:13px 14px 15px;border-bottom:1px solid var(--line2)}
+.sec:last-child{border-bottom:0}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.sec-head b{font-size:12.5px;color:var(--ink2);letter-spacing:.01em}
+.sec-head span{font-size:10.5px;color:var(--mut)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.brow{display:grid;grid-template-columns:108px minmax(0,1fr) 92px;gap:9px;align-items:center;font-size:11.5px}
+.brow .lb{color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .track{height:14px;background:#edf4f6;border-radius:5px;overflow:hidden;position:relative}
+.brow .fill{display:block;height:100%;border-radius:5px;transition:width .35s ease}
+.brow .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+.brow.ach .fill{background:linear-gradient(90deg,#2fb3bd,#0e7c86)}
+.brow.need .fill{background:#b9cbd2}
+.brow.fail .vl{color:var(--red)}
+.marker{position:relative;height:9px;margin-top:-5px}
+.marker i{position:absolute;top:0;width:2px;height:9px;background:#9a6200}
+
+.dpbox{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.dpzone{border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;background:#fbfdfe}
+.dpzone small{display:block;font-size:10.5px;color:var(--mut)}
+.dpzone b{font-size:14px;font-variant-numeric:tabular-nums}
+.dparrow{font-size:11px;color:var(--mut);text-align:center;line-height:1.2;font-weight:700}
+.dparrow b{display:block;font-size:13px;color:var(--ink2)}
+.dparrow.bad b{color:var(--red)}
+.dparrow.warn b{color:var(--amber)}
+
+.ptable{width:100%;border-collapse:collapse;font-size:12px}
+.ptable th,.ptable td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums}
+.ptable th:first-child,.ptable td:first-child{text-align:left}
+.ptable th{color:var(--mut);font-weight:700;font-size:10.5px;letter-spacing:.02em}
+.ptable tr:last-child td{border-bottom:0}
+.chip{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid transparent}
+.chip.ok{background:var(--green-soft);color:#0a6b50;border-color:#b6e6d5}
+.chip.no{background:var(--red-soft);color:#9c2d28;border-color:#f2c4c1}
+.chip.na{background:#f0f4f6;color:#64808c;border-color:#d9e5ea}
+
+.issues{display:flex;flex-direction:column;gap:7px}
+.issue{display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;font-size:12.4px;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:#fbfdfe}
+.issue .dot{width:8px;height:8px;border-radius:50%;margin-top:6px}
+.issue.fail{border-color:#f2c4c1;background:#fff8f7}
+.issue.fail .dot{background:var(--red)}
+.issue.warn{border-color:#efd9a8;background:#fffbf2}
+.issue.warn .dot{background:#d99512}
+.issue.pass{border-color:#c8e8db;background:#f7fdfa}
+.issue.pass .dot{background:var(--green)}
+.issue.info .dot{background:#8fa8b2}
+.issue b{display:block;font-size:12.4px;letter-spacing:-.01em}
+.issue p{margin:1px 0 0;color:var(--ink2);font-size:11.9px;line-height:1.55}
+
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:700;font-size:10.5px;letter-spacing:.02em}
+tr.total td{font-weight:800;border-bottom:0;padding-top:8px}
+td.hi{color:var(--accent2);font-weight:800}
+.sens tr.cur td{background:var(--accent-soft)}
+.tag-note{font-size:10.5px;color:var(--mut);margin-top:7px;line-height:1.5}
+.ract{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:var(--navy);color:#fff;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:50;box-shadow:0 10px 26px rgba(7,26,33,.28)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer{border-top:1px solid var(--line);margin-top:22px;padding:20px 0 42px;color:var(--mut);font-size:12px}
+footer b{color:var(--ink2)}
+.print-only{display:none}
+.print-head{display:none}
+
+@media(max-width:940px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{justify-content:space-between;gap:12px;padding:13px 15px}
+  .hero-side b{font-size:18px}
+}
+@media(max-width:560px){
+  .top .badge-sample{display:none}
+  .hero{padding:26px 0 28px}
+  .mgrid{grid-template-columns:1fr 1fr}
+  .mcell:nth-child(3n){border-right:1px solid var(--line2)}
+  .mcell:nth-child(2n){border-right:0}
+  .mcell:nth-last-child(-n+3){border-bottom:1px solid var(--line2)}
+  .mcell:nth-last-child(-n+2){border-bottom:0}
+  .brow{grid-template-columns:92px minmax(0,1fr) 78px}
+  .vbadge{width:78px;height:78px}
+  .vbadge b{font-size:17px}
+  .panel-body{padding:13px 14px 15px}
+  .sec{padding:12px}
+  .f3{grid-template-columns:1fr 1fr}
+  .dpbox{grid-template-columns:1fr;gap:6px}
+  .dparrow{padding:2px 0}
+}
+@media print{
+  body{background:#fff;font-size:10.5px;line-height:1.5}
+  .top,.hero,.left,.ract,.localnote,.toast,footer{display:none!important}
+  .app{padding:0}
+  .wrap{max-width:none;padding:0}
+  .grid{display:block}
+  .print-only{display:block}
+  .panel{border:0;box-shadow:none}
+  .panel-head{display:none}
+  .print-head{display:block;margin:0 0 8px;border-bottom:2px solid #071a21;padding-bottom:6px}
+  .print-head h1{font-size:16px;margin:0 0 2px;letter-spacing:-.02em}
+  .print-head p{margin:0;font-size:10px;color:#556}
+  .verdict{padding:9px 12px 7px;gap:11px}
+  .vbadge{width:72px;height:72px;border-radius:14px}
+  .vbadge b{font-size:16px}
+  .vbadge span{font-size:8.5px}
+  .vtext b{font-size:13.5px}
+  .vtext p{font-size:11px}
+  .vtext .quick{margin-top:5px}
+  .qchip{font-size:10px;padding:2px 7px}
+  .mcell{padding:7px 10px}
+  .mcell small{font-size:9.5px;margin-bottom:1px}
+  .mcell b{font-size:14px}
+  .sec{padding:8px 11px 9px}
+  .sec-head{margin-bottom:5px}
+  .issue{padding:5px 8px}
+  .issues{gap:5px}
+  .brow{gap:7px;font-size:10px}
+  .dpzone{padding:5px 8px}
+  table{font-size:10px}
+  th,td{padding:3px 3px}
+  .tag-note{margin-top:4px;font-size:9px}
+  .mgrid,.sec,.verdict{break-inside:avoid}
+  .print-hide{display:none!important}
+  #fixBody td br{display:none}
+  #fixBody td span{display:none}
+  .tag-note{display:none}
+  .print-head p{margin:0 0 4px}
+  .brow .fill,.vbadge,.chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:12mm}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-6h8v6"/><path d="M2 20h20"/></svg></span>
+      <span><b>CleanClass Validator</b><span>클린룸 등급·회복·차압 검증</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i>브라우저에서만 계산</span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">CLEANROOM QUALIFICATION · ISO 14644-1</span>
+      <h1>클린룸 등급을 <em>계산해서</em> 증명하세요</h1>
+      <p>실 치수와 FFU 풍량, 입자 측정값, 차압을 넣으면 환기 회수(ACH), 100:1 회복시간, ISO 14644-1 한도 대비 95% 상한 신뢰한계 판정, 달성 등급, 필요 풍량과 추가 FFU, 차압 구배가 한 화면에 나옵니다. 서버와 유료 API 없이 브라우저에서만 계산합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="heroAch">—<i>ACH</i></b><span>환기 회수</span></div>
+      <div><b id="heroClass">—<i>ISO</i></b><span>달성 등급</span></div>
+      <div><b id="heroDp">—<i>Pa</i></b><span>차압</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="app wrap">
+  <div class="grid">
+
+    <!-- ── 입력 ── -->
+    <section class="panel left">
+      <div class="panel-head">
+        <h2><span class="step">1</span>측정·설비 조건</h2>
+        <span class="hint">값을 바꾸면 바로 다시 계산됩니다</span>
+      </div>
+      <div class="panel-body">
+        <div class="proj">
+          <label for="projName">시설·프로젝트 이름 <i style="font-style:normal;color:#6a8391;font-weight:500">(선택, 인쇄·복사에 들어감)</i></label>
+          <input type="text" id="projName" placeholder="예: A제약 2공장 무균충전실" autocomplete="off">
+        </div>
+
+        <div class="pills" id="presets"></div>
+
+        <div class="grp">
+          <h3>실 치수</h3>
+          <div class="f3">
+            <div class="field">
+              <label for="in-w">가로 <i>m</i></label>
+              <input type="text" id="in-w" inputmode="decimal" value="6">
+            </div>
+            <div class="field">
+              <label for="in-d">세로 <i>m</i></label>
+              <input type="text" id="in-d" inputmode="decimal" value="4">
+            </div>
+            <div class="field">
+              <label for="in-h">높이 <i>m</i></label>
+              <input type="text" id="in-h" inputmode="decimal" value="3">
+            </div>
+          </div>
+          <span class="money-note" id="volNote">체적 —</span>
+        </div>
+
+        <div class="grp">
+          <h3>급기·목표</h3>
+          <div class="f2">
+            <div class="field">
+              <label for="in-ffuCount">FFU·HEPA 개수 <i>대</i></label>
+              <input type="text" id="in-ffuCount" inputmode="numeric" value="15">
+            </div>
+            <div class="field">
+              <label for="in-ffuFlow">개당 풍량 <i>m³/h</i></label>
+              <input type="text" id="in-ffuFlow" inputmode="numeric" value="1200">
+            </div>
+            <div class="field">
+              <label for="in-targetIso">목표 등급 <i>ISO</i></label>
+              <select id="in-targetIso">
+                <option value="1">ISO 1</option>
+                <option value="2">ISO 2</option>
+                <option value="3">ISO 3</option>
+                <option value="4">ISO 4</option>
+                <option value="5" selected>ISO 5</option>
+                <option value="6">ISO 6</option>
+                <option value="7">ISO 7</option>
+                <option value="8">ISO 8</option>
+                <option value="9">ISO 9</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="in-targetAch">목표 회수 <i>ACH</i></label>
+              <input type="text" id="in-targetAch" inputmode="decimal" value="240">
+            </div>
+            <div class="field">
+              <label for="in-recoveryRatio">회복 농도비 <i>:1</i></label>
+              <input type="text" id="in-recoveryRatio" inputmode="decimal" value="100">
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <span class="money-note" id="flowNote">총 풍량 —</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h3>입자 측정값 <span style="font-weight:500;text-transform:none;letter-spacing:0">(개/m³)</span></h3>
+          <div class="field">
+            <label for="in-c05">≥0.5µm · 위치별</label>
+            <textarea id="in-c05" rows="2" placeholder="2100,1800,2600,1450">2100,1800,2600,1450,3200,1980</textarea>
+          </div>
+          <div class="field">
+            <label for="in-c5">≥5.0µm · 위치별</label>
+            <textarea id="in-c5" rows="2" placeholder="12,18,9,21">12,18,9,21,15,8</textarea>
+          </div>
+          <span class="money-note">쉼표·공백·줄바꿈으로 구분, 천 단위 쉼표는 쓰지 않습니다</span>
+        </div>
+
+        <div class="grp">
+          <h3>차압</h3>
+          <div class="f2">
+            <div class="field">
+              <label for="in-dpRoom">청정실 <i>Pa</i></label>
+              <input type="text" id="in-dpRoom" inputmode="decimal" value="15">
+            </div>
+            <div class="field">
+              <label for="in-dpAdjacent">인접 구역 <i>Pa</i></label>
+              <input type="text" id="in-dpAdjacent" inputmode="decimal" value="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="calcBtn" type="button">
+            <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>
+            계산하기
+          </button>
+          <button class="btn btn-ghost" id="resetBtn" type="button">초기화</button>
+          <button class="btn btn-ghost" id="saveBtn" type="button">저장</button>
+          <button class="btn btn-ghost" id="loadBtn" type="button">불러오기</button>
+        </div>
+        <div class="localnote">
+          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          측정값은 저장 버튼을 누를 때만 이 브라우저에 남고 밖으로 나가지 않습니다
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 결과 ── -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2><span class="step">2</span>판정 결과</h2>
+        <span class="hint" id="stamp">기준 조건 · 무균 충전실</span>
+      </div>
+
+      <div class="print-head print-only">
+        <h1 id="printName">클린룸 등급 검증 결과</h1>
+        <p id="printMeta"></p>
+        <p>ISO 14644-1:2015 Table 1 · 95% 상한 신뢰한계 · GMP Annex 1 차압 기준 · 계산 보조 결과이며 공인 성적서를 대신하지 않습니다</p>
+      </div>
+
+      <div class="verdict">
+        <div class="vbadge v-pass" id="vbadge"><b id="vbadgeText">적합</b><span>VERDICT</span></div>
+        <div class="vtext">
+          <b id="vhead">—</b>
+          <p id="vdesc">—</p>
+          <div class="quick" id="vquick"></div>
+        </div>
+      </div>
+
+      <div class="mgrid">
+        <div class="mcell" id="k-ach"><small>환기 회수</small><b>—<i>ACH</i></b><em></em></div>
+        <div class="mcell" id="k-flow"><small>총 급기량</small><b>—<i>m³/h</i></b><em></em></div>
+        <div class="mcell" id="k-rec"><small>100:1 회복</small><b>—<i>분</i></b><em></em></div>
+        <div class="mcell" id="k-achieved"><small>달성 등급</small><b>—<i>ISO</i></b><em></em></div>
+        <div class="mcell" id="k-dp"><small>차압</small><b>—<i>Pa</i></b><em></em></div>
+        <div class="mcell" id="k-loc"><small>측정 위치</small><b>—<i>곳</i></b><em></em></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><b>환기 회수</b><span id="achNote">목표 —</span></div>
+        <div class="bars">
+          <div class="brow ach" id="achRow"><span class="lb">현재 ACH</span><span class="track"><span class="fill" id="achFill" style="width:0%"></span></span><span class="vl" id="achVal">—</span></div>
+        </div>
+        <div class="marker" id="achMarker"><i style="left:0%"></i></div>
+        <div class="tag-note" id="achGap">—</div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><b>입자 · ISO 14644-1 판정</b><span id="partNote">—</span></div>
+        <table class="ptable" id="partTable">
+          <thead><tr><th>크기</th><th>평균</th><th>95% UCL</th><th>한도</th><th>초과 위치</th><th>판정</th></tr></thead>
+          <tbody id="partBody"></tbody>
+        </table>
+        <div class="tag-note" id="partFoot">UCL은 위치별 측정값의 95% 상한 신뢰한계입니다 (n≥10 정규 1.645, n 2~9 t분포)</div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><b>차압 구배</b><span>GMP Annex 1 기준 10~15Pa</span></div>
+        <div class="dpbox">
+          <div class="dpzone"><small>청정실</small><b id="dpRoomTxt">—</b></div>
+          <div class="dparrow" id="dpArrow">→<b id="dpDiff">—</b></div>
+          <div class="dpzone"><small>인접 구역</small><b id="dpAdjTxt">—</b></div>
+        </div>
+        <div class="tag-note" id="dpNote">—</div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><b>판정 사유</b><span id="issueCount">—</span></div>
+        <div class="issues" id="issues"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><b>개선안</b><span>목표 ACH까지</span></div>
+        <table>
+          <tbody id="fixBody"></tbody>
+        </table>
+        <div class="tag-note">FFU 풍량은 필터 막힘·정압 변동 전 값입니다. 실제 선정은 여유율 10~20%를 더합니다</div>
+      </div>
+
+      <div class="sec print-hide">
+        <div class="sec-head"><b>민감도 · FFU 대수</b><span>현재 대수의 0.7~1.6배</span></div>
+        <table class="sens">
+          <thead><tr><th>FFU 대수</th><th>ACH</th><th>100:1 회복</th><th>총 풍량</th></tr></thead>
+          <tbody id="sensBody"></tbody>
+        </table>
+      </div>
+
+      <div class="sec ract">
+        <button class="btn btn-ghost" id="copyBtn" type="button">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>
+          요약 복사
+        </button>
+        <button class="btn btn-ghost" id="printBtn" type="button">
+          <svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+          인쇄·PDF
+        </button>
+        <button class="btn btn-ghost" id="csvBtn" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          검증 기록 CSV
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><b>CleanClass Validator</b> · 계산 보조 도구입니다. 공인 시험기관의 측정 성적서와 설비 도면, 밸리데이션 계획서를 대신하지 않습니다</p>
+    <p>입자 한도는 ISO 14644-1:2015 Table 1, 차압 기준은 GMP Annex 1을 따릅니다. ACH 권장 하한은 업계 설계 관행 참고치이며 규격 값이 아닙니다</p>
+    <p style="margin-top:10px;color:#8ba3ad">제작 문의 · kmong.com/gig/893254</p>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = window.CLEANCLASS;
+  var LS = 'cleanclass-validator:v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var current = null;
+
+  function pct(n) { return G.fmt(n, 1); }
+
+  /* 프리셋 버튼 */
+  var pills = $('presets');
+  G.PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill';
+    b.setAttribute('aria-pressed', p.id === 'aseptic' ? 'true' : 'false');
+    b.dataset.preset = p.id;
+    b.innerHTML = p.label + '<small>' + p.sub + '</small>';
+    b.addEventListener('click', function () {
+      setInputs(p.v);
+      markPreset(p.id);
+      $('stamp').textContent = '기준 조건 · ' + p.label;
+      calc();
+    });
+    pills.appendChild(b);
+  });
+  function markPreset(id) {
+    Array.prototype.forEach.call(pills.children, function (b) {
+      b.setAttribute('aria-pressed', b.dataset.preset === id ? 'true' : 'false');
+    });
+  }
+  function clearPreset() {
+    Array.prototype.forEach.call(pills.children, function (b) { b.setAttribute('aria-pressed', 'false'); });
+  }
+
+  function setInputs(v) {
+    G.KEYS.forEach(function (k) {
+      var el = $('in-' + k);
+      if (el && v[k] != null) el.value = String(v[k]);
+    });
+    notes();
+  }
+  function readInputs() {
+    var o = {};
+    G.KEYS.forEach(function (k) {
+      var el = $('in-' + k);
+      o[k] = el ? el.value : '';
+    });
+    return o;
+  }
+  function notes() {
+    var w = G.num($('in-w').value, 0), d = G.num($('in-d').value, 0), h = G.num($('in-h').value, 0);
+    $('volNote').textContent = '바닥 ' + G.fmt(w * d, 1) + '㎡ · 체적 ' + G.fmt(w * d * h, 1) + 'm³';
+    var c = G.num($('in-ffuCount').value, 0), f = G.num($('in-ffuFlow').value, 0);
+    $('flowNote').textContent = '총 풍량 ' + G.fmt(c * f, 0) + ' m³/h';
+  }
+
+  var t = null;
+  function schedule() {
+    clearTimeout(t);
+    t = setTimeout(calc, 200);
+  }
+
+  function calc() {
+    var res = G.compute(readInputs());
+    current = res;
+    render(res);
+  }
+
+  function render(res) {
+    if (!res.ok) {
+      $('vbadge').className = 'vbadge v-none';
+      $('vbadgeText').textContent = '입력 오류';
+      $('vhead').textContent = '값을 확인하세요';
+      $('vdesc').textContent = res.errors.join(' · ');
+      $('vquick').innerHTML = '';
+      ['ach', 'flow', 'rec', 'achieved', 'dp', 'loc'].forEach(function (k) {
+        var c = $('k-' + k);
+        c.className = 'mcell';
+        c.querySelector('b').innerHTML = '—<i>' + unit(k) + '</i>';
+        var em = c.querySelector('em'); if (em) em.textContent = '';
+      });
+      $('issues').innerHTML = '';
+      $('partBody').innerHTML = '';
+      $('sensBody').innerHTML = '';
+      $('fixBody').innerHTML = '';
+      $('heroAch').innerHTML = '—<i>ACH</i>';
+      $('heroClass').innerHTML = '—<i>ISO</i>';
+      $('heroDp').innerHTML = '—<i>Pa</i>';
+      return;
+    }
+    var v = res.input, r = res.values;
+
+    $('vbadge').className = 'vbadge ' + ({ pass: 'v-pass', warn: 'v-warn', fail: 'v-fail' })[res.level];
+    $('vbadgeText').textContent = res.levelText;
+    var head = {
+      pass: '이 조건이면 ISO ' + v.targetIso + '를 만족합니다',
+      warn: 'ISO ' + v.targetIso + '는 되지만 근거가 약합니다',
+      fail: '이 조건으로는 ISO ' + v.targetIso + '를 증명할 수 없습니다'
+    }[res.level];
+    $('vhead').textContent = head;
+    $('vdesc').textContent = 'ACH ' + G.fmt(r.ach, 1) + '회/h · 0.5µm UCL ' + (r.s05.n ? G.fmt(r.s05.ucl, 0) : '—') +
+      ' · 5µm UCL ' + (r.s5.n ? G.fmt(r.s5.ucl, 0) : '—') + ' · 차압 ' + G.fmt(r.dp, 0) + 'Pa';
+    var q = [
+      ['달성', r.achieved == null ? '—' : (r.achieved > 9 ? 'ISO 9 초과' : 'ISO ' + r.achieved)],
+      ['회복', G.fmt(r.recMin, 1) + '분'],
+      ['위치', Math.max(r.s05.n, r.s5.n) + '/' + r.locations + '곳']
+    ];
+    if (r.extraFfu > 0) q.push(['추가 FFU', '+' + G.fmt(r.extraFfu, 0) + '대']);
+    $('vquick').innerHTML = q.map(function (x) { return '<span class="qchip">' + x[0] + ' <b>' + x[1] + '</b></span>'; }).join('');
+
+    var achCls = r.ach < r.needAch ? 'bad' : (r.ach > r.targetAch * 3 ? 'warn' : 'good');
+    kpi('ach', G.fmt(r.ach, 1), 'ACH', '목표 ' + G.fmt(v.targetAch, 0) + ' · 하한 ' + G.fmt(r.needAch, 0), achCls);
+    kpi('flow', G.fmt(r.totalFlow, 0), 'm³/h', G.fmt(v.ffuCount, 0) + '대 × ' + G.fmt(v.ffuFlow, 0), '');
+    var recCls = r.recMin > (v.targetIso <= 6 ? 15 : 30) ? 'bad' : 'good';
+    kpi('rec', G.fmt(r.recMin, 1), '분', '10:1 ' + G.fmt(r.rec10, 1) + '분', recCls);
+    var achCls2 = r.achieved == null ? '' : (r.achieved <= v.targetIso ? 'good' : 'bad');
+    kpi('achieved', r.achieved == null ? '—' : (r.achieved > 9 ? '초과' : String(r.achieved)), 'ISO', '목표 ' + v.targetIso, achCls2);
+    var dpCls = r.dp < 10 ? 'bad' : (v.targetIso <= 5 && r.dp < 15 ? 'warn' : 'good');
+    kpi('dp', G.fmt(r.dp, 1), 'Pa', '청정 ' + G.fmt(v.dpRoom, 0) + ' − 인접 ' + G.fmt(v.dpAdjacent, 0), dpCls);
+    var locCls = Math.max(r.s05.n, r.s5.n) < r.locations ? 'warn' : 'good';
+    kpi('loc', String(Math.max(r.s05.n, r.s5.n)), '곳', '최소 ' + r.locations + '곳', locCls);
+
+    /* ACH 막대 */
+    var top = Math.max(r.ach, v.targetAch, r.needAch, 1) * 1.15;
+    $('achFill').style.width = Math.min(100, r.ach / top * 100) + '%';
+    $('achVal').textContent = G.fmt(r.ach, 1);
+    $('achRow').className = 'brow ach' + (r.ach < r.needAch ? ' fail' : '');
+    $('achMarker').innerHTML = '<i style="left:' + Math.min(100, v.targetAch / top * 100) + '%"></i>';
+    $('achNote').textContent = '목표 ' + G.fmt(v.targetAch, 0) + ' ACH · 참고 하한 ' + G.fmt(r.needAch, 0);
+    $('achGap').textContent = r.extraFlow > 0
+      ? '목표까지 ' + G.fmt(r.extraFlow, 0) + 'm³/h 부족 — FFU ' + G.fmt(r.extraFfu, 0) + '대 추가 또는 풍량 상향'
+      : '목표를 ' + G.fmt(r.totalFlow - r.needFlow, 0) + 'm³/h 초과합니다 (목표 ' + G.fmt(r.needFlow, 0) + 'm³/h)';
+
+    /* 입자 표 */
+    var rows = [
+      { name: '≥0.5µm', st: r.s05, lim: r.lim05, vals: r.p05 },
+      { name: '≥5.0µm', st: r.s5, lim: r.lim5, vals: r.p5 }
+    ];
+    $('partBody').innerHTML = rows.map(function (row) {
+      var st = row.st;
+      if (!st.n) return '<tr><td>' + row.name + '</td><td>—</td><td>—</td><td>' + (row.lim == null ? '없음' : G.fmt(row.lim, 0)) + '</td><td>—</td><td><span class="chip na">미입력</span></td></tr>';
+      if (row.lim == null) return '<tr><td>' + row.name + '</td><td>' + G.fmt(st.mean, 0) + '</td><td>' + G.fmt(st.ucl, 0) + '</td><td>없음</td><td>—</td><td><span class="chip na">규격 외</span></td></tr>';
+      var over = row.vals.filter(function (x) { return x > row.lim; }).length;
+      var ok = st.ucl <= row.lim && over === 0;
+      return '<tr><td>' + row.name + '</td><td>' + G.fmt(st.mean, 0) + '</td><td>' + G.fmt(st.ucl, 0) + '</td><td>' + G.fmt(row.lim, 0) + '</td><td>' + (over ? over + '곳' : '0') + '</td><td><span class="chip ' + (ok ? 'ok' : 'no') + '">' + (ok ? '통과' : '초과') + '</span></td></tr>';
+    }).join('');
+    $('partNote').textContent = '목표 ISO ' + v.targetIso + ' · 측정 ' + Math.max(r.s05.n, r.s5.n) + '곳';
+
+    /* 차압 */
+    $('dpRoomTxt').textContent = G.fmt(v.dpRoom, 1) + ' Pa';
+    $('dpAdjTxt').textContent = G.fmt(v.dpAdjacent, 1) + ' Pa';
+    $('dpDiff').textContent = (r.dp > 0 ? '+' : '') + G.fmt(r.dp, 1) + ' Pa';
+    $('dpArrow').className = 'dparrow' + (r.dp < 10 ? ' bad' : (v.targetIso <= 5 && r.dp < 15 ? ' warn' : ''));
+    $('dpNote').textContent = r.dp < 0
+      ? '차압 역류 — 공기가 인접 구역에서 청정실로 거꾸로 들어옵니다'
+      : (r.dp < 10 ? '구역 사이 10Pa 이상이 필요합니다'
+        : (v.targetIso <= 5 && r.dp < 15 ? 'ISO 5 이하는 15Pa 이상을 권고합니다' : '구배 방향과 크기가 기준 안에 있습니다'));
+
+    /* 사유 */
+    $('issues').innerHTML = res.issues.map(function (i) {
+      return '<div class="issue ' + i.level + '"><span class="dot"></span><div><b>' + i.title + '</b><p>' + i.detail + '</p></div></div>';
+    }).join('');
+    $('issueCount').textContent = res.issues.length + '건';
+
+    /* 개선안 */
+    var add = [];
+    add.push(row2('목표 ACH 풍량', G.fmt(r.needFlow, 0) + ' m³/h', '현재 ' + G.fmt(r.totalFlow, 0)));
+    add.push(row2('추가 필요 풍량', G.fmt(r.extraFlow, 0) + ' m³/h', r.extraFlow > 0 ? '부족' : '충족'));
+    add.push(row2('추가 FFU', '+ ' + G.fmt(r.extraFfu, 0) + ' 대', G.fmt(v.ffuFlow, 0) + ' m³/h 기준'));
+    add.push(row2('FFU 1대당 면적', G.fmt(r.ffuCover, 2) + ' ㎡', '커버리지 참고'));
+    add.push(row2('필요 측정 위치', r.locations + ' 곳', '입력 ' + Math.max(r.s05.n, r.s5.n) + '곳'));
+    $('fixBody').innerHTML = add.join('');
+
+    /* 민감도 */
+    $('sensBody').innerHTML = res.sensitivity.map(function (s) {
+      var cur = Math.abs(s.ffuCount - v.ffuCount) <= 1 ? ' class="cur"' : '';
+      return '<tr' + cur + '><td>' + G.fmt(s.ffuCount, 0) + ' 대</td><td class="hi">' + G.fmt(s.ach, 1) + '</td><td>' +
+        G.fmt(s.recMin, 1) + '분</td><td>' + G.fmt(s.totalFlow, 0) + ' m³/h</td></tr>';
+    }).join('');
+
+    $('heroAch').innerHTML = G.fmt(r.ach, 1) + '<i>ACH</i>';
+    $('heroClass').innerHTML = (r.achieved == null ? '—' : (r.achieved > 9 ? '9+' : r.achieved)) + '<i>ISO</i>';
+    $('heroDp').innerHTML = G.fmt(r.dp, 0) + '<i>Pa</i>';
+
+    var nm = $('projName').value.trim() || '클린룸';
+    $('printName').textContent = nm + ' 등급 검증 결과';
+    $('printMeta').textContent = nm + ' · ' + res.levelText + ' · 목표 ISO ' + v.targetIso + ' · ACH ' + G.fmt(r.ach, 1) +
+      ' · ' + new Date().toLocaleDateString('ko-KR');
+  }
+
+  function unit(k) {
+    return { ach: 'ACH', flow: 'm³/h', rec: '분', achieved: 'ISO', dp: 'Pa', loc: '곳' }[k];
+  }
+  function kpi(k, val, u, sub, cls) {
+    var c = $('k-' + k);
+    c.className = 'mcell' + (cls ? ' ' + cls : '');
+    c.querySelector('b').innerHTML = val + '<i>' + u + '</i>';
+    var em = c.querySelector('em');
+    if (em) em.textContent = sub || '';
+  }
+  function row2(label, value, sub) {
+    return '<tr><td>' + label + '<br><span style="font-size:10.5px;color:#6a8391">' + sub + '</span></td><td class="hi">' + value + '</td></tr>';
+  }
+
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('on'); }, 1900);
+  }
+
+  /* 이벤트 */
+  G.KEYS.forEach(function (k) {
+    var el = $('in-' + k);
+    if (!el) return;
+    var ev = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, function () {
+      notes();
+      if (G.TEXT_KEYS.indexOf(k) < 0 && k !== 'targetIso' && k !== 'targetAch' && k !== 'recoveryRatio') {
+        /* 치수·풍량 변경은 프리셋에서 벗어난다 */
+      }
+      clearPreset();
+      $('stamp').textContent = '직접 입력';
+      schedule();
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && el.tagName !== 'TEXTAREA') { e.preventDefault(); calc(); } });
+  });
+  $('projName').addEventListener('input', function () { if (current && current.ok) render(current); });
+  $('calcBtn').addEventListener('click', function () { calc(); toast('계산했습니다'); });
+  $('resetBtn').addEventListener('click', function () {
+    setInputs(G.DEFAULTS); markPreset('aseptic'); $('stamp').textContent = '기준 조건 · 무균 충전실'; calc(); toast('기준 조건으로 되돌렸습니다');
+  });
+  $('saveBtn').addEventListener('click', function () {
+    try {
+      localStorage.setItem(LS, JSON.stringify({ v: readInputs(), name: $('projName').value, stamp: $('stamp').textContent }));
+      toast('이 브라우저에 저장했습니다');
+    } catch (e) { toast('저장 공간을 쓸 수 없습니다'); }
+  });
+  $('loadBtn').addEventListener('click', function () {
+    var raw = null;
+    try { raw = localStorage.getItem(LS); } catch (e) { raw = null; }
+    if (!raw) { toast('저장된 조건이 없습니다'); return; }
+    try {
+      var d = JSON.parse(raw);
+      setInputs(d.v || {});
+      $('projName').value = d.name || '';
+      $('stamp').textContent = d.stamp || '불러온 조건';
+      clearPreset();
+      calc();
+      toast('불러왔습니다');
+    } catch (e) { toast('저장된 조건을 읽지 못했습니다'); }
+  });
+  $('copyBtn').addEventListener('click', function () {
+    if (!current || !current.ok) { toast('먼저 계산하세요'); return; }
+    var name = $('projName').value.trim();
+    var text = (name ? '[' + name + ']\n' : '') + G.summary(current);
+    var done = function () { toast('요약을 복사했습니다'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else fallback(text, done);
+  });
+  function fallback(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('복사가 막혔습니다'); }
+    document.body.removeChild(ta);
+  }
+  $('printBtn').addEventListener('click', function () { window.print(); });
+  $('csvBtn').addEventListener('click', function () {
+    if (!current || !current.ok) { toast('먼저 계산하세요'); return; }
+    var r = current.values, v = current.input;
+    var rows = [
+      ['항목', '값', '단위'],
+      ['판정', current.levelText, ''],
+      ['목표 등급', 'ISO ' + v.targetIso, ''],
+      ['달성 등급', r.achieved == null ? '' : (r.achieved > 9 ? 'ISO 9 초과' : 'ISO ' + r.achieved), ''],
+      ['바닥 면적', G.fmt(r.area, 2), '㎡'],
+      ['체적', G.fmt(r.volume, 2), 'm³'],
+      ['FFU 대수', G.fmt(v.ffuCount, 0), '대'],
+      ['개당 풍량', G.fmt(v.ffuFlow, 0), 'm³/h'],
+      ['총 급기량', G.fmt(r.totalFlow, 0), 'm³/h'],
+      ['환기 회수', G.fmt(r.ach, 1), 'ACH'],
+      ['목표 ACH', G.fmt(v.targetAch, 0), 'ACH'],
+      ['참고 하한 ACH', G.fmt(r.needAch, 0), 'ACH'],
+      ['100:1 회복시간', G.fmt(r.recMin, 2), '분'],
+      ['10:1 회복시간', G.fmt(r.rec10, 2), '분'],
+      ['0.5µm 평균', r.s05.n ? G.fmt(r.s05.mean, 0) : '', '개/m³'],
+      ['0.5µm 95% UCL', r.s05.n ? G.fmt(r.s05.ucl, 0) : '', '개/m³'],
+      ['0.5µm 한도', r.lim05 == null ? '' : G.fmt(r.lim05, 0), '개/m³'],
+      ['5.0µm 평균', r.s5.n ? G.fmt(r.s5.mean, 0) : '', '개/m³'],
+      ['5.0µm 95% UCL', r.s5.n ? G.fmt(r.s5.ucl, 0) : '', '개/m³'],
+      ['5.0µm 한도', r.lim5 == null ? '' : G.fmt(r.lim5, 0), '개/m³'],
+      ['측정 위치', String(Math.max(r.s05.n, r.s5.n)), '곳'],
+      ['필요 측정 위치', String(r.locations), '곳'],
+      ['청정실 차압', G.fmt(v.dpRoom, 1), 'Pa'],
+      ['인접 구역 차압', G.fmt(v.dpAdjacent, 1), 'Pa'],
+      ['차압 차이', G.fmt(r.dp, 1), 'Pa'],
+      ['목표 ACH 풍량', G.fmt(r.needFlow, 0), 'm³/h'],
+      ['추가 필요 풍량', G.fmt(r.extraFlow, 0), 'm³/h'],
+      ['추가 FFU', G.fmt(r.extraFfu, 0), '대']
+    ];
+    var csv = rows.map(function (x) {
+      return x.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    var now = new Date();
+    var today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+    a.href = URL.createObjectURL(blob);
+    a.download = 'CleanClass_클린룸검증_' + today + '.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    toast('검증 기록 CSV를 내려받았습니다');
+  });
+
+  notes();
+  calc();
+})();
+</script>
+</body>
+</html>
