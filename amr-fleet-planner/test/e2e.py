@@ -75,7 +75,9 @@ try:
         ok("프리셋 표시 갱신", "이커머스" in page.inner_text("#stamp"), page.inner_text("#stamp"))
         page.click('#presets .pill[data-preset="cold"]')
         page.wait_for_timeout(300)
-        ok("콜드체인 프리셋 계산", fleet_text(page) == "15대", fleet_text(page))
+        # 콜드체인 조건(2,000라인·1.0m/s·0.35m/s²·60m·도킹 90초·혼잡 1.3·목표가동률 80%)에서
+        # 임무주기 280.4초 → 피크 필요 14대가 정답. 예전에 3PL 값(15)을 그대로 적어 둔 기대값이 틀렸음
+        ok("콜드체인 프리셋 계산", fleet_text(page) == "14대", fleet_text(page))
 
         # 값 변경 → 자동 재계산
         page.click('#presets .pill[data-preset="3pl"]')
@@ -155,6 +157,42 @@ try:
         ok("모바일 필요 대수", fleet_text(mob) == "15대", fleet_text(mob))
         mob.screenshot(path=os.path.join(SHOT, "04-mobile.png"), full_page=True)
         ok("모바일 콘솔 에러 0", len(merr) == 0, merr[:2])
+
+        # 모바일: 화면 밖으로 삐져나온 요소 0
+        spill = mob.evaluate("""() => {
+            const w = window.innerWidth;
+            return Array.from(document.querySelectorAll('body *')).filter(el => {
+                const r = el.getBoundingClientRect();
+                const s = getComputedStyle(el);
+                if (s.position === 'fixed' || r.width === 0 || r.height === 0) return false;
+                return r.right > w + 1 || r.left < -1;
+            }).slice(0, 5).map(el => el.tagName + '.' + (el.className || '') + ' ' + Math.round(el.getBoundingClientRect().right));
+        }""")
+        ok("모바일 삐져나온 요소 0", len(spill) == 0, spill)
+
+        # 모바일: 하단 3버튼 한 줄에 들어오고 누를 만한 크기(높이 40px 이상)
+        acts = mob.evaluate("""() => Array.from(document.querySelectorAll('.ract .btn')).map(b => {
+            const r = b.getBoundingClientRect();
+            return {t: b.innerText.trim(), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(r.right)};
+        })""")
+        ok("모바일 버튼 3종 존재", [a["t"] for a in acts] == ["요약 복사", "인쇄·PDF", "계산서 CSV"], acts)
+        ok("모바일 버튼 높이 40px 이상", all(a["h"] >= 40 for a in acts), acts)
+        ok("모바일 버튼 화면 안", all(a["r"] <= 391 for a in acts), acts)
+
+        # 모바일: 입력칸 글자 16px 이상(iOS 자동 확대 방지)
+        fs = mob.evaluate("() => Math.min(...Array.from(document.querySelectorAll('input')).map(el => parseFloat(getComputedStyle(el).fontSize)))")
+        ok("모바일 입력 글자 16px 이상", fs >= 16, fs)
+
+        # 모바일: 요약 복사 버튼이 실제로 동작하고 클립보드에 핵심 값이 들어감
+        mob.fill("#projName", "광주 B물류 모바일")
+        mob.wait_for_timeout(200)
+        mob.click("#copyBtn")
+        mob.wait_for_timeout(400)
+        mclip = mob.evaluate("navigator.clipboard.readText()")
+        ok("모바일 복사 프로젝트명", "광주 B물류 모바일" in mclip, mclip[:60])
+        ok("모바일 복사 필요 대수", "필요 AMR: 15대" in mclip, mclip[:120])
+        ok("모바일 복사 안내 토스트", "복사했습니다" in mob.inner_text("#toast"), mob.inner_text("#toast"))
+        mob.screenshot(path=os.path.join(SHOT, "05-mobile-copied.png"), full_page=True)
 
         ok("데스크톱 콘솔 에러 0", len(errors) == 0, errors[:3])
         browser.close()

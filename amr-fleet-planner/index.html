@@ -195,6 +195,12 @@ footer b{color:var(--ink2)}
   .vbadge b{font-size:18px}
   .panel-body{padding:13px 14px 15px}
   .sec{padding:12px}
+  /* 하단 3버튼: 모바일에서 34px 높이로 손가락에 작고 줄 끝이 비어 있던 문제 → 44px 터치 영역 + 한 줄 꽉 채움 */
+  .ract{gap:6px;flex-wrap:nowrap}
+  .ract .btn{flex:1 1 0;min-width:0;min-height:44px;padding:9px 5px;font-size:12px;white-space:nowrap}
+  .ract .btn svg{width:15px;height:15px;flex:0 0 auto}
+  /* 입력칸 글자가 13.5px라 아이폰 사파리에서 칸을 누를 때마다 화면이 확대되던 문제 → 16px */
+  input[type=text],input[type=number]{font-size:16px;padding:9px 10px}
 }
 @media print{
   body{background:#fff;font-size:10.5px;line-height:1.5}
