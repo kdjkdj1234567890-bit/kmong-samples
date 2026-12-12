@@ -44,6 +44,12 @@ python3 test/e2e.py                    # 화면·판정·복사·저장·CSV·�
 
 `test/e2e.py`는 Playwright(Chromium)가 필요하다. 브라우저를 띄울 수 없는 환경에서는 실행되지 않으니, 배포 주소를 실제 브라우저로 열어 확인한다
 
+리눅스 샌드박스에서 `chrome-headless-shell: error while loading shared libraries: libnspr4.so`로 죽으면, 저장소에 들어 있는 라이브러리 경로를 물려서 실행한다
+
+```bash
+LD_LIBRARY_PATH=/workspace/.local/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH python3 test/e2e.py
+```
+
 ## 파일
 
 ```
