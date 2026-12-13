@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC Cool Sizer — 데이터센터 액체냉각·전력 용량 산정기</title>
+<meta name="description" content="랙 열밀도와 냉각 방식, 액체 ΔT를 넣으면 필요 유량·CDU 대수·냉동톤·시설 전력·PUE·WUE·수전 용량을 계산하고 결로·유속·열밀도 판정까지 내는 도구 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#101c26; --ink2:#33495a; --mut:#69808f; --line:#d9e3ec; --line2:#edf3f8;
+  --paper:#f2f5f9; --white:#fff;
+  --navy:#0a1522; --navy2:#0f2a3f;
+  --accent:#1668a8; --accent2:#0c4772; --accent-soft:#e6f0f8;
+  --copper:#a8622a; --copper-soft:#fbf1e5;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#96600a; --warn-soft:#fff4de; --bad:#ad241d; --bad-soft:#fdebea;
+  --radius:16px; --shadow:0 18px 44px rgba(9,25,38,.08); --shadow-sm:0 2px 10px rgba(9,25,38,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1220px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c4d5e2;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#2a8bd0,#0c4772);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(22,104,168,.4)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8ba7ba;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#a8d8f5;background:rgba(22,104,168,.2);border:1px solid rgba(22,104,168,.45);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#4fb3ea;box-shadow:0 0 0 3px rgba(79,179,234,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#0a1522;background:#e9b96a;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#0b2133 62%,#0f2f44 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:36px 36px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-160px;top:-200px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(22,104,168,.35),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#a8d8f5;border:1px solid rgba(168,216,245,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:#7cc7f0;box-shadow:inset 0 -.3em 0 rgba(124,199,240,.16)}
+.hero p{margin:0;color:#9fbccd;font-size:14.5px;max-width:690px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:20px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero-side span{font-size:11.5px;color:#8aa6b8;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#a8d8f5;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,438px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b9cfdf;background:#f8fbfd}
+.pill.on{background:var(--accent-soft);border-color:#a9cde6;color:var(--accent2)}
+.rack-head, .rack-row{display:grid;grid-template-columns:minmax(0,1.35fr) 66px 74px 122px 32px;gap:6px;align-items:end}
+.rack-head{padding:0 2px 5px;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--mut)}
+.rack-row{background:#f8fbfd;border:1px solid var(--line2);border-radius:10px;padding:7px 8px;margin-bottom:6px}
+.rack-row .fl{display:none}
+.rack-rows{max-height:none}
+.rack-del{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:36px;color:var(--mut);font-size:15px;line-height:1;display:grid;place-items:center}
+.rack-del:hover{color:var(--bad);border-color:#e9bdb9}
+.rack-add{margin-top:2px;border:1px dashed #b6cddc;background:#f8fbfd;color:var(--accent2);border-radius:10px;padding:11px 12px;font-size:12.5px;font-weight:700;width:100%;min-height:44px}
+.rack-add:hover{background:var(--accent-soft)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.field{display:block;margin-bottom:9px}
+.field>span{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px;letter-spacing:.01em}
+input[type=text],input[type=number],select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus{outline:2px solid #b7d8ef;outline-offset:1px;border-color:#8dbcdd}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%2369808f' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.sep{margin:14px 0 10px;padding-top:12px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--mut);display:flex;align-items:center;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0}
+.sub{margin:4px 0 8px;font-size:11.5px;color:var(--mut)}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:hover{background:#f5f9fc;border-color:#b9cfdf}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.btn kbd{font-family:inherit;font-size:10px;opacity:.7}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.vbadge{width:58px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:13px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#d4463c,#8f1a14)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict span{display:block;font-size:12.5px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:16px;flex:none;text-align:right}
+.vstat div b{font-size:15px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:20px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#f7fbfe,#eef6fc);border-color:#c9dfef}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+th,td{text-align:right;padding:8px 9px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfdff}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:96px}
+tbody tr:hover td{background:#f9fcfe}
+tr.sel td{background:var(--accent-soft)}
+td b{font-weight:800}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.mut{background:#eef3f7;color:var(--ink2)}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr);gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfdff}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#d4463c}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+
+/* suggestions */
+.sug-list{display:grid;gap:7px}
+.sug-list>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:start;padding:9px 11px;border-radius:10px;background:linear-gradient(180deg,#f8fbfe,#f2f8fd);border:1px solid #dbe9f4}
+.sug-list b{font-size:11px;font-weight:800;color:var(--accent2);background:#fff;border:1px solid #cbe0ef;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.sug-list p{margin:0;font-size:12.5px;line-height:1.5}
+
+.foot-note{font-size:11.5px;color:var(--mut);margin-top:12px;line-height:1.6}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);background:#0a1522;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+
+/* print */
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11px}
+  .top,.hero,.presets,.actions,.inputs-panel,.sug,.print-hide,.toast{display:none!important}
+  .grid{display:block}
+  .panel{box-shadow:none;border-color:#cfd9e2;break-inside:avoid}
+  .print-head{display:block;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid #0a1522}
+  .print-head h1{margin:0;font-size:17px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:10.5px;color:#4a5d6b}
+  .kpis{grid-template-columns:repeat(5,1fr)}
+  .kpi{box-shadow:none}
+  table{min-width:0;font-size:10px}
+  .finds li{padding:6px 8px}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+}
+@media(max-width:560px){
+  body{font-size:15px}
+  .brand>span:not(.mark)>span{display:none}
+  .brand b{font-size:15.5px}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:18px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .rack-head{display:none}
+  .rack-row{grid-template-columns:1fr 1fr 1.15fr 38px;gap:7px;padding:9px 9px 10px}
+  .rack-row .rname{grid-column:1/-1}
+  .rack-row .fl{display:block;font-size:10px;color:var(--mut);font-weight:700;margin-bottom:2px}
+  .rack-del{width:38px;height:44px}
+  .row3{grid-template-columns:1fr 1fr}
+  .vstat{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi b{font-size:18px}
+  .verdict{padding:12px 13px;gap:11px}
+  .vbadge{width:52px;height:46px;border-radius:13px;font-size:12px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],select{min-height:46px}
+  table{min-width:480px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c3.4 4.2 5.5 6.9 5.5 9.6A5.5 5.5 0 0 1 12 18a5.5 5.5 0 0 1-5.5-5.4C6.5 9.9 8.6 7.2 12 3Z"/><path d="M9.2 12.6c0 1.6 1.2 2.8 2.8 2.8"/></svg></span>
+      <span><b>DC Cool Sizer</b><span>액체냉각·전력 용량 산정기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">DATA CENTER · LIQUID COOLING · POWER</span>
+      <h1>랙 발열에서 <em>CDU·유량·PUE</em>까지<br>한 화면에서 산정</h1>
+      <p>랙 열밀도와 냉각 방식, 액체 ΔT와 수온을 넣으면 필요 유량, CDU 대수와 예비 구성, 냉동톤, 시설 전력·수전 용량, PUE·WUE, 배관 유속과 결로 위험을 판정합니다. 서버·유료 API 없이 브라우저에서만 계산합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-rack">10<i>대</i></b><span>랙</span></div>
+      <div><b id="h-it">336<i>kW</i></b><span>IT 부하</span></div>
+      <div><b id="h-flow">690<i>L/min</i></b><span>필요 유량</span></div>
+      <div><b id="h-pue">1.26</b><span>PUE</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>랙 구성</h2>
+          <span class="hint">행마다 냉각 방식<br>회수율이 정해집니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <div class="rack-head"><span>랙 이름</span><span>대수</span><span>kW/대</span><span>냉각 방식</span><span></span></div>
+          <div id="rackRows" class="rack-rows"></div>
+          <button class="rack-add" id="addRack" type="button">+ 랙 종류 추가</button>
+          <p class="sub">D2C는 서버 열의 75%, 침지는 95%를 액체가 회수하고 나머지는 공랭으로 남깁니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>액체·실내 조건</h2>
+        </div>
+        <div class="panel-body">
+          <div class="row3">
+            <label class="field"><span>액체 ΔT (K)</span><input type="number" id="in-dT" value="5" min="1" max="20" step="0.5" inputmode="decimal"></label>
+            <label class="field"><span>냉각수</span>
+              <select id="in-fluid">
+                <option value="water">물 100%</option>
+                <option value="pg25">글리콜 25%</option>
+                <option value="pg40">글리콜 40%</option>
+              </select>
+            </label>
+            <label class="field"><span>공급 수온 (℃)</span><input type="number" id="in-supply" value="32" min="5" max="60" step="1" inputmode="decimal"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>실내 건구 (℃)</span><input type="number" id="in-roomT" value="27" min="10" max="45" step="0.5" inputmode="decimal"></label>
+            <label class="field"><span>상대습도 (%)</span><input type="number" id="in-roomRH" value="45" min="1" max="100" step="1" inputmode="decimal"></label>
+            <label class="field"><span>배관 호칭경</span>
+              <select id="in-dn"></select>
+            </label>
+          </div>
+          <p class="sub">공급 수온이 실내 이슬점보다 낮으면 배관·매니폴드에 결로가 생깁니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>냉각 설비·전력</h2>
+          <span class="hint">CDU 1대 유량과<br>냉동기 효율</span>
+        </div>
+        <div class="panel-body">
+          <div class="row3">
+            <label class="field"><span>CDU 1대 유량 (L/min)</span><input type="number" id="in-cduFlow" value="1200" min="50" max="8000" step="50" inputmode="numeric"></label>
+            <label class="field"><span>CDU 예비 (N+)</span><input type="number" id="in-cduRed" value="1" min="0" max="4" step="1" inputmode="numeric"></label>
+            <label class="field"><span>냉동기 COP</span><input type="number" id="in-cop" value="5.2" min="1.5" max="12" step="0.1" inputmode="decimal"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>자연냉각 비율 (%)</span><input type="number" id="in-free" value="45" min="0" max="100" step="5" inputmode="numeric"></label>
+            <label class="field"><span>펌프 동력 (%)</span><input type="number" id="in-pump" value="4" min="0" max="20" step="0.5" inputmode="decimal"></label>
+            <label class="field"><span>공랭 팬 (%)</span><input type="number" id="in-fan" value="7" min="0" max="30" step="0.5" inputmode="decimal"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>기타 손실 (%)</span><input type="number" id="in-loss" value="6" min="0" max="30" step="0.5" inputmode="decimal"></label>
+            <label class="field"><span>역률</span><input type="number" id="in-pf" value="0.95" min="0.5" max="1" step="0.01" inputmode="decimal"></label>
+            <label class="field"><span>UPS 여유 (%)</span><input type="number" id="in-ups" value="20" min="0" max="100" step="5" inputmode="numeric"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>냉각탑 방식</span>
+              <select id="in-tower">
+                <option value="wet">증발식 (물 사용)</option>
+                <option value="hybrid">하이브리드</option>
+                <option value="dry">공냉식 (무수)</option>
+              </select>
+            </label>
+            <label class="field"><span>농축배수 COC</span><input type="number" id="in-coc" value="3" min="1.2" max="8" step="0.1" inputmode="decimal"></label>
+            <label class="field"><span>목표 PUE</span><input type="number" id="in-target" value="1.3" min="1" max="3" step="0.01" inputmode="decimal"></label>
+          </div>
+          <div class="actions">
+            <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+            <button class="btn" id="btnReset" type="button">초기화</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict ok print-hide" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">적합</span></div>
+        <div>
+          <b id="vtitle">설계 조건 적합</b>
+          <span id="vsub">결로·유속·열밀도·PUE 기준을 모두 통과했습니다</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-pue">1.26</b><span>PUE</span></div>
+          <div><b id="v-rt">105</b><span>냉동톤</span></div>
+        </div>
+      </div>
+
+      <div class="print-head">
+        <h1>DC Cool Sizer — 액체냉각·전력 용량 산정 결과</h1>
+        <p>판정 <b id="p-verdict">적합</b> · 랙 <span id="p-racks">10</span>대 · IT <span id="p-it">336</span>kW · 필요 유량 <span id="p-flow">690</span>L/min · PUE <span id="p-pue">1.26</span> · WUE <span id="p-wue">2.48</span>L/kWh</p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><span>IT 부하</span><b><span id="k-it">336.0</span><i>kW</i></b><em id="k-it-s">10대</em></div>
+        <div class="kpi"><span>액체 회수</span><b><span id="k-liq">240.0</span><i>kW</i></b><em id="k-liq-s">71%</em></div>
+        <div class="kpi hl"><span>필요 유량</span><b><span id="k-flow">690.1</span><i>L/min</i></b><em id="k-flow-s">11.5 L/s</em></div>
+        <div class="kpi hl"><span>CDU</span><b><span id="k-cdu">2</span><i>대</i></b><em id="k-cdu-s">부하율 28.8%</em></div>
+        <div class="kpi"><span>냉각 부하</span><b><span id="k-rt">105.1</span><i>RT</i></b><em id="k-rt-s">369.6 kW</em></div>
+        <div class="kpi"><span>시설 전력</span><b><span id="k-fac">424.9</span><i>kW</i></b><em id="k-fac-s">냉각 52.4 kW</em></div>
+        <div class="kpi hl"><span>PUE</span><b><span id="k-pue">1.26</span></b><em id="k-pue-s">목표 1.30</em></div>
+        <div class="kpi"><span>WUE</span><b><span id="k-wue">2.48</span><i>L/kWh</i></b><em id="k-wue-s">832 L/h</em></div>
+        <div class="kpi"><span>수전 용량</span><b><span id="k-kva">447.2</span><i>kVA</i></b><em id="k-kva-s">UPS 424.4 kVA</em></div>
+        <div class="kpi"><span>공랭 잔여</span><b><span id="k-air">96.0</span><i>kW</i></b><em id="k-air-s">29%</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>랙별 열밀도·회수율·필요 유량</h2>
+          <span class="hint">밀도 판정은 냉각 방식<br>권장 한계 대비</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>랙</th><th>대수</th><th>kW/대</th><th>방식</th><th>회수율</th><th>액체 kW</th><th>유량</th><th>판정</th></tr></thead>
+              <tbody id="perRackBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">적합·주의·부적합 항목</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+        </div>
+      </div>
+
+      <div class="panel print-hide" id="sugPanel">
+        <div class="panel-head">
+          <h2>바꾸면 달라지는 것</h2>
+          <span class="hint">현재 입력에서<br>한 가지만 조정</span>
+        </div>
+        <div class="panel-body"><div class="sug-list" id="sug"></div></div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>ΔT·회수율 민감도</h2>
+          <span class="hint">유량과 PUE가<br>얼마나 흔들리는지</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap" style="margin-bottom:14px">
+            <table>
+              <thead><tr><th>액체 ΔT</th><th>필요 유량</th><th>CDU</th><th>CDU 부하율</th><th>배관 유속</th></tr></thead>
+              <tbody id="sensBody"></tbody>
+            </table>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>액체 회수율</th><th>액체 kW</th><th>공랭 kW</th><th>필요 유량</th><th>PUE</th></tr></thead>
+              <tbody id="capBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>배관 호칭경별 유속</h2>
+          <span class="hint">권장 0.6~2.5 m/s<br>3.0 초과는 부적합</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>호칭경</th><th>내경</th><th>유속</th><th>판정</th></tr></thead>
+              <tbody id="velBody"></tbody>
+            </table>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btnCopy" type="button">요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnSave" type="button">조건 저장</button>
+            <button class="btn" id="btnLoad" type="button">불러오기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <p class="foot-note"><b>기준</b> 물 20℃ cp 4.186 kJ/kg·K, 냉동톤 3.517 kW, 증발 잠열 2,430 kJ/kg, Magnus 이슬점, ASHRAE 액체냉각 등급 W17~W45<br><b>주의</b> 장비 사양서·배관 손실·동시부하율은 설계 실무 참고치입니다. 최종 용량은 냉동기·CDU 제작사 성능표와 냉각 부하 계산서로 확정해야 합니다</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = window.DCCOOL;
+  var KEY = 'dccool.v1';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var S = { preset: 'ai-train', summary: '', last: null };
+
+  function nf(v, d) {
+    if (!isFinite(v)) return '—';
+    var x = Math.abs(v) >= 1000 ? Math.round(v) : v;
+    return Number(x).toLocaleString('ko-KR', { minimumFractionDigits: d == null ? 0 : d, maximumFractionDigits: d == null ? 0 : d });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  /* ── 랙 행 ── */
+  function rackRow(r) {
+    var row = document.createElement('div');
+    row.className = 'rack-row';
+    row.innerHTML =
+      '<label class="field rname"><span class="fl">랙 이름</span><input type="text" data-f="name" value="' + (r.name || '') + '" placeholder="랙 이름"></label>' +
+      '<label class="field"><span class="fl">대수</span><input type="number" data-f="count" value="' + r.count + '" min="0" max="500" step="1" inputmode="numeric"></label>' +
+      '<label class="field"><span class="fl">kW/대</span><input type="number" data-f="kW" value="' + r.kW + '" min="0" max="400" step="1" inputmode="decimal"></label>' +
+      '<label class="field"><span class="fl">냉각 방식</span><select data-f="type">' +
+        Object.keys(G.RACK_TYPES).map(function (k) {
+          var t = G.RACK_TYPES[k];
+          return '<option value="' + k + '"' + (r.type === k ? ' selected' : '') + '>' + t.label + '</option>';
+        }).join('') +
+      '</select></label>' +
+      '<button class="rack-del" type="button" aria-label="랙 삭제" title="삭제">×</button>';
+    row.querySelector('.rack-del').addEventListener('click', function () {
+      var rows = $$('#rackRows .rack-row');
+      if (rows.length <= 1) { toast('랙은 한 줄 이상 필요합니다'); return; }
+      row.remove();
+      render();
+    });
+    return row;
+  }
+  function fillRacks(racks) {
+    var host = $('#rackRows');
+    host.innerHTML = '';
+    (racks || []).forEach(function (r) { host.appendChild(rackRow(r)); });
+  }
+
+  function fillSelects() {
+    $('#in-dn').innerHTML = G.PIPES.map(function (p) {
+      return '<option value="' + p.dn + '">DN' + p.dn + ' · ' + p.id + 'mm</option>';
+    }).join('');
+    $('#presets').innerHTML = G.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + p.label + '<span>' + p.sub + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+
+  function applyPreset(id) {
+    var p = G.PRESETS.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    S.preset = id;
+    fillRacks(p.v.racks);
+    var map = { deltaT: 'in-dT', fluid: 'in-fluid', supplyTemp: 'in-supply', roomT: 'in-roomT', roomRH: 'in-roomRH',
+      cduFlow: 'in-cduFlow', cduRedundancy: 'in-cduRed', chillerCOP: 'in-cop', freeCooling: 'in-free',
+      pumpFactor: 'in-pump', fanFactor: 'in-fan', lossFactor: 'in-loss', pf: 'in-pf', upsMargin: 'in-ups',
+      towerType: 'in-tower', coc: 'in-coc', targetPUE: 'in-target', dn: 'in-dn', heatMargin: 'in-margin' };
+    Object.keys(map).forEach(function (k) {
+      var el = document.getElementById(map[k]);
+      if (el && p.v[k] != null) el.value = p.v[k];
+    });
+    if (!document.getElementById('in-margin')) { /* 프리셋에 여유율이 없으면 기본 유지 */ }
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+    render();
+  }
+
+  function readInput() {
+    var racks = $$('#rackRows .rack-row').map(function (row) {
+      return {
+        name: row.querySelector('[data-f=name]').value,
+        count: parseFloat(row.querySelector('[data-f=count]').value) || 0,
+        kW: parseFloat(row.querySelector('[data-f=kW]').value) || 0,
+        type: row.querySelector('[data-f=type]').value
+      };
+    });
+    function v(id) { var el = document.getElementById(id); return el.value; }
+    return {
+      racks: racks,
+      deltaT: parseFloat(v('in-dT')), fluid: v('in-fluid'),
+      supplyTemp: parseFloat(v('in-supply')), roomT: parseFloat(v('in-roomT')), roomRH: parseFloat(v('in-roomRH')),
+      dn: parseFloat(v('in-dn')),
+      cduFlow: parseFloat(v('in-cduFlow')), cduRedundancy: parseFloat(v('in-cduRed')),
+      chillerCOP: parseFloat(v('in-cop')), freeCooling: parseFloat(v('in-free')),
+      pumpFactor: parseFloat(v('in-pump')), fanFactor: parseFloat(v('in-fan')), lossFactor: parseFloat(v('in-loss')),
+      pf: parseFloat(v('in-pf')), upsMargin: parseFloat(v('in-ups')),
+      towerType: v('in-tower'), coc: parseFloat(v('in-coc')), targetPUE: parseFloat(v('in-target')),
+      heatMargin: 10
+    };
+  }
+
+  function densityChip(r) {
+    var ty = G.rackType(r.type);
+    if (r.kW > ty.max) return '<span class="chip bad">초과</span>';
+    if (r.kW > ty.warn) return '<span class="chip warn">높음</span>';
+    return '<span class="chip ok">적정</span>';
+  }
+
+  function suggestions(input, res) {
+    var out = [];
+    /* 자연냉각 늘리기 */
+    if (res.pue > res.targetPUE) {
+      var f2 = Math.min(100, (input.freeCooling || 0) + 15);
+      var a = G.compute(Object.assign({}, input, { freeCooling: f2 }));
+      out.push(['냉각', '자연냉각 비율 ' + input.freeCooling + '% → ' + f2 + '%로 올리면 PUE ' + nf(res.pue, 2) + ' → ' + nf(a.pue, 2) + ' (' + nf((res.facilityKW - a.facilityKW), 1) + 'kW 절감)']);
+    }
+    /* 회수율 올리기 */
+    if (res.maxRackKW > 20) {
+      var cap = 85;
+      var rows = input.racks.map(function (r) {
+        var t = G.rackType(r.type);
+        return Object.assign({}, r, { capture: t.id === 'imm' ? 95 : cap });
+      });
+      var b = G.compute(Object.assign({}, input, { racks: rows }));
+      if (b.liquidKW > res.liquidKW + 1) {
+        out.push(['회수율', 'D2C 회수율 75% → ' + cap + '%로 올리면 공랭 잔여 ' + nf(res.airKW, 0) + ' → ' + nf(b.airKW, 0) + 'kW, PUE ' + nf(res.pue, 2) + ' → ' + nf(b.pue, 2)]);
+      }
+    }
+    /* 배관 키우기 */
+    if (res.velocity > 2.5 && res.minDn > res.dn) {
+      var c = G.compute(Object.assign({}, input, { dn: res.minDn }));
+      out.push(['배관', 'DN' + res.dn + ' → DN' + res.minDn + '로 키우면 유속 ' + nf(res.velocity, 2) + ' → ' + nf(c.velocity, 2) + ' m/s']);
+    }
+    /* CDU 용량 조정 */
+    if (res.cduCount > 0 && res.cduLoadPct < 25) {
+      out.push(['CDU', 'CDU 1대 용량을 ' + nf(input.cduFlow, 0) + ' → ' + nf(Math.max(200, Math.ceil(res.flowLpm / res.cduCount / 50) * 50), 0) + 'L/min로 낮추면 저부하 운전을 피할 수 있습니다']);
+    }
+    if (res.cduCount > 0 && res.cduLoadPct > 90) {
+      out.push(['CDU', 'CDU 대수를 1대 늘리면 부하율 ' + nf(res.cduLoadPct, 1) + '% → ' + nf((res.flowLpm / ((res.cduCount + 1) * input.cduFlow)) * 100, 1) + '%']);
+    }
+    /* 결로 */
+    if (res.dewMargin < 3) {
+      out.push(['결로', '공급 수온을 ' + nf(res.dewPoint + 4, 0) + '℃ 이상으로 올리거나 매니폴드 단열을 보강해야 합니다 (현재 여유 ' + nf(res.dewMargin, 1) + '℃)']);
+    }
+    /* 물 */
+    if (res.wue > 2.5 && input.towerType === 'wet') {
+      out.push(['물', '냉각탑을 하이브리드로 바꾸면 WUE ' + nf(res.wue, 2) + ' → ' + nf(G.compute(Object.assign({}, input, { towerType: 'hybrid' })).wue, 2) + ' L/kWh']);
+    }
+    if (!out.length) out.push(['유지', '현재 조건에서 손댈 항목이 없습니다. 장비 사양 확정 후 랙별 유량 밸런싱만 확인하세요']);
+    return out.slice(0, 4);
+  }
+
+  function render() {
+    var input = readInput();
+    var res = G.compute(input);
+    var j = G.judge(res);
+    S.last = { input: input, res: res, judge: j };
+
+    /* hero */
+    $('#h-rack').innerHTML = nf(res.rackCount, 0) + '<i>대</i>';
+    $('#h-it').innerHTML = nf(res.itKW, 0) + '<i>kW</i>';
+    $('#h-flow').innerHTML = nf(res.flowLpm, 0) + '<i>L/min</i>';
+    $('#h-pue').textContent = res.pue ? nf(res.pue, 2) : '—';
+
+    /* verdict */
+    var v = $('#verdict');
+    v.className = 'verdict ' + j.level;
+    $('#vbadgeText').textContent = G.LEVEL_LABEL[j.level];
+    var badN = j.findings.filter(function (f) { return f.level === 'bad'; }).length;
+    var warnN = j.findings.filter(function (f) { return f.level === 'warn'; }).length;
+    $('#vtitle').textContent = j.level === 'ok' ? '설계 조건 적합' : (j.level === 'warn' ? '주의 항목 ' + warnN + '건' : '부적합 ' + badN + '건 · 손봐야 함');
+    $('#vsub').textContent = j.level === 'ok'
+      ? '결로·유속·열밀도·PUE 기준을 모두 통과했습니다'
+      : (j.findings.filter(function (f) { return f.level !== 'ok'; })[0] || {}).text || '';
+    $('#v-pue').textContent = res.pue ? nf(res.pue, 2) : '—';
+    $('#v-rt').textContent = nf(res.rt, 1);
+
+    /* print head */
+    $('#p-racks').textContent = nf(res.rackCount, 0);
+    $('#p-it').textContent = nf(res.itKW, 1);
+    $('#p-flow').textContent = nf(res.flowLpm, 0);
+    $('#p-pue').textContent = res.pue ? nf(res.pue, 2) : '—';
+    $('#p-verdict').textContent = G.LEVEL_LABEL[j.level];
+    $('#p-wue').textContent = nf(res.wue, 2);
+
+    /* kpi */
+    $('#k-it').textContent = nf(res.itKW, 1);
+    $('#k-it-s').textContent = nf(res.rackCount, 0) + '대 · 최대 ' + nf(res.maxRackKW, 0) + 'kW';
+    $('#k-liq').textContent = nf(res.liquidKW, 1);
+    $('#k-liq-s').textContent = nf(res.liquidShare, 0) + '% 회수';
+    $('#k-flow').textContent = nf(res.flowLpm, 1);
+    $('#k-flow-s').textContent = nf(res.flowLpm / 60, 1) + ' L/s · 랙당 ' + nf(res.flowPerRack, 0);
+    $('#k-cdu').textContent = nf(res.cduCount, 0);
+    $('#k-cdu-s').textContent = res.cduCount ? ('부하율 ' + nf(res.cduLoadPct, 1) + '% · 예비 ' + res.cduRedundancy) : '액체 냉각 없음';
+    $('#k-rt').textContent = nf(res.rt, 1);
+    $('#k-rt-s').textContent = nf(res.coolingLoadKW, 1) + ' kW';
+    $('#k-fac').textContent = nf(res.facilityKW, 1);
+    $('#k-fac-s').textContent = '냉각 ' + nf(res.coolingPowerKW, 1) + ' kW';
+    $('#k-pue').textContent = res.pue ? nf(res.pue, 2) : '—';
+    $('#k-pue-s').textContent = '목표 ' + nf(res.targetPUE, 2);
+    $('#k-wue').textContent = nf(res.wue, 2);
+    $('#k-wue-s').textContent = nf(res.water.total, 0) + ' L/h';
+    $('#k-kva').textContent = nf(res.facilityKVA, 1);
+    $('#k-kva-s').textContent = 'UPS ' + nf(res.kva, 1) + ' kVA';
+    $('#k-air').textContent = nf(res.airKW, 1);
+    $('#k-air-s').textContent = nf(100 - res.liquidShare, 0) + '% · 팬 ' + nf(res.fanKW, 1) + ' kW';
+    $('#k-pue').closest('.kpi').className = 'kpi' + (res.pue && res.pue > res.targetPUE ? ' warn' : ' hl');
+
+    /* 랙별 표 */
+    $('#perRackBody').innerHTML = res.perRack.map(function (r) {
+      var flow = G.flowLpm(r.liquidKW, res.deltaT, input.fluid);
+      return '<tr><td>' + (r.name || '—') + '</td><td>' + r.count + '</td><td>' + nf(r.kW, 0) + '</td><td>' + r.typeLabel +
+        '</td><td>' + (r.type === 'air' ? '—' : r.capturePct + '%') + '</td><td>' + nf(r.liquidKW, 1) + '</td><td>' +
+        nf(flow, 0) + '</td><td>' + densityChip(r) + '</td></tr>';
+    }).join('') || '<tr><td colspan="8">랙을 추가하세요</td></tr>';
+
+    /* 진단 */
+    $('#finds').innerHTML = j.findings.map(function (f) {
+      return '<li class="' + f.level + '"><span class="dot"></span><div><p>' + f.text + '</p>' + (f.detail ? '<em>' + f.detail + '</em>' : '') + '</div></li>';
+    }).join('');
+
+    /* 개선안 */
+    $('#sug').innerHTML = suggestions(input, res).map(function (s) {
+      return '<div><b>' + s[0] + '</b><p>' + s[1] + '</p></div>';
+    }).join('');
+
+    /* 민감도 */
+    var sens = G.sensitivity(input);
+    $('#sensBody').innerHTML = sens.map(function (s) {
+      var lvl = s.velocity > 3 ? 'bad' : (s.velocity > 2.5 ? 'warn' : (s.velocity > 0 && s.velocity < 0.6 ? 'warn' : 'ok'));
+      var lab = { ok: '적정', warn: '주의', bad: '초과' }[lvl];
+      return '<tr' + (s.deltaT === res.deltaT ? ' class="sel"' : '') + '><td>' + s.deltaT + 'K</td><td>' + nf(s.flowLpm, 0) +
+        '</td><td>' + s.cduCount + '</td><td>' + nf(s.cduLoadPct, 1) + '%</td><td>' + nf(s.velocity, 2) +
+        ' <span class="chip ' + lvl + '">' + lab + '</span></td></tr>';
+    }).join('');
+    var cap = G.captureSensitivity(input);
+    $('#capBody').innerHTML = cap.map(function (c) {
+      var cur = Math.abs(c.capturePct - (res.liquidShare > 0 ? Math.round(res.liquidShare) : -1)) <= 3;
+      return '<tr' + (cur ? ' class="sel"' : '') + '><td>' + c.capturePct + '%</td><td>' + nf(c.liquidKW, 0) + '</td><td>' +
+        nf(c.airKW, 0) + '</td><td>' + nf(c.flowLpm, 0) + '</td><td>' + nf(c.pue, 2) + '</td></tr>';
+    }).join('');
+
+    /* 호칭경별 유속 */
+    $('#velBody').innerHTML = G.PIPES.filter(function (p) { return p.dn >= 32; }).map(function (p) {
+      var vv = G.velocity(res.flowLpm, p.dn);
+      var lvl = vv > 3 ? 'bad' : (vv > 2.5 ? 'warn' : (vv > 0 && vv < 0.6 ? 'warn' : 'ok'));
+      var lab = { ok: '적정', warn: '주의', bad: '초과' }[lvl];
+      return '<tr' + (p.dn === res.dn ? ' class="sel"' : '') + '><td>DN' + p.dn + '</td><td>' + p.id + 'mm</td><td>' +
+        (res.flowLpm ? nf(vv, 2) + ' m/s' : '—') + '</td><td><span class="chip ' + lvl + '">' + lab + '</span></td></tr>';
+    }).join('');
+
+    S.summary = buildSummary(input, res, j);
+  }
+
+  function buildSummary(input, res, j) {
+    var lines = [];
+    lines.push('[DC Cool Sizer] 데이터센터 액체냉각 용량 산정');
+    lines.push('랙 ' + nf(res.rackCount, 0) + '대 · IT ' + nf(res.itKW, 1) + 'kW · 액체 회수 ' + nf(res.liquidKW, 1) + 'kW (' + nf(res.liquidShare, 0) + '%)');
+    lines.push('액체 ΔT ' + res.deltaT + 'K · ' + res.fluid.label + ' · 공급 ' + res.supplyTemp + '℃ (' + res.ashrae + ') · 이슬점 여유 ' + nf(res.dewMargin, 1) + '℃');
+    lines.push('필요 유량 ' + nf(res.flowLpm, 1) + ' L/min · CDU ' + res.cduCount + '대(부하율 ' + nf(res.cduLoadPct, 1) + '%) · 배관 DN' + res.dn + ' 유속 ' + nf(res.velocity, 2) + 'm/s');
+    lines.push('냉각 부하 ' + nf(res.coolingLoadKW, 1) + 'kW (' + nf(res.rt, 1) + 'RT) · 시설 전력 ' + nf(res.facilityKW, 1) + 'kW · PUE ' + nf(res.pue, 2) + ' · WUE ' + nf(res.wue, 2) + ' L/kWh');
+    lines.push('수전 ' + nf(res.facilityKVA, 1) + 'kVA · UPS ' + nf(res.kva, 1) + 'kVA');
+    lines.push('판정 ' + G.LEVEL_LABEL[j.level] + ' — ' + j.findings.filter(function (f) { return f.level !== 'ok'; }).map(function (f) { return f.text; }).slice(0, 3).join(' / '));
+    return lines.join('\n');
+  }
+
+  /* ── 파일 내려받기 ── */
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  function csv() {
+    var d = S.last; if (!d) return;
+    var res = d.res, q = function (s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
+    var rows = [];
+    rows.push(['DC Cool Sizer', '데이터센터 액체냉각·전력 용량 산정']);
+    rows.push(['생성', new Date().toISOString().slice(0, 19).replace('T', ' ')]);
+    rows.push([]);
+    rows.push(['항목', '값', '단위']);
+    rows.push(['랙 대수', res.rackCount, '대']);
+    rows.push(['IT 부하', res.itKW.toFixed(2), 'kW']);
+    rows.push(['액체 회수 부하', res.liquidKW.toFixed(2), 'kW']);
+    rows.push(['공랭 잔여 부하', res.airKW.toFixed(2), 'kW']);
+    rows.push(['액체 회수율', res.liquidShare.toFixed(1), '%']);
+    rows.push(['필요 유량', res.flowLpm.toFixed(1), 'L/min']);
+    rows.push(['CDU 대수', res.cduCount, '대']);
+    rows.push(['CDU 부하율', res.cduLoadPct.toFixed(1), '%']);
+    rows.push(['냉각 부하', res.coolingLoadKW.toFixed(2), 'kW']);
+    rows.push(['냉동톤', res.rt.toFixed(2), 'RT']);
+    rows.push(['시설 전력', res.facilityKW.toFixed(2), 'kW']);
+    rows.push(['PUE', res.pue.toFixed(3), '']);
+    rows.push(['WUE', res.wue.toFixed(3), 'L/kWh']);
+    rows.push(['물 사용량', res.water.total.toFixed(1), 'L/h']);
+    rows.push(['수전 용량', res.facilityKVA.toFixed(1), 'kVA']);
+    rows.push(['UPS 용량', res.kva.toFixed(1), 'kVA']);
+    rows.push(['배관', 'DN' + res.dn, '']);
+    rows.push(['유속', res.velocity.toFixed(2), 'm/s']);
+    rows.push(['이슬점', res.dewPoint.toFixed(1), '℃']);
+    rows.push(['이슬점 여유', res.dewMargin.toFixed(1), '℃']);
+    rows.push(['판정', G.LEVEL_LABEL[d.judge.level], '']);
+    rows.push([]);
+    rows.push(['랙', '대수', 'kW/대', '방식', '회수율(%)', '액체 kW', '공랭 kW', '필요 유량(L/min)']);
+    res.perRack.forEach(function (r) {
+      rows.push([r.name, r.count, r.kW, r.typeLabel, r.capturePct, r.liquidKW.toFixed(1), r.airKW.toFixed(1),
+        G.flowLpm(r.liquidKW, res.deltaT, d.input.fluid).toFixed(0)]);
+    });
+    rows.push([]);
+    rows.push(['판정 항목', '수준', '내용', '근거']);
+    d.judge.findings.forEach(function (f) { rows.push([f.key, G.LEVEL_LABEL[f.level], f.text, f.detail]); });
+    var text = '\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n');
+    download('dc-cool-sizer_' + new Date().toISOString().slice(0, 10) + '.csv', text, 'text/csv;charset=utf-8');
+    toast('CSV를 내려받았습니다');
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), input: S.last.input }));
+      toast('조건을 저장했습니다');
+    } catch (e) { toast('저장할 수 없습니다 (브라우저 저장 차단)'); }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) { toast('저장된 조건이 없습니다'); return; }
+      var d = JSON.parse(raw);
+      fillRacks(d.input.racks);
+      var map = { deltaT: 'in-dT', fluid: 'in-fluid', supplyTemp: 'in-supply', roomT: 'in-roomT', roomRH: 'in-roomRH',
+        cduFlow: 'in-cduFlow', cduRedundancy: 'in-cduRed', chillerCOP: 'in-cop', freeCooling: 'in-free',
+        pumpFactor: 'in-pump', fanFactor: 'in-fan', lossFactor: 'in-loss', pf: 'in-pf', upsMargin: 'in-ups',
+        towerType: 'in-tower', coc: 'in-coc', targetPUE: 'in-target', dn: 'in-dn' };
+      Object.keys(map).forEach(function (k) {
+        var el = document.getElementById(map[k]);
+        if (el && d.input[k] != null) el.value = d.input[k];
+      });
+      $$('#presets .pill').forEach(function (b) { b.classList.remove('on'); });
+      render();
+      toast('저장한 조건을 불러왔습니다');
+    } catch (e) { toast('불러오지 못했습니다'); }
+  }
+  function copy() {
+    var text = S.summary || '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('요약을 복사했습니다'); }, function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('요약을 복사했습니다'); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+
+  /* ── 이벤트 ── */
+  document.addEventListener('input', function (e) {
+    if (e.target.closest('#rackRows') || e.target.closest('.panel')) render();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.closest('#rackRows') || e.target.closest('.panel')) render();
+  });
+  $('#addRack').addEventListener('click', function () {
+    $('#rackRows').appendChild(rackRow({ name: '추가 랙', count: 2, kW: 20, type: 'dtc' }));
+    render();
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () { applyPreset('ai-train'); toast('처음 조건으로 돌렸습니다'); });
+  $('#btnCsv').addEventListener('click', csv);
+  $('#btnSave').addEventListener('click', save);
+  $('#btnLoad').addEventListener('click', load);
+  $('#btnCopy').addEventListener('click', copy);
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  fillSelects();
+  applyPreset('ai-train');
+})();
+</script>
+</body>
+</html>
