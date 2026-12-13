@@ -45,6 +45,12 @@
   .gallery img{width:100%;height:auto;border-radius:10px;display:block;background:var(--soft)}
   .gallery figure{margin:0}
   .gallery figcaption{font-size:12px;color:#6b7482;margin-top:6px}
+  .gallery.brochure{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:12px}
+  .video{margin:0}
+  .video video{width:100%;height:auto;display:block;border-radius:12px;background:#000;border:1px solid var(--line)}
+  .video.narrow{max-width:440px}
+  .video figcaption{font-size:12.5px;color:#6b7482;margin-top:8px}
+  h3.mini{font-size:15px;margin:26px 0 4px;color:var(--ink2);letter-spacing:-0.01em}
   table{width:100%;border-collapse:collapse;font-size:14.5px}
   th,td{text-align:left;padding:11px 4px;border-bottom:1px solid var(--line);vertical-align:top}
   th{width:34%;color:var(--ink2);font-weight:600;white-space:nowrap}
@@ -89,6 +95,7 @@
   </div>
   <div class="cta">
     <a class="btn primary" href="https://docs.google.com/forms/d/e/1FAIpQLSe7SYbhFmwOJ8dPw3Qv2jQIr0eRQ3Z38S45O20zNtuSclJ_fg/viewform" target="_blank" rel="noopener">구매·매입 문의 남기기</a>
+    <a class="btn ghost" href="#photo">실물 사진 10장 보기</a>
     <a class="btn ghost" href="https://web.joongna.com/product/234131468">중고나라 매물 보기</a>
     <a class="btn ghost" href="#spec">사양 먼저 보기</a>
   </div>
@@ -96,14 +103,33 @@
 </header>
 
 <section id="photo">
-  <h2>실물 사진</h2>
-  <p class="sub">가정에서 쓴 기기라 사용감은 직접 보고 판단하시는 게 정확합니다</p>
+  <h2>실물 사진 10장</h2>
+  <p class="sub">2026년 12월, 수원 광교에 설치된 자리에서 그대로 찍은 사진입니다. 사용감은 직접 보고 판단하시는 게 정확합니다</p>
   <div class="gallery">
-    <figure><img src="img/starhorse_1.jpg" alt="스타홀스 ST-1001 스크린승마기 실물 전면" loading="lazy"><figcaption>본체 전면 · 실제 설치된 모습</figcaption></figure>
-    <figure><img src="img/starhorse_2.jpg" alt="거실에 설치된 스타홀스 ST-1001과 승마 보법 안내 포스터" loading="lazy"><figcaption>설치된 자리 · 벽면 보법 안내 포스터</figcaption></figure>
-    <figure><img src="img/starhorse_3.jpg" alt="프로젝터 화면에 뜬 승마 게임 모드 선택 화면" loading="lazy"><figcaption>스크린에 뜨는 게임 모드 선택 화면</figcaption></figure>
-    <figure><img src="img/starhorse_4.jpg" alt="스타홀스 ST-1001 제조사 브로슈어 사양 도면" loading="lazy"><figcaption>제조사 브로슈어 · 치수와 구성</figcaption></figure>
-    <figure><img src="img/starhorse_5.jpg" alt="스타홀스 제조사 브로슈어 적용 분야 안내" loading="lazy"><figcaption>제조사 브로슈어 · 적용 분야</figcaption></figure>
+    <figure><img src="img/real_1.jpg" alt="거실에 설치된 스타홀스 ST-1001 본체 옆모습, 안장과 등받이" loading="lazy"><figcaption>옆에서 본 본체 · 실제 설치된 거실</figcaption></figure>
+    <figure><img src="img/real_2.jpg" alt="뒤에서 본 스타홀스 ST-1001 안장과 스트랩, 발판" loading="lazy"><figcaption>안장과 스트랩 · 뒤에서 본 모습</figcaption></figure>
+    <figure><img src="img/real_3.jpg" alt="스타홀스 ST-1001 말 머리와 고삐 근접 사진, 벽면 보법 안내 포스터" loading="lazy"><figcaption>머리·고삐 근접 · 벽면 보법 포스터</figcaption></figure>
+    <figure><img src="img/real_9.jpg" alt="안장에 앉아 올려다본 시점, 천장 프로젝터와 스크린" loading="lazy"><figcaption>안장에 앉아 본 시점 · 천장 프로젝터와 스크린</figcaption></figure>
+    <figure><img src="img/real_6.jpg" alt="BenQ 프로젝터로 스크린에 띄운 스타홀스 화면과 말 머리 실루엣" loading="lazy"><figcaption>BenQ 프로젝터로 띄운 스크린 화면</figcaption></figure>
+    <figure><img src="img/real_4.jpg" alt="스크린에 뜬 설치 동영상 메뉴, 관광·야외·경주·트레킹 코스 선택 화면" loading="lazy"><figcaption>스크린 '설치 동영상' · 코스 선택 화면</figcaption></figure>
+    <figure><img src="img/real_5.jpg" alt="스크린에 뜬 각 모드별 실제 구동 영상 목록" loading="lazy"><figcaption>스크린 '각 모드별 실제 구동 영상' 목록</figcaption></figure>
+  </div>
+
+  <h3 class="mini">스크린 화면만 담은 7초</h3>
+  <p class="sub" style="margin-bottom:12px">달린 거리·현재 속도·소모 칼로리가 올라가는 화면입니다. 본체가 움직이는 모습과 모터 소리는 이 짧은 영상에 담기지 않았습니다</p>
+  <figure class="video narrow">
+    <video controls playsinline preload="none" poster="img/starhorse_run_poster.jpg" width="800" height="500" aria-label="스타홀스 ST-1001 스크린 화면 7초 영상">
+      <source src="img/starhorse_run_7s.mp4" type="video/mp4">
+      브라우저가 영상을 재생하지 못하면 <a href="img/starhorse_run_7s.mp4">영상 파일(mp4)</a>을 내려받아 보실 수 있습니다
+    </video>
+    <figcaption>기기를 켠 상태에서 촬영한 원본 7초입니다. 천장이 많이 잡혀 화면 위주로 잘라 올렸고, 재생 내용과 속도는 그대로입니다 · 본체 움직임과 소리는 현장 시연에서 직접 확인하실 수 있습니다</figcaption>
+  </figure>
+
+  <h3 class="mini">제조사 안내문 · 적용 분야</h3>
+  <div class="gallery brochure">
+    <figure><img src="img/real_7.jpg" alt="스타홀스 제어기 사양과 구성도 안내문" loading="lazy"><figcaption>제어기 사양 · 구성도</figcaption></figure>
+    <figure><img src="img/real_8.jpg" alt="서보 모터 중심의 다관절 모션 6가지와 제어기 사양 안내" loading="lazy"><figcaption>서보 모터 · 6가지 모션 설명</figcaption></figure>
+    <figure><img src="img/starhorse_5.jpg" alt="스타홀스 제조사 브로슈어 적용 분야 안내" loading="lazy"><figcaption>적용 분야</figcaption></figure>
   </div>
 </section>
 
@@ -155,7 +181,7 @@
 
 <section id="contact">
   <h2>문의</h2>
-  <p class="sub">사진은 5장 모두 이 페이지에 있고, 작동하는 7초 영상도 있습니다</p>
+  <p class="sub">사진 10장과 스크린 화면 7초 영상은 모두 이 페이지 안에 있습니다</p>
   <p>아래 문의 폼에 성함(또는 업체명)과 회신받으실 연락처를 남겨주시면 확인 후 연락드립니다. 설치 희망 지역과 궁금한 점을 함께 적어주시면 더 정확히 안내드립니다</p>
   <div class="cta">
     <a class="btn primary" href="https://docs.google.com/forms/d/e/1FAIpQLSe7SYbhFmwOJ8dPw3Qv2jQIr0eRQ3Z38S45O20zNtuSclJ_fg/viewform" target="_blank" rel="noopener">구매·매입 문의 (구글폼)</a>
