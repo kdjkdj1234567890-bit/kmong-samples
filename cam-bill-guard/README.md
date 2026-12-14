@@ -37,7 +37,7 @@ python3 -m http.server 8080
 ## 테스트
 
 ```bash
-python3 test/run_tests.py              # QuickJS로 engine.js + test/engine.test.js 실행 (137개)
+python3 test/run_tests.py              # QuickJS로 engine.js + test/engine.test.js 실행 (141개)
 python3 test/run_tests.py --playwright # 같은 테스트를 Chromium에서
 python3 test/e2e.py                    # 화면·판정·프리셋·호실 편집·저장·CSV·인쇄·모바일 E2E (81개)
 ```
@@ -49,7 +49,7 @@ python3 test/e2e.py                    # 화면·판정·프리셋·호실 편�
 ```
 index.html            화면·판정·호실표·항목표·진단·시나리오·인쇄·CSV
 engine.js             안분·공실 전가·괴리·급등·판정 (UMD, 브라우저/QuickJS 공용)
-test/engine.test.js   단위 테스트 137개
+test/engine.test.js   단위 테스트 141개
 test/run_tests.py     QuickJS/Playwright 테스트 러너
 test/e2e.py           브라우저 E2E 81개
 screenshots/          PC·정상·과다·인쇄 화면과 PDF 1장

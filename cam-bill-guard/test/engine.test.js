@@ -98,7 +98,7 @@
   var items2 = G.normItems([
     { key: 'a', label: '면적', basis: 'area', total: 1200000 },
     { key: 'b', label: '정액', basis: 'equal', total: 1200000 },
-    { key: 'c', label: '계량', basis: 'meter' }
+    { key: 'meter', label: '계량', basis: 'meter' }
   ], G.normRooms([{ no: 'A', ex: 30, ct: 50, meter: 100 }, { no: 'B', ex: 30, ct: 50, meter: 300 }, { no: 'C', ex: 20, ct: 0, meter: 0, vacant: true }]));
   var m = G.allocMatrix(items2, rm, w, {});
   eq('가중치 합', m.totalWeight, 120);
@@ -251,6 +251,19 @@
     rooms: [{ no: '101', ex: 10, ct: 10, billed: 30000, meter: 30000 }, { no: '102', ex: 10, ct: 10, billed: 50000, meter: 50000 }]
   });
   eq('계량 자동 합계면 괴리 없음', mg0.items[0].allocGap, 0);
+
+  /* 계량 항목이 둘이면 대표 항목만 호실 계량값을 쓴다 (중복 계산 방지) */
+  var multi = G.compute({
+    items: [
+      { key: 'meter', label: '전기·수도', basis: 'meter', total: null },
+      { key: 'custom9', label: '추가 계량', basis: 'meter', total: 500000 }
+    ],
+    rooms: [{ no: '101', ex: 10, ct: 10, billed: 350000, meter: 30000 }, { no: '102', ex: 10, ct: 10, billed: 50000, meter: 50000 }]
+  });
+  eq('대표 계량 항목 합계', multi.items[0].total, 80000);
+  eq('추가 계량 항목 안분 0', multi.items[1].sumAlloc, 0);
+  close('추가 계량 괴리', multi.items[1].allocGap, 500000, 0.01);
+  eq('추가 계량 괴리 경고', lvl(G.judge(multi).findings, 'meter'), 'warn');
 
   /* ── 시나리오 ── */
   var sc = G.scenarios(P1);

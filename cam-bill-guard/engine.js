@@ -91,8 +91,11 @@
     for (var i = 0; i < list.length; i++) out.push(normRoom(list[i], i));
     return out;
   }
+  /* 호실 계량값 — 항목별 값(meters[key])이 있으면 그것, 없으면 대표 계량 항목('meter')만
+     호실 단일 계량 입력을 쓴다. 계량 항목을 여러 개 만들 때 같은 값이 중복 계산되지 않게 한다 */
   function meterOf(room, key) {
     if (room.meters && room.meters[key] != null) return Math.max(0, num(room.meters[key], 0));
+    if (key !== 'meter') return 0;
     return Math.max(0, num(room.meter, 0));
   }
 
