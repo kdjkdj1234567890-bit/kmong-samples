@@ -5,7 +5,7 @@
 - 샘플 허브: https://kdjkdj1234567890-bit.github.io/kmong-samples/
 - 제작 문의: https://kmong.com/gig/893254
 
-## 업무 웹앱 23종
+## 업무 웹앱 25종
 
 | # | 도구 | 데모 |
 |---|---|---|
@@ -32,6 +32,8 @@
 | 21 | TLS PQC 진단 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/pqc-check/) |
 | 22 | BidScope · 공공입찰 진단 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/bidscope/) |
 | 23 | ARCADE RUSH · 게임 데모 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/arcade-rush/) |
+| 24 | DC Cool Sizer · 데이터센터 액체냉각·PUE | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/dc-cool-sizer/) |
+| 25 | CAM Bill Guard · 공용관리비 안분·과다청구 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/cam-bill-guard/) |
 
 매물 안내 페이지 2건(sema-traum-84b·starhorse-st1001)은 서비스 데모와 별개입니다
 

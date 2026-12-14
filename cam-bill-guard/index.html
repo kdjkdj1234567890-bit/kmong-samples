@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAM Bill Guard — 상가·오피스텔 공용관리비 안분·과다청구 검증기</title>
+<meta name="description" content="호실별 면적과 고지액, 건물 총 부과액을 넣으면 계약면적·전용면적 기준 적정 안분액, 공실 부담 전가액, 전월 대비 급등 항목, 고지 합계 괴리를 계산해 정상·주의·과다청구 의심으로 판정합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#141a22; --ink2:#33414f; --mut:#6b7a88; --line:#dde3e6; --line2:#eef2f3;
+  --paper:#f3f1ec; --white:#fff;
+  --navy:#10161f; --navy2:#182433;
+  --accent:#0f6357; --accent2:#0a4a41; --accent-soft:#e6f2ef;
+  --brass:#9a6a24; --brass-soft:#fbf3e4;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#96600a; --warn-soft:#fff4de; --bad:#a8231c; --bad-soft:#fdebea;
+  --radius:16px; --shadow:0 18px 44px rgba(16,22,31,.08); --shadow-sm:0 2px 10px rgba(16,22,31,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2cdd6;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#1d8b79,#0a4a41);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(15,99,87,.4)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8b9aa6;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#9fdccc;background:rgba(15,99,87,.22);border:1px solid rgba(15,99,87,.5);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#3fc7ab;box-shadow:0 0 0 3px rgba(63,199,171,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#10161f;background:#dfb877;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#131c27 60%,#1a2733 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(15,99,87,.4),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#9fdccc;border:1px solid rgba(159,220,204,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:#63d6bc;box-shadow:inset 0 -.3em 0 rgba(99,214,188,.16)}
+.hero p{margin:0;color:#9aa9b5;font-size:14.5px;max-width:690px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero-side span{font-size:11.5px;color:#8794a1;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#9fdccc;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,472px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b6ccc8;background:#f7fbfa}
+.pill.on{background:var(--accent-soft);border-color:#9ecfc6;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f7faf9;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],select{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus{outline:2px solid #b3ddd4;outline-offset:1px;border-color:#7cc4b8}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236b7a88' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0}
+.sub{margin:6px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:hover{background:#f6faf9;border-color:#b6ccc8}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+
+/* item rows */
+.item-head,.item-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px 84px 26px;gap:5px}
+.item-head{padding:0 2px 4px;font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--mut)}
+.item-row{align-items:center;padding:5px 0;border-bottom:1px solid var(--line2)}
+.item-row .ilabel{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.item-row input[type=number]{min-height:38px;padding:6px 8px;font-size:16px}
+.item-row select{min-height:38px;padding:6px 22px 6px 7px;font-size:12px}
+.idel{border:1px solid var(--line);background:#fff;border-radius:8px;width:26px;height:38px;color:var(--mut);font-size:14px;line-height:1;display:grid;place-items:center;padding:0}
+.idel:hover{color:var(--bad);border-color:#e9bdb9}
+.iadd{margin-top:8px;border:1px dashed #b0c9c3;background:#f7faf9;color:var(--accent2);border-radius:9px;padding:9px 11px;font-size:12px;font-weight:700;width:100%;min-height:40px}
+.iadd:hover{background:var(--accent-soft)}
+
+/* room rows */
+.room-row{position:relative;background:#f8faf9;border:1px solid var(--line2);border-radius:11px;padding:6px 8px 7px;margin-bottom:6px}
+.rl1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:5px;align-items:end;padding-right:30px}
+.rl2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:5px;margin-top:4px;align-items:end;padding-right:30px}
+.room-row input{min-height:36px;padding:5px 7px}
+.room-row .field>span{font-size:9.5px;margin-bottom:1px}
+.vchk{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:9.5px;font-weight:700;color:var(--mut);cursor:pointer}
+.vchk>span{display:block;margin-bottom:1px}
+.vchk input{width:20px;height:20px;min-height:0;margin:0 0 8px;accent-color:var(--accent)}
+.rdel{position:absolute;top:6px;right:6px;border:1px solid var(--line);background:#fff;border-radius:7px;width:24px;height:24px;color:var(--mut);font-size:13px;line-height:1;display:grid;place-items:center;padding:0}
+.rdel:hover{color:var(--bad);border-color:#e9bdb9}
+.rsum{margin-top:5px;padding-top:4px;border-top:1px dashed var(--line);font-size:10.5px;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rsum b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.rsum .chip{font-size:9.5px;padding:1px 6px}
+.room-add{margin-top:2px;border:1px dashed #b0c9c3;background:#f7faf9;color:var(--accent2);border-radius:10px;padding:11px 12px;font-size:12.5px;font-weight:700;width:100%;min-height:44px}
+.room-add:hover{background:var(--accent-soft)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:11.8px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 10px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.verdict .vbadge span{color:#fff;font-size:11.8px;font-weight:900;margin:0;line-height:1.15;letter-spacing:-.03em}
+.vstat{margin-left:auto;display:flex;gap:16px;flex:none;text-align:right}
+.vstat div b{font-size:15px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:19px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#f6fbfa,#eef6f4);border-color:#c3ded7}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+th,td{text-align:right;padding:8px 9px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfcfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:84px}
+tbody tr:hover td{background:#f9fbfa}
+tr.sel td{background:var(--accent-soft)}
+td b{font-weight:800}
+td .rmno{font-weight:800}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.under{background:#eef3f7;color:var(--ink2)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+.pos{color:var(--bad)}
+.neg{color:var(--ok)}
+.dim{color:var(--mut)}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr);gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.6}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);background:#10161f;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+
+/* print */
+@media print{
+  @page{size:A4;margin:9mm}
+  body{background:#fff;font-size:9.5px;line-height:1.4}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-2}
+  .verdict{order:-1;margin-top:0}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:5px;break-inside:avoid}
+  .panel-head{padding:4px 9px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10.5px;gap:5px}
+  .step{width:14px;height:14px;border-radius:4px;font-size:8px}
+  .panel-body{padding:4px 9px 6px}
+  .print-head{display:block;margin:0 0 6px;padding-bottom:5px;border-bottom:2px solid #10161f}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8.5px;color:#42525f;line-height:1.45}
+  .verdict{box-shadow:none;margin-bottom:5px;padding:5px 8px;gap:8px}
+  .vbadge{min-width:74px;height:30px;border-radius:8px;font-size:10px;padding:0 8px}
+  .verdict b{font-size:11.5px}
+  .verdict span{font-size:8.5px}
+  .vstat{display:none}
+  .kpis{grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:5px}
+  .kpi{box-shadow:none;padding:4px 6px;border-radius:6px}
+  .kpi>span{font-size:7.5px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  table{min-width:0;font-size:8.5px}
+  th,td{padding:2px 4px}
+  th{font-size:7.5px}
+  .chip{font-size:7.5px;padding:1px 4px}
+  .finds{gap:3px}
+  .finds li{padding:3px 6px;grid-template-columns:6px minmax(0,1fr);gap:5px;border-radius:6px}
+  .finds li .dot{width:5px;height:5px;margin-top:4px}
+  .finds li p{font-size:8.5px;line-height:1.4}
+  .finds li em{font-size:7.5px}
+  .sub{font-size:7.5px;margin-top:3px}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+}
+@media(max-width:560px){
+  body{font-size:15px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .item-head{display:none}
+  .item-row{grid-template-columns:1fr 1fr 1fr 34px;gap:5px;padding:8px 0}
+  .item-row .ilabel{grid-column:1/-1;font-size:12px;padding:0}
+  .item-row .idel{width:34px}
+  .rl1{grid-template-columns:1fr 1fr;gap:6px;padding-right:32px}
+  .rl1 .rno{grid-column:1/-1}
+  .rl2{grid-template-columns:1fr 1fr;gap:6px;padding-right:32px}
+  .rl2 .field:nth-child(3){grid-column:1/-1}
+  .room-row .field>span{font-size:10px}
+  .vchk{flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;min-height:46px;margin-top:2px}
+  .vchk>span{margin:0}
+  .vchk input{width:22px;height:22px;margin:0}
+  .rsum{font-size:11px}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],select{min-height:46px}
+  .item-row input[type=number],.item-row select,.room-row input,.iadd,.room-add{min-height:46px}
+  .rdel{width:44px;height:44px;top:4px;right:4px;font-size:16px}
+  .rl1,.rl2{padding-right:48px}
+  .idel{width:34px;height:46px}
+  .item-row select{font-size:16px;padding-right:20px}
+  .idel{width:30px}
+  table{min-width:520px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h4M8 12h8M8 16h5"/></svg></span>
+      <span><b>CAM Bill Guard</b><span class="brandsub">공용관리비 안분·과다청구 검증기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">CAM · 공용관리비 · 집합건물</span>
+      <h1>관리비 고지서, <em>호실별 안분</em>으로<br>과다청구를 찾아냅니다</h1>
+      <p>건물 총 부과액과 호실 면적·고지액을 넣으면 계약면적·전용면적 기준 적정 안분액, 공실 몫을 입점 호실에 떠넘긴 금액, 전월 대비 급등 항목, 고지 합계 괴리를 계산합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-rooms">10<i>실</i></b><span>검증 호실</span></div>
+      <div><b id="h-total">1,082<i>만</i></b><span>총 부과액</span></div>
+      <div><b id="h-vac">153<i>만</i></b><span>공실 전가 의심</span></div>
+      <div><b id="h-unit">20,198</b><span>적정 원/㎡</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>건물·배분 기준</h2>
+          <span class="hint">관리규약이 정한<br>배분 기준을 고르세요</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋을 고르면 호실·부과액이 한 번에 채워집니다</p>
+          <div class="row2">
+            <label class="field"><span>배분 기준</span>
+              <select id="in-basis">
+                <option value="contract">계약면적(분양면적)</option>
+                <option value="exclusive">전용면적</option>
+              </select>
+            </label>
+            <label class="field"><span>단가 표시</span>
+              <select id="in-unitview">
+                <option value="㎡">원/㎡ (면적당)</option>
+                <option value="pyeong">원/평 (3.3058㎡)</option>
+              </select>
+            </label>
+          </div>
+          <p class="sub">집합건물법 제17조는 공용부분 관리비를 <b>지분 비율</b>로 부담하게 합니다. 관리규약이 전용면적 기준을 정했으면 그 기준이 우선입니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>항목별 총 부과액</h2>
+          <span class="hint">건물 전체 기준<br>이번달 · 전월</span>
+        </div>
+        <div class="panel-body">
+          <div class="item-head"><span>항목</span><span>이번달</span><span>전월</span><span>배분</span><span></span></div>
+          <div id="itemRows"></div>
+          <button class="iadd" id="addItem" type="button">+ 항목 추가</button>
+          <div class="sep"><span>부과액 합계</span><b id="itemSum">—</b></div>
+          <p class="sub">계량 항목은 합계를 비워 두면 호실 계량 입력값 합으로 계산합니다. 냉난방비처럼 호실 정액인 항목은 <b>호실 정액</b>으로 바꾸세요</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>호실 목록</h2>
+          <span class="hint">면적과 고지서 금액<br>공실은 체크</span>
+        </div>
+        <div class="panel-body">
+          <div id="roomRows"></div>
+          <button class="room-add" id="addRoom" type="button">+ 호실 추가</button>
+          <p class="sub">적정액은 <b>공실 포함</b> 전체 면적에 비례해 배분한 값입니다. 고지액이 이 값보다 크면 그 차액이 공실 전가 또는 초과 부과입니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 검증</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict ok print-hide" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">정상</span></div>
+        <div>
+          <b id="vtitle">고지서 정상</b>
+          <span id="vsub">적정 안분액과 고지액이 맞습니다</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-billed">10,826,010</b><span>호실 합계</span></div>
+          <div><b id="v-vac">1,536,037</b><span>공실 전가</span></div>
+        </div>
+      </div>
+
+      <div class="print-head">
+        <h1>공용관리비 안분 검증서 — <span id="p-building">근린상가 10호실</span></h1>
+        <p>판정 <b id="p-verdict">과다청구 의심</b> · 기준 <span id="p-basis">계약면적</span> · 호실 <span id="p-rooms">10</span>실(공실 <span id="p-vacrooms">2</span>) · 총 부과 <span id="p-total">10,826,000</span>원 · 호실 합계 <span id="p-billed">10,826,010</span>원 · 공실 전가 의심 <span id="p-vac">1,536,037</span>원 · 적정 <span id="p-unit">20,198</span>원/㎡ · 출력 <span id="p-date">2026-12-15</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><span>건물 총 부과액</span><b><span id="k-total">10,826,000</span><i>원</i></b><em id="k-total-s">항목 9개</em></div>
+        <div class="kpi hl"><span>호실 고지 합계</span><b><span id="k-billed">10,826,010</span><i>원</i></b><em id="k-billed-s">입점 8실 · 공실 2실</em></div>
+        <div class="kpi" id="kpi-net"><span>총 괴리</span><b><span id="k-net">+10</span><i>원</i></b><em id="k-net-s">과다 1,536,054 · 과소 1,536,044</em></div>
+        <div class="kpi bad" id="kpi-vac"><span>공실 전가 의심</span><b><span id="k-vac">1,536,037</span><i>원</i></b><em id="k-vac-s">공실 몫 1,536,045</em></div>
+        <div class="kpi"><span>적정 ㎡당 단가</span><b><span id="k-unit">20,198</span><i>원/㎡</i></b><em id="k-unit-s">공용 항목 16,746</em></div>
+        <div class="kpi"><span>실제 ㎡당 단가</span><b><span id="k-actual">20,198</span><i>원/㎡</i></b><em id="k-actual-s">차이 +0.02</em></div>
+        <div class="kpi" id="kpi-over"><span>과다청구 호실</span><b><span id="k-over">8</span><i>실</i></b><em id="k-over-s">주의 0실</em></div>
+        <div class="kpi"><span>전월 대비</span><b><span id="k-trend">+2.1</span><i>%</i></b><em id="k-trend-s">전월 10,604,000</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>호실별 안분 검증</h2>
+          <span class="hint">차액 = 고지액 − 적정액<br>전가는 공실 몫 한도</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>호실</th><th>전용 ㎡</th><th>계약 ㎡</th><th>고지액</th><th>적정액</th><th>차액</th><th>차액%</th><th>㎡당</th><th>전가</th><th>판정</th></tr></thead>
+              <tbody id="roomBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>항목별 안분·증감</h2>
+          <span class="hint">전월 대비 15% 급등<br>30% 초과는 경보</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>항목</th><th>배분</th><th>이번달</th><th>전월</th><th>증감</th><th>증감%</th><th>안분 합계</th><th>㎡당</th></tr></thead>
+              <tbody id="itemBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">정상·주의·과다청구 항목</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>배분 기준을 바꾸면</h2>
+          <span class="hint">계약·전용 × 공실<br>포함·제외 4조합</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>기준</th><th>첫 입점 호실 적정액</th><th>실제 고지</th><th>차이</th><th>㎡당 단가</th></tr></thead>
+              <tbody id="scenBody"></tbody>
+            </table>
+          </div>
+          <p class="sub">관리규약에 기준이 없으면 집합건물법 지분율(계약면적)이 원칙입니다. 공실 제외 배분은 공실 몫을 입점 호실이 나눠 내는 계산입니다</p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>내보내기</h2>
+          <span class="hint">검증서·명세를<br>그대로 첨부</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnCopy" type="button">요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnSave" type="button">저장</button>
+            <button class="btn" id="btnLoad" type="button">불러오기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <p class="foot-note"><b>기준</b> 집합건물법 제17조(공용부분 관리비 지분 부담), 관리규약 배분 기준, 전월 대비 15%·30% 급등 기준, 공실 부담 전가 판정<br><b>주의</b> 관리규약·관리단 회계 처리에 따라 정당한 차이가 있을 수 있습니다. 이 결과는 협상·질의 근거 자료이며, 최종 판단은 규약 원문과 관리단 장부로 확인해야 합니다</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = window.CAM;
+  var KEY = 'cambill.v1';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var S = { preset: 'retail', summary: '', last: null, seq: 0 };
+
+  function nf(v, d) {
+    if (!isFinite(v)) return '—';
+    return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: d == null ? 0 : d, maximumFractionDigits: d == null ? 0 : d });
+  }
+  function won(v) { return nf(Math.round(v), 0); }
+  function signed(v) {
+    var r = Math.round(v);
+    return (r > 0 ? '+' : (r < 0 ? '−' : '')) + nf(Math.abs(r), 0);
+  }
+  function pct(v, d) {
+    if (!isFinite(v)) return '—';
+    return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v).toFixed(d == null ? 1 : d);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  function today() {
+    var d = new Date();
+    var p = function (n) { return String(n).length < 2 ? '0' + n : String(n); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function unitLabel() { return $('#in-unitview').value === 'pyeong' ? '원/평' : '원/㎡'; }
+  function unitConvert(v) { return $('#in-unitview').value === 'pyeong' ? v * 3.3058 : v; }
+
+  /* ── 항목 행 ── */
+  function itemRow(it) {
+    var row = document.createElement('div');
+    row.className = 'item-row';
+    row.setAttribute('data-key', it.key);
+    var basisOpts = Object.keys(G.ALLOC_BASES).map(function (k) {
+      var b = G.ALLOC_BASES[k];
+      return '<option value="' + k + '"' + (it.basis === k ? ' selected' : '') + '>' + b.label + '</option>';
+    }).join('');
+    row.innerHTML =
+      '<span class="ilabel" title="' + esc(it.label) + '">' + esc(it.label) + '</span>' +
+      '<label class="field"><input type="number" data-f="total" inputmode="numeric" min="0" step="1000" ' +
+        'value="' + (it.basis === 'meter' || it.total == null ? '' : it.total) + '" placeholder="' + (it.basis === 'meter' ? '자동' : '0') + '" aria-label="' + esc(it.label) + ' 이번달"></label>' +
+      '<label class="field"><input type="number" data-f="prev" inputmode="numeric" min="0" step="1000" value="' + (it.prev == null ? '' : it.prev) + '" placeholder="0" aria-label="' + esc(it.label) + ' 전월"></label>' +
+      '<label class="field"><select data-f="basis" aria-label="' + esc(it.label) + ' 배분 방식">' + basisOpts + '</select></label>' +
+      '<button class="idel" type="button" aria-label="항목 삭제" title="삭제">×</button>';
+    row.querySelector('.idel').addEventListener('click', function () {
+      if ($$('#itemRows .item-row').length <= 1) { toast('항목은 한 개 이상 필요합니다'); return; }
+      row.remove();
+      render();
+    });
+    row.querySelector('[data-f=basis]').addEventListener('change', function () {
+      var t = row.querySelector('[data-f=total]');
+      t.setAttribute('placeholder', this.value === 'meter' ? '자동' : '0');
+      if (this.value === 'meter') t.value = '';
+      render();
+    });
+    return row;
+  }
+  function fillItems(items) {
+    var host = $('#itemRows');
+    host.innerHTML = '';
+    (items || []).forEach(function (it) { host.appendChild(itemRow(it)); });
+  }
+
+  /* ── 호실 행 ── */
+  function roomRow(r) {
+    var row = document.createElement('div');
+    row.className = 'room-row';
+    row.innerHTML =
+      '<div class="rl1">' +
+        '<label class="field rno"><span>호실</span><input type="text" data-f="no" value="' + esc(r.no) + '" aria-label="호실"></label>' +
+        '<label class="field"><span>전용 ㎡</span><input type="number" data-f="ex" value="' + r.ex + '" min="0" step="0.1" inputmode="decimal" aria-label="전용면적"></label>' +
+        '<label class="field"><span>계약 ㎡</span><input type="number" data-f="ct" value="' + r.ct + '" min="0" step="0.1" inputmode="decimal" aria-label="계약면적"></label>' +
+        '<label class="vchk"><span>공실</span><input type="checkbox" data-f="vacant"' + (r.vacant ? ' checked' : '') + ' aria-label="공실"></label>' +
+      '</div>' +
+      '<div class="rl2">' +
+        '<label class="field"><span>이번달 고지</span><input type="number" data-f="billed" value="' + r.billed + '" min="0" step="1000" inputmode="numeric" aria-label="이번달 고지액"></label>' +
+        '<label class="field"><span>전월 고지</span><input type="number" data-f="prev" value="' + r.prev + '" min="0" step="1000" inputmode="numeric" aria-label="전월 고지액"></label>' +
+        '<label class="field"><span>계량(전기·수도)</span><input type="number" data-f="meter" value="' + r.meter + '" min="0" step="1000" inputmode="numeric" aria-label="계량 금액"></label>' +
+      '</div>' +
+      '<div class="rsum"></div>' +
+      '<button class="rdel" type="button" aria-label="호실 삭제" title="삭제">×</button>';
+    row.querySelector('.rdel').addEventListener('click', function () {
+      if ($$('#roomRows .room-row').length <= 1) { toast('호실은 한 개 이상 필요합니다'); return; }
+      row.remove();
+      render();
+    });
+    return row;
+  }
+  function fillRooms(rooms) {
+    var host = $('#roomRows');
+    host.innerHTML = '';
+    (rooms || []).forEach(function (r) { host.appendChild(roomRow(r)); });
+  }
+
+  function fillPresets() {
+    $('#presets').innerHTML = G.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + p.label + '<span>' + p.sub + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+
+  function applyPreset(id) {
+    var p = G.PRESETS.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    S.preset = id;
+    $('#in-basis').value = p.v.areaBasis || 'contract';
+    fillItems(p.v.items);
+    fillRooms(p.v.rooms);
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note || '');
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+    render();
+  }
+
+  function readInput() {
+    var items = $$('#itemRows .item-row').map(function (row) {
+      var lab = row.querySelector('.ilabel').textContent;
+      var tv = row.querySelector('[data-f=total]').value;
+      var pv = row.querySelector('[data-f=prev]').value;
+      return {
+        key: row.getAttribute('data-key'), label: lab,
+        basis: row.querySelector('[data-f=basis]').value,
+        total: tv === '' ? null : parseFloat(tv),
+        prev: pv === '' ? 0 : parseFloat(pv)
+      };
+    });
+    var rooms = $$('#roomRows .room-row').map(function (row) {
+      function g(f) { return row.querySelector('[data-f=' + f + ']'); }
+      return {
+        no: g('no').value,
+        ex: parseFloat(g('ex').value) || 0,
+        ct: parseFloat(g('ct').value) || 0,
+        vacant: g('vacant').checked,
+        billed: parseFloat(g('billed').value) || 0,
+        prev: parseFloat(g('prev').value) || 0,
+        meter: parseFloat(g('meter').value) || 0
+      };
+    });
+    return { areaBasis: $('#in-basis').value, items: items, rooms: rooms, vacancyMode: 'include' };
+  }
+
+  function roomChip(r) {
+    return '<span class="chip ' + r.level + '">' + r.levelLabel + '</span>';
+  }
+
+  function render() {
+    var input = readInput();
+    var res = G.compute(input);
+    var j = G.judge(res);
+    S.last = { input: input, res: res, judge: j };
+
+    /* hero */
+    $('#h-rooms').innerHTML = nf(res.totals.countAll, 0) + '<i>실</i>';
+    $('#h-total').innerHTML = nf(Math.round(res.totals.itemTotalAll / 10000), 0) + '<i>만</i>';
+    $('#h-vac').innerHTML = nf(Math.round(res.totals.vacShift / 10000), 0) + '<i>만</i>';
+    $('#h-unit').textContent = nf(Math.round(unitConvert(res.unit.proper)), 0);
+
+    /* 판정 */
+    var v = $('#verdict');
+    v.className = 'verdict ' + j.level;
+    $('#vbadgeText').textContent = G.LEVEL_LABEL[j.level];
+    var badN = j.findings.filter(function (f) { return f.level === 'bad'; }).length;
+    var warnN = j.findings.filter(function (f) { return f.level === 'warn'; }).length;
+    $('#vtitle').textContent = j.level === 'ok' ? '고지서 정상 — 안분 일치'
+      : (j.level === 'warn' ? '주의 ' + warnN + '건 — 확인 필요'
+        : '과다청구 의심 ' + badN + '건 — 근거 요구');
+    var first = j.findings.filter(function (f) { return f.level !== 'ok'; })[0];
+    $('#vsub').textContent = first ? first.text : '적정 안분액과 고지액이 맞습니다';
+    $('#v-billed').textContent = won(res.totals.billedAll);
+    $('#v-vac').textContent = won(res.totals.vacShift);
+
+    /* 인쇄 머리 */
+    var preset = G.PRESETS.filter(function (p) { return p.id === S.preset; })[0];
+    $('#p-building').textContent = preset ? preset.label : '사용자 입력 건물';
+    $('#p-verdict').textContent = G.LEVEL_LABEL[j.level];
+    $('#p-basis').textContent = res.areaBasisLabel;
+    $('#p-rooms').textContent = nf(res.totals.countAll, 0);
+    $('#p-vacrooms').textContent = nf(res.totals.countVacant, 0);
+    $('#p-total').textContent = won(res.totals.itemTotalAll);
+    $('#p-billed').textContent = won(res.totals.billedAll);
+    $('#p-vac').textContent = won(res.totals.vacShift);
+    $('#p-unit').textContent = nf(Math.round(unitConvert(res.unit.proper)), 0);
+    $('#p-date').textContent = today();
+
+    /* KPI */
+    var T = res.totals, U = res.unit;
+    $('#k-total').textContent = won(T.itemTotalAll);
+    $('#k-total-s').textContent = '항목 ' + res.items.length + '개 · 전월 ' + won(T.prevBilledAll);
+    $('#k-billed').textContent = won(T.billedAll);
+    $('#k-billed-s').textContent = '입점 ' + T.countOccupied + '실 · 공실 ' + T.countVacant + '실';
+    $('#k-net').textContent = signed(T.diffNet);
+    $('#k-net-s').textContent = '과다 ' + won(T.overSum) + ' · 과소 ' + won(T.underSum);
+    $('#k-net').className = Math.abs(T.diffNet) > Math.max(1000, T.properAll * 0.02) ? 'pos' : '';
+    $('#k-vac').textContent = won(T.vacShift);
+    $('#k-vac-s').textContent = '공실 몫 ' + won(T.vacShare);
+    $('#k-unit').textContent = nf(Math.round(unitConvert(U.proper)), 0);
+    $('#k-unit-s').textContent = '공용 항목 ' + nf(Math.round(unitConvert(U.main)), 0) + ' ' + unitLabel();
+    $('#k-actual').textContent = nf(Math.round(unitConvert(U.billed)), 0);
+    $('#k-actual-s').textContent = '차이 ' + signed(Math.round(unitConvert(U.diff)));
+    var badRooms = res.rooms.filter(function (r) { return r.level === 'bad'; }).length;
+    var warnRooms = res.rooms.filter(function (r) { return r.level === 'warn'; }).length;
+    $('#k-over').textContent = nf(badRooms, 0);
+    $('#k-over-s').textContent = '주의 ' + warnRooms + '실 · 과소 ' + res.rooms.filter(function (r) { return r.level === 'under'; }).length + '실';
+    $('#k-trend').textContent = pct(T.billedDeltaPct, 1);
+    $('#k-trend-s').textContent = '전월 ' + won(T.prevBilledAll);
+    $('#kpi-net').className = 'kpi' + (Math.abs(T.diffNet) > Math.max(50000, T.properAll * 0.02) ? ' bad' : '');
+    $('#kpi-vac').className = 'kpi' + (T.vacShift > 20000 ? ' bad' : (T.vacShift > 5000 ? ' warn' : ''));
+    $('#kpi-over').className = 'kpi' + (badRooms > 0 ? ' bad' : (warnRooms > 0 ? ' warn' : ''));
+
+    /* 호실 표 */
+    $('#roomBody').innerHTML = res.rooms.map(function (r) {
+      var cls = r.diff > 0 ? 'pos' : (r.diff < 0 ? 'neg' : 'dim');
+      return '<tr' + (r.level === 'bad' ? ' class="sel"' : '') + '>' +
+        '<td><span class="rmno">' + esc(r.no) + '</span>' + (r.vacant ? ' <span class="chip mut">공실</span>' : '') + '</td>' +
+        '<td>' + nf(r.ex, 1) + '</td><td>' + nf(r.ct, 1) + '</td>' +
+        '<td><b>' + won(r.billed) + '</b></td><td>' + won(r.proper) + '</td>' +
+        '<td class="' + cls + '">' + signed(r.diff) + '</td><td class="' + cls + '">' + pct(r.diffPct, 1) + '%</td>' +
+        '<td>' + nf(Math.round(unitConvert(r.unitBilled)), 0) + '</td>' +
+        '<td>' + (r.vacShift > 0 ? '<b>' + won(r.vacShift) + '</b>' : '<span class="dim">—</span>') + '</td>' +
+        '<td>' + roomChip(r) + '</td></tr>';
+    }).join('') || '<tr><td colspan="10">호실을 추가하세요</td></tr>';
+
+    /* 호실 카드 인라인 요약 */
+    var cards = $$('#roomRows .room-row');
+    res.rooms.forEach(function (r, i) {
+      var host = cards[i] && cards[i].querySelector('.rsum');
+      if (!host) return;
+      if (r.vacant) {
+        host.innerHTML = '<span class="chip mut">공실</span>공실 적정 <b>' + won(r.properInclude) + '원</b>' +
+          (r.billed > 0 ? ' · 부과됨 <b>' + won(r.billed) + '원</b>' : ' · 부과 없음');
+      } else {
+        host.innerHTML = '<span class="chip ' + r.level + '">' + r.levelLabel + '</span>적정 <b>' + won(r.proper) + '원</b>' +
+          ' · 차액 <b class="' + (r.diff > 0 ? 'pos' : (r.diff < 0 ? 'neg' : 'dim')) + '">' + signed(r.diff) + '원</b>(' + pct(r.diffPct, 1) + '%)' +
+          (r.vacShift > 0 ? ' · 전가 <b>' + won(r.vacShift) + '원</b>' : '');
+      }
+    });
+
+    /* 항목 표 */
+    $('#itemBody').innerHTML = res.items.map(function (it) {
+      var cls = it.delta > 0 ? 'pos' : (it.delta < 0 ? 'neg' : 'dim');
+      var chip = it.spikeLevel === 'bad' ? '<span class="chip bad">급등</span>'
+        : (it.spikeLevel === 'warn' ? '<span class="chip warn">주의</span>' : '<span class="chip ok">정상</span>');
+      return '<tr><td>' + esc(it.label) + ' ' + (it.basis === 'meter' ? '<span class="chip mut">계량</span>' : '') + '</td>' +
+        '<td class="dim">' + esc(it.basisLabel) + '</td>' +
+        '<td><b>' + won(it.total) + '</b></td><td>' + won(it.prev) + '</td>' +
+        '<td class="' + cls + '">' + signed(it.delta) + '</td>' +
+        '<td class="' + cls + '">' + (it.prev > 0 ? pct(it.deltaPct, 1) + '%' : '—') + ' ' + chip + '</td>' +
+        '<td>' + won(it.sumAlloc) + '</td>' +
+        '<td>' + (it.basis === 'meter' ? '<span class="dim">—</span>' : nf(Math.round(unitConvert(it.unit)), 0)) + '</td></tr>';
+    }).join('');
+
+    $('#itemSum').textContent = won(T.itemTotalAll) + '원';
+
+    /* 진단 */
+    $('#finds').innerHTML = j.findings.map(function (f) {
+      return '<li class="' + f.level + (f.level === 'ok' ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' + (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div></li>';
+    }).join('');
+
+    /* 시나리오 */
+    var sc = G.scenarios(input);
+    $('#scenBody').innerHTML = sc.map(function (s) {
+      var cls = s.sampleDiff > 0 ? 'pos' : (s.sampleDiff < 0 ? 'neg' : 'dim');
+      return '<tr' + (s.current ? ' class="sel"' : '') + '><td>' + esc(s.label) + (s.current ? ' <span class="chip ok">현재</span>' : '') + '</td>' +
+        '<td>' + won(s.sampleProper) + '</td><td>' + won(s.sampleBilled) + '</td>' +
+        '<td class="' + cls + '">' + signed(s.sampleDiff) + '</td>' +
+        '<td>' + nf(Math.round(unitConvert(s.unit)), 0) + ' ' + unitLabel() + '</td></tr>';
+    }).join('');
+
+    S.summary = buildSummary(input, res, j);
+  }
+
+  function buildSummary(input, res, j) {
+    var T = res.totals, U = res.unit;
+    var preset = G.PRESETS.filter(function (p) { return p.id === S.preset; })[0];
+    var L = [];
+    L.push('[CAM Bill Guard] 공용관리비 안분 검증' + (preset ? ' — ' + preset.label : ''));
+    L.push('판정: ' + G.LEVEL_LABEL[j.level] + ' / 배분 기준: ' + res.areaBasisLabel);
+    L.push('건물 총 부과 ' + won(T.itemTotalAll) + '원 (전월 ' + won(T.prevBilledAll) + '원)');
+    L.push('호실 고지 합계 ' + won(T.billedAll) + '원 · 괴리 ' + signed(T.diffNet) + '원 · 입점 ' + T.countOccupied + '실 / 공실 ' + T.countVacant + '실');
+    L.push('공실 전가 의심 ' + won(T.vacShift) + '원 (공실 몫 ' + won(T.vacShare) + '원 중)');
+    L.push('적정 ' + nf(Math.round(unitConvert(U.proper)), 0) + unitLabel() + ' / 실제 ' + nf(Math.round(unitConvert(U.billed)), 0) + unitLabel());
+    var over = res.rooms.filter(function (r) { return r.level === 'bad'; });
+    L.push('과다청구 의심 ' + over.length + '실' + (over.length ? ' — ' + over.slice(0, 4).map(function (r) { return r.no + '호 ' + signed(r.diff) + '원(' + pct(r.diffPct, 1) + '%)'; }).join(', ') : ''));
+    L.push('주요 지적:');
+    j.findings.filter(function (f) { return f.level !== 'ok'; }).forEach(function (f) { L.push('- ' + f.text + (f.detail ? ' [' + f.detail + ']' : '')); });
+    if (j.findings.every(function (f) { return f.level === 'ok'; })) L.push('- 없음');
+    return L.join('\n');
+  }
+
+  /* ── 파일 ── */
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  function csv() {
+    var d = S.last; if (!d) return;
+    var res = d.res, T = res.totals, j = d.judge;
+    var q = function (s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
+    var rows = [];
+    var preset = G.PRESETS.filter(function (p) { return p.id === S.preset; })[0];
+    rows.push(['CAM Bill Guard', '공용관리비 안분·과다청구 검증']);
+    rows.push(['건물', preset ? preset.label : '사용자 입력']);
+    rows.push(['배분 기준', res.areaBasisLabel]);
+    rows.push(['생성', today() + ' ' + new Date().toTimeString().slice(0, 5)]);
+    rows.push(['판정', G.LEVEL_LABEL[j.level]]);
+    rows.push([]);
+    rows.push(['요약 항목', '값', '단위']);
+    rows.push(['건물 총 부과액', Math.round(T.itemTotalAll), '원']);
+    rows.push(['호실 고지 합계', Math.round(T.billedAll), '원']);
+    rows.push(['전월 고지 합계', Math.round(T.prevBilledAll), '원']);
+    rows.push(['총 괴리', Math.round(T.diffNet), '원']);
+    rows.push(['과다 합계', Math.round(T.overSum), '원']);
+    rows.push(['과소 합계', Math.round(T.underSum), '원']);
+    rows.push(['공실 몫', Math.round(T.vacShare), '원']);
+    rows.push(['공실 전가 의심', Math.round(T.vacShift), '원']);
+    rows.push(['공실 부담 잔여(관리단)', Math.round(T.vacBorne), '원']);
+    rows.push(['적정 ㎡당 단가', Math.round(res.unit.proper), '원/㎡']);
+    rows.push(['실제 ㎡당 단가', Math.round(res.unit.billed), '원/㎡']);
+    rows.push(['입점 호실', T.countOccupied, '실']);
+    rows.push(['공실', T.countVacant, '실']);
+    rows.push([]);
+    rows.push(['호실', '전용(㎡)', '계약(㎡)', '공실', '이번달 고지', '전월 고지', '계량', '적정 안분액', '차액', '차액(%)', '㎡당 고지', '공실 전가', '판정']);
+    res.rooms.forEach(function (r) {
+      rows.push([r.no, r.ex, r.ct, r.vacant ? '공실' : '입점', Math.round(r.billed), Math.round(r.prev), Math.round(r.meter),
+        Math.round(r.proper), Math.round(r.diff), r.diffPct.toFixed(1), Math.round(r.unitBilled), Math.round(r.vacShift), r.levelLabel]);
+    });
+    rows.push([]);
+    rows.push(['항목', '배분 방식', '이번달', '전월', '증감', '증감(%)', '안분 합계', '㎡당']);
+    res.items.forEach(function (it) {
+      rows.push([it.label, it.basisLabel, Math.round(it.total), Math.round(it.prev), Math.round(it.delta),
+        it.prev > 0 ? it.deltaPct.toFixed(1) : '', Math.round(it.sumAlloc), it.basis === 'meter' ? '' : Math.round(it.unit)]);
+    });
+    rows.push([]);
+    rows.push(['지적 사항', '수준', '내용', '근거']);
+    j.findings.forEach(function (f) { rows.push([f.key, G.LEVEL_LABEL[f.level] || f.level, f.text, f.detail]); });
+    var text = '\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n');
+    download('cam-bill-guard_' + today() + '.csv', text, 'text/csv;charset=utf-8');
+    toast('CSV를 내려받았습니다');
+  }
+
+  function save() {
+    try {
+      var payload = { at: Date.now(), preset: S.preset, areaBasis: $('#in-basis').value, input: S.last.input };
+      localStorage.setItem(KEY, JSON.stringify(payload));
+      toast('검증 조건을 저장했습니다');
+    } catch (e) { toast('저장할 수 없습니다 (브라우저 저장 차단)'); }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) { toast('저장된 조건이 없습니다'); return; }
+      var d = JSON.parse(raw);
+      if (!d.input) { toast('저장된 조건이 없습니다'); return; }
+      $('#in-basis').value = d.areaBasis || d.input.areaBasis || 'contract';
+      fillItems(d.input.items);
+      fillRooms(d.input.rooms);
+      S.preset = d.preset || S.preset;
+      var preset = G.PRESETS.filter(function (p) { return p.id === S.preset; })[0];
+      $('#presetNote').innerHTML = preset ? ('<b>' + esc(preset.label) + '</b> — ' + esc(preset.note || '')) : '<b>불러온 조건</b> — 저장했던 입력값으로 계산합니다';
+      $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === S.preset); });
+      render();
+      toast('저장한 조건을 불러왔습니다');
+    } catch (e) { toast('불러오지 못했습니다'); }
+  }
+  function copy() {
+    var text = S.summary || '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('요약을 복사했습니다'); }, function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('요약을 복사했습니다'); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+
+  /* ── 이벤트 ── */
+  document.addEventListener('input', function (e) {
+    if (e.target.closest('#roomRows') || e.target.closest('#itemRows') || e.target.id === 'in-basis') render();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.closest('#roomRows') || e.target.closest('#itemRows') || e.target.id === 'in-basis' || e.target.id === 'in-unitview') render();
+  });
+  $('#addRoom').addEventListener('click', function () {
+    var rows = $$('#roomRows .room-row');
+    var last = rows[rows.length - 1];
+    var lastNo = last ? last.querySelector('[data-f=no]').value : '101';
+    var guess = (parseInt(String(lastNo).replace(/[^0-9]/g, ''), 10) || 101) + 1;
+    var r = { no: String(guess), ex: 33, ct: 45, vacant: false, billed: 0, prev: 0, meter: 0 };
+    var ref = rows[rows.length - 1];
+    if (ref) {
+      r.ex = parseFloat(ref.querySelector('[data-f=ex]').value) || 33;
+      r.ct = parseFloat(ref.querySelector('[data-f=ct]').value) || 45;
+    }
+    $('#roomRows').appendChild(roomRow(r));
+    render();
+    toast('호실을 추가했습니다');
+  });
+  $('#addItem').addEventListener('click', function () {
+    S.seq += 1;
+    $('#itemRows').appendChild(itemRow({ key: 'custom' + S.seq, label: '추가 항목 ' + S.seq, basis: 'area', total: 0, prev: 0 }));
+    render();
+    toast('항목을 추가했습니다');
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 검증했습니다'); });
+  $('#btnReset').addEventListener('click', function () { applyPreset(S.preset); toast('프리셋 값으로 되돌렸습니다'); });
+  $('#btnCsv').addEventListener('click', csv);
+  $('#btnSave').addEventListener('click', save);
+  $('#btnLoad').addEventListener('click', load);
+  $('#btnCopy').addEventListener('click', copy);
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  fillPresets();
+  applyPreset('retail');
+})();
+</script>
+</body>
+</html>
