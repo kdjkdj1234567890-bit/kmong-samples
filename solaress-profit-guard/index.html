@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolarESS Profit Guard — 태양광·ESS SMP/REC 정산 수익 검증기</title>
+<meta name="description" content="태양광 설비용량·발전시간·열화·REC 가중치·SMP·출력제어 손실과 ESS 용량·C-rate·왕복효율·사이클을 넣으면 월/연 발전량, SMP·REC 수익, ESS 충방전 손익, 고정비·금융비, 월 순수익, 손익분기 SMP·REC 가격을 계산해 적정·주의·적자로 판정합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#121a23; --ink2:#38424e; --mut:#6d7885; --line:#ddd8d0; --line2:#efece6;
+  --paper:#f4f1ea; --white:#fff;
+  --navy:#0c141e; --navy2:#152131;
+  --accent:#a95f18; --accent2:#84470d; --accent-soft:#fbf2e5;
+  --sun:#e8a33d; --sun-soft:#fdf6e8;
+  --smp:#2c6b8c; --rec:#a95f18; --esb:#2c7a59;
+  --ok:#0b6f4d; --ok-soft:#e6f5ee; --warn:#8f5a06; --warn-soft:#fff3dc; --bad:#a8231c; --bad-soft:#fdeae8;
+  --radius:16px; --shadow:0 18px 44px rgba(16,22,31,.08); --shadow-sm:0 2px 10px rgba(16,22,31,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2cdd6;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#e8a33d,#a95f18);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(169,95,24,.42)}
+.mark svg{width:22px;height:22px;fill:none;stroke:#231402;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8b9aa6;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#f3cf9a;background:rgba(169,95,24,.2);border:1px solid rgba(232,163,61,.42);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px rgba(232,163,61,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#10161f;background:#dfb877;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#101a26 58%,#182533 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-160px;top:-220px;width:540px;height:540px;border-radius:50%;background:radial-gradient(circle,rgba(232,163,61,.34),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#f0cd95;border:1px solid rgba(240,205,149,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--sun);box-shadow:inset 0 -.3em 0 rgba(232,163,61,.18)}
+.hero p{margin:0;color:#9aa9b5;font-size:14.5px;max-width:690px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero-side span{font-size:11.5px;color:#8794a1;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#f0cd95;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,468px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* presets */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#d9bd97;background:#fdf8f0}
+.pill.on{background:var(--accent-soft);border-color:#ddbb8f;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#fbf8f2;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+
+/* fields */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],select{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus{outline:2px solid #f0d4ab;outline-offset:1px;border-color:#d8a962}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236d7885' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:26px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:6px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:hover{background:#fdf9f3;border-color:#d9bd97}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+
+/* weight quick picks */
+.wpills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+.wpill{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:34px;display:inline-flex;align-items:center;gap:5px}
+.wpill b{font-variant-numeric:tabular-nums;color:var(--accent2)}
+.wpill.on{background:var(--accent-soft);border-color:#ddbb8f}
+
+/* toggle */
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line2);border-radius:11px;background:#fbf8f2;margin-bottom:11px}
+.tgl-txt{min-width:0}
+.tgl-txt b{display:block;font-size:12.5px;letter-spacing:-.01em}
+.tgl-txt span{display:block;font-size:11px;color:var(--mut);line-height:1.4}
+.switch{position:relative;flex:none;width:54px;height:30px}
+.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2;min-height:0}
+.switch i{position:absolute;inset:0;border-radius:999px;background:#cfcabf;transition:.18s;display:block}
+.switch i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.switch input:checked + i{background:var(--accent)}
+.switch input:checked + i:after{transform:translateX(24px)}
+.essbody.off{opacity:.5}
+.essbody.off input,.essbody.off select{background:#f4f1ec}
+.essinfo{margin:9px 0 0;font-size:11.2px;color:var(--ink2);background:#fbf8f2;border:1px dashed var(--line);border-radius:9px;padding:7px 9px;line-height:1.5}
+.essinfo b{font-variant-numeric:tabular-nums}
+.essinfo .w{color:var(--warn);font-weight:800}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.vbadge{min-width:88px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:14px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 10px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict .vsub{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:16px;flex:none;text-align:right}
+.vstat div b{font-size:15px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px;color:var(--mut)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm);min-width:0}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:19px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#fdf8ee,#faf1e0);border-color:#e2c69c}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.warn b{color:var(--warn)}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* mix bar */
+.mix{padding:12px 15px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.mix-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.mix-h b{font-size:12.5px;letter-spacing:-.01em}
+.mix-h span{font-size:11px;color:var(--mut)}
+.mixbar{display:flex;height:13px;border-radius:7px;overflow:hidden;background:#eee9e0}
+.mixbar i{display:block;height:100%}
+.mixbar i.s{background:var(--smp)}
+.mixbar i.r{background:var(--rec)}
+.mixbar i.e{background:var(--esb)}
+.mixlegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:7px;font-size:11px;color:var(--mut)}
+.mixlegend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.mixlegend em{width:8px;height:8px;border-radius:2px;display:inline-block}
+.mixlegend em.s{background:var(--smp)}.mixlegend em.r{background:var(--rec)}.mixlegend em.e{background:var(--esb)}
+.mixlegend b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fcfaf6}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:78px}
+tbody tr:hover td{background:#fdfaf5}
+tr.grp td{background:#fbf8f2;font-weight:800;border-bottom:1px solid var(--line)}
+tr.sum td{background:#f8f4ec;font-weight:800}
+tr.sel td{background:var(--accent-soft)}
+td b{font-weight:800}
+td .calc{color:var(--mut);font-size:11px;white-space:normal;line-height:1.35;display:block}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.mut{background:#eef1f4;color:var(--mut)}
+.pos{color:var(--accent2)}
+.neg{color:var(--bad)}
+.dim{color:var(--mut)}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr);gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fcfaf6}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.6}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);background:#121a23;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+
+/* print */
+@media print{
+  @page{size:A4;margin:9mm}
+  body{background:#fff;font-size:9.5px;line-height:1.4}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-2}
+  .verdict{order:-1;margin-top:0}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd4d8;margin-bottom:5px;break-inside:avoid}
+  .panel-head{padding:4px 9px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10.5px;gap:5px}
+  .step{width:14px;height:14px;border-radius:4px;font-size:8px}
+  .panel-body{padding:4px 9px 6px}
+  .print-head{display:block;margin:0 0 6px;padding-bottom:5px;border-bottom:2px solid #121a23}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8.5px;color:#42525f;line-height:1.45}
+  .verdict{box-shadow:none;margin-bottom:5px;padding:5px 8px;gap:8px}
+  .vbadge{min-width:60px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:11.5px}
+  .verdict .vsub{font-size:8.5px}
+  .vstat{display:none}
+  .kpis{grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:5px}
+  .kpi{box-shadow:none;padding:4px 6px;border-radius:6px}
+  .kpi>span{font-size:7.5px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  table{min-width:0;font-size:8.5px}
+  th,td{padding:2px 4px}
+  th{font-size:7.5px}
+  tr.grp td,tr.sum td{font-size:8.5px}
+  td .calc{font-size:7px}
+  .chip{font-size:7.5px;padding:1px 4px}
+  .finds{gap:3px}
+  .finds li{padding:3px 6px;grid-template-columns:6px minmax(0,1fr);gap:5px;border-radius:6px}
+  .finds li .dot{width:5px;height:5px;margin-top:4px}
+  .finds li p{font-size:8.5px;line-height:1.4}
+  .finds li em{font-size:7.5px}
+  .sub{font-size:7.5px;margin-top:3px}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+}
+@media(max-width:560px){
+  body{font-size:15px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:76px;height:46px;border-radius:13px;font-size:13px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  .wpill{min-height:44px;font-size:12.5px}
+  .switch{width:72px;height:44px}
+  .switch i:after{width:38px;height:38px}
+  .switch input:checked + i:after{transform:translateX(28px)}
+  input[type=text],input[type=number],select{min-height:46px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3 .field:nth-child(3){grid-column:1/-1}
+  table{min-width:520px}
+  .tbl-wrap{margin:0 -13px;padding:0 4px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M12 2.6v1.8M12 13.6v1.8M5.6 9H3.8M20.2 9h-1.8M7.5 4.5L6.2 3.2M17.8 3.2l-1.3 1.3"/><path d="M6 17.4h9.5a2.5 2.5 0 0 0 0-5H6"/><path d="M4 20.4h11"/></svg></span>
+      <span><b>SolarESS Profit Guard</b><span class="brandsub">태양광·ESS 정산 수익 검증기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">SMP · REC · C-rate · 출력제어</span>
+      <h1>발전소 수익, <em>월 정산 기준</em>으로<br>적자 구간을 먼저 찾아냅니다</h1>
+      <p>설비용량·발전시간·열화·REC 가중치·출력제어 손실과 ESS 왕복효율·C-rate·사이클을 넣으면 SMP·REC 수익, 충방전 손익, 고정비·금융비, 손익분기 SMP·REC 가격을 계산합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-gen">10,692<i>kWh</i></b><span>월 판매전력</span></div>
+      <div><b id="h-rev">252<i>만</i></b><span>월 매출</span></div>
+      <div><b id="h-net">139<i>만</i></b><span>월 순수익</span></div>
+      <div><b id="h-attain">222<i>%</i></b><span>손익분기 달성</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>설비·발전 조건</h2>
+          <span class="hint">실제 계량서 기준<br>월 단위로 넣으세요</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋을 고르면 아래 입력이 한 번에 채워집니다</p>
+          <div class="row2">
+            <label class="field"><span>설비용량 (kW)</span><input type="number" id="in-cap" inputmode="decimal" min="0" step="1" value="100"></label>
+            <label class="field"><span>일평균 발전시간 (h)</span><input type="number" id="in-hours" inputmode="decimal" min="0" step="0.1" value="3.6"></label>
+          </div>
+          <div class="row3" style="margin-top:9px">
+            <label class="field"><span>정산 일수 (일)</span><input type="number" id="in-days" inputmode="numeric" min="1" max="366" step="1" value="30"></label>
+            <label class="field"><span>열화율 (%/년)</span><input type="number" id="in-deg" inputmode="decimal" min="0" max="5" step="0.05" value="0.5"></label>
+            <label class="field"><span>가동 연차</span><input type="number" id="in-year" inputmode="numeric" min="1" max="40" step="1" value="3"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>출력제어 손실률 (%)</span><input type="number" id="in-curtail" inputmode="decimal" min="0" max="100" step="0.1" value="0"></label>
+            <label class="field"><span>월 발전량 (자동)</span><input type="text" id="in-genview" value="—" readonly tabindex="-1" aria-readonly="true"></label>
+          </div>
+          <p class="sub">월 발전량 = 설비용량 × 일평균 발전시간 × 일수 × 열화계수 × (1 − 출력제어 손실률). <b>1년차는 열화 없음</b>, 2년차부터 연 열화율만큼 누적됩니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>SMP · REC 단가</h2>
+          <span class="hint">정산월 고시·입찰<br>단가를 넣으세요</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>SMP 단가 (원/kWh)</span><input type="number" id="in-smp" inputmode="decimal" min="0" step="0.1" value="128"></label>
+            <label class="field"><span>REC 가격 (원/REC)</span><input type="number" id="in-rec" inputmode="numeric" min="0" step="1000" value="72000"></label>
+          </div>
+          <div class="sep"><span>REC 가중치</span><b id="weightView">1.50</b></div>
+          <div class="wpills" id="weightPills"></div>
+          <label class="field"><span>가중치 직접 입력 (0.1 단위)</span><input type="number" id="in-weight" inputmode="decimal" min="0" step="0.1" value="1.5"></label>
+          <p class="sub">REC 1건 = 1MWh(1,000kWh). 발급량 = 판매전력량 ÷ 1,000 × 가중치. 건축물·수상 1.5, 일반부지 1.0이 기준이며 개정 고시에 따라 달라집니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>ESS 연계</h2>
+          <span class="hint">방전 판매단가 =<br>SMP + 피크 차익</span>
+        </div>
+        <div class="panel-body">
+          <div class="tgl">
+            <div class="tgl-txt"><b>ESS 연계</b><span>끄면 발전 판매만으로 정산합니다</span></div>
+            <label class="switch"><input type="checkbox" id="in-ess-on" aria-label="ESS 연계"><i></i></label>
+          </div>
+          <div class="essbody off" id="essBody">
+            <div class="row2">
+              <label class="field"><span>ESS 용량 (kWh)</span><input type="number" id="in-ess-cap" inputmode="decimal" min="0" step="10" value="0"></label>
+              <label class="field"><span>왕복효율 (%)</span><input type="number" id="in-rte" inputmode="decimal" min="10" max="100" step="0.5" value="88"></label>
+            </div>
+            <div class="row3" style="margin-top:9px">
+              <label class="field"><span>C-rate (C)</span><input type="number" id="in-crate" inputmode="decimal" min="0.05" max="4" step="0.05" value="0.5"></label>
+              <label class="field"><span>일 충방전 사이클</span><input type="number" id="in-cycles" inputmode="decimal" min="0" max="12" step="0.25" value="1"></label>
+              <label class="field"><span>충전 방식</span><select id="in-src" aria-label="충전 방식"><option value="surplus">출력제어 잉여</option><option value="grid">계통·판매전력</option></select></label>
+            </div>
+            <div class="row2" style="margin-top:9px">
+              <label class="field"><span>피크 차익 (원/kWh)</span><input type="number" id="in-premium" inputmode="decimal" min="0" step="1" value="0"></label>
+              <label class="field"><span>ESS REC 가중치</span><input type="number" id="in-essweight" inputmode="decimal" min="0" step="0.05" value="0"></label>
+            </div>
+            <div class="row2" style="margin-top:9px">
+              <label class="field"><span>ESS O&M (월/원)</span><input type="number" id="in-essom" inputmode="numeric" min="0" step="10000" value="0"></label>
+              <label class="field"><span>ESS 보험료 (월/원)</span><input type="number" id="in-essins" inputmode="numeric" min="0" step="1000" value="0"></label>
+            </div>
+            <p class="essinfo" id="essInfo">ESS를 켜면 방전 출력·충전 가능량·사이클 한도를 계산합니다</p>
+          </div>
+          <p class="sub">C-rate는 방전 출력 ÷ 용량입니다. <b>0.5C 이하</b>가 수명에 무리 없고 1.0C를 넘으면 열·수명 문제가 커집니다. 충전단가는 출력제어 잉여전력이면 0원, 계통·판매전력이면 SMP로 계산합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">4</span>고정비 · 금융비</h2>
+          <span class="hint">월 기준<br>원 단위</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>임대료·부지료 (월)</span><input type="number" id="in-lease" inputmode="numeric" min="0" step="10000" value="320000"></label>
+            <label class="field"><span>O&amp;M·유지보수 (월)</span><input type="number" id="in-om" inputmode="numeric" min="0" step="10000" value="105000"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>대출 원리금 (월)</span><input type="number" id="in-loan" inputmode="numeric" min="0" step="10000" value="640000"></label>
+            <label class="field"><span>인버터 교체 적립 (월)</span><input type="number" id="in-inv" inputmode="numeric" min="0" step="10000" value="72000"></label>
+          </div>
+          <div class="sep"><span>고정비·금융비 합계</span><b id="costSum">—</b></div>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 검증</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict ok print-hide" id="verdict">
+        <div class="vbadge" id="vbadgeText">적정</div>
+        <div style="min-width:0">
+          <b id="vtitle">운영 가능한 구간</b>
+          <span class="vsub" id="vsub">월 순수익과 수익률을 확인하세요</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-net">1,386,376</b><span>월 순수익</span></div>
+          <div><b id="v-attain">222%</b><span>손익분기 달성</span></div>
+        </div>
+      </div>
+
+      <div class="print-head">
+        <h1>태양광·ESS 정산 수익 검증서 — <span id="p-title">지붕형 100kW</span></h1>
+        <p>판정 <b id="p-verdict">적정</b> · 설비 <span id="p-cap">100</span>kW · <span id="p-year">3</span>년차 · SMP <span id="p-smp">128</span>원/kWh · REC <span id="p-rec">72,000</span>원 × 가중치 <span id="p-weight">1.50</span> · ESS <span id="p-ess">미연계</span> · 월 매출 <span id="p-rev">2,523,376</span>원 · 월 비용 <span id="p-cost">1,137,000</span>원 · 월 순수익 <span id="p-net">1,386,376</span>원 · 출력 <span id="p-date">2026-12-16</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><span>월 판매전력</span><b><span id="k-gen">10,692</span><i>kWh</i></b><em id="k-gen-s">발전 10,692 · 손실 0</em></div>
+        <div class="kpi"><span>월 매출</span><b><span id="k-rev">2,523,376</span><i>원</i></b><em id="k-rev-s">SMP 1,368,611</em></div>
+        <div class="kpi"><span>월 비용·금융비</span><b><span id="k-cost">1,137,000</span><i>원</i></b><em id="k-cost-s">고정 1,137,000</em></div>
+        <div class="kpi hl" id="kpi-net"><span>월 순수익</span><b><span id="k-net">1,386,376</span><i>원</i></b><em id="k-net-s">수익률 54.9%</em></div>
+        <div class="kpi"><span>연간 순수익</span><b><span id="k-year">16,636,512</span><i>원</i></b><em id="k-year-s">월 × 12</em></div>
+        <div class="kpi"><span>1kW당 월 순수익</span><b><span id="k-perkw">13,864</span><i>원</i></b><em id="k-perkw-s">설비 100kW</em></div>
+        <div class="kpi"><span>손익분기 달성률</span><b><span id="k-attain">222</span><i>%</i></b><em id="k-attain-s">100% 미만이면 적자</em></div>
+        <div class="kpi"><span>손익분기 SMP</span><b><span id="k-smpp">0</span><i id="k-smpp-u">원</i></b><em id="k-smpp-s">현재 128원/kWh</em></div>
+      </div>
+
+      <div class="mix print-hide">
+        <div class="mix-h"><b>매출 구성</b><span id="mixNote">SMP · REC · ESS</span></div>
+        <div class="mixbar" id="mixBar">
+          <i class="s" style="width:54%"></i><i class="r" style="width:46%"></i><i class="e" style="width:0%"></i>
+        </div>
+        <div class="mixlegend">
+          <span><em class="s"></em>SMP <b id="mixS">54%</b></span>
+          <span><em class="r"></em>REC <b id="mixR">46%</b></span>
+          <span><em class="e"></em>ESS <b id="mixE">0%</b></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>월 정산 명세</h2>
+          <span class="hint">수량 × 단가 = 금액<br>충전·효율손실 반영</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>구분</th><th>산출 근거</th><th>수량</th><th>단가</th><th>월 금액</th></tr></thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>연차별 수익</h2>
+          <span class="hint">열화만 반영<br>단가는 현재 값 고정</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>연차</th><th>열화계수</th><th>월 판매전력</th><th>월 매출</th><th>월 순수익</th><th>수익률</th></tr></thead>
+              <tbody id="lifeBody"></tbody>
+            </table>
+          </div>
+          <p class="sub">REC 가중치는 개정 고시에 따라 단계적으로 줄어드는 구간이 있습니다. 표는 현재 가중치가 유지된다는 가정입니다</p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>조건 비교</h2>
+          <span class="hint">ESS·출력제어를<br>바꿔 보기</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>조건</th><th>월 순수익</th><th>현재 대비</th><th>수익률</th><th>판정</th></tr></thead>
+              <tbody id="scenBody"></tbody>
+            </table>
+          </div>
+          <p class="sub">ESS를 끄거나 출력제어가 해소됐을 때, 충전 방식을 바꿨을 때의 월 순수익 차이입니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">적정·주의·적자 항목</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>내보내기</h2>
+          <span class="hint">정산서·명세를<br>그대로 첨부</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnCopy" type="button">요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnSave" type="button">저장</button>
+            <button class="btn" id="btnLoad" type="button">불러오기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <p class="foot-note"><b>기준</b> REC 1건 = 1MWh 발급 × 가중치, SMP 원/kWh, 출력제어(커테일먼트) 손실 차감, ESS 왕복효율·C-rate·일일 사이클, 손익분기 SMP·REC 역산<br><b>주의</b> 충전단가는 출력제어 잉여전력이면 0원, 계통·판매전력이면 SMP로 두는 단순화입니다. 실제 정산은 한전·거래소 고시, 계량기 검침, 가중치 고시, ESS 보증조건에 따라 달라지므로 이 결과는 협상·검토 근거 자료입니다</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = window.SOLAR;
+  var KEY = 'solaress.v1';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var S = { preset: 'roof100', summary: '', last: null };
+
+  function nf(v, d) {
+    if (!isFinite(v)) return '—';
+    return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: d == null ? 0 : d, maximumFractionDigits: d == null ? 0 : d });
+  }
+  function won(v) { return nf(Math.round(v), 0); }
+  function signed(v) {
+    var r = Math.round(v);
+    return (r > 0 ? '+' : (r < 0 ? '−' : '')) + nf(Math.abs(r), 0);
+  }
+  function pct(v, d) {
+    if (!isFinite(v)) return '—';
+    return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v).toFixed(d == null ? 1 : d);
+  }
+  function kwh(v) { return nf(Math.round(v), 0); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  function today() {
+    var d = new Date();
+    var p = function (n) { return String(n).length < 2 ? '0' + n : String(n); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  /* ── 입력 읽기/쓰기 ── */
+  function readInput() {
+    function v(id) { return $('#' + id).value; }
+    return {
+      capacityKw: v('in-cap'), dailyHours: v('in-hours'), days: v('in-days'),
+      degradationPct: v('in-deg'), year: v('in-year'), curtailPct: v('in-curtail'),
+      smp: v('in-smp'), recPrice: v('in-rec'), recWeight: v('in-weight'),
+      ess: {
+        on: $('#in-ess-on').checked,
+        capacityKwh: v('in-ess-cap'), rtePct: v('in-rte'), cRate: v('in-crate'),
+        cycles: v('in-cycles'), premium: v('in-premium'), recWeight: v('in-essweight'),
+        omMonthly: v('in-essom'), insuranceMonthly: v('in-essins'), chargeSource: v('in-src')
+      },
+      fixed: {
+        leaseMonthly: v('in-lease'), omMonthly: v('in-om'),
+        loanMonthly: v('in-loan'), inverterMonthly: v('in-inv')
+      }
+    };
+  }
+
+  function fillInput(x) {
+    var e = x.ess || {}, f = x.fixed || {};
+    function set(id, val) { if (val != null) $('#' + id).value = val; }
+    set('in-cap', x.capacityKw); set('in-hours', x.dailyHours); set('in-days', x.days);
+    set('in-deg', x.degradationPct); set('in-year', x.year); set('in-curtail', x.curtailPct);
+    set('in-smp', x.smp); set('in-rec', x.recPrice); set('in-weight', x.recWeight);
+    $('#in-ess-on').checked = !!e.on;
+    set('in-ess-cap', e.capacityKwh); set('in-rte', e.rtePct); set('in-crate', e.cRate);
+    set('in-cycles', e.cycles); set('in-premium', e.premium); set('in-essweight', e.recWeight);
+    set('in-essom', e.omMonthly); set('in-essins', e.insuranceMonthly);
+    if (e.chargeSource) $('#in-src').value = e.chargeSource;
+    set('in-lease', f.leaseMonthly); set('in-om', f.omMonthly);
+    set('in-loan', f.loanMonthly); set('in-inv', f.inverterMonthly);
+    syncEssUI();
+    syncWeightPills();
+  }
+
+  function syncEssUI() {
+    var on = $('#in-ess-on').checked;
+    $('#essBody').classList.toggle('off', !on);
+    ['in-ess-cap', 'in-rte', 'in-crate', 'in-cycles', 'in-src', 'in-premium', 'in-essweight', 'in-essom', 'in-essins'].forEach(function (id) {
+      $('#' + id).disabled = !on;
+    });
+  }
+  function syncWeightPills() {
+    var w = parseFloat($('#in-weight').value) || 0;
+    $$('#weightPills .wpill').forEach(function (b) {
+      b.classList.toggle('on', Math.abs(parseFloat(b.getAttribute('data-w')) - w) < 0.001);
+    });
+    $('#weightView').textContent = w.toFixed(2);
+  }
+
+  function fillPresets() {
+    $('#presets').innerHTML = G.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+    $('#weightPills').innerHTML = G.WEIGHT_PRESETS.map(function (w) {
+      return '<button class="wpill" type="button" data-w="' + w.v + '">' + esc(w.label) + ' <b>' + w.v.toFixed(1) + '</b></button>';
+    }).join('');
+    $$('#weightPills .wpill').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $('#in-weight').value = b.getAttribute('data-w');
+        render();
+      });
+    });
+  }
+
+  function applyPreset(id) {
+    var p = G.preset(id);
+    S.preset = p.id;
+    fillInput(p.v);
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note || '');
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === p.id); });
+    render();
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    syncEssUI();
+    syncWeightPills();
+    var input = readInput();
+    var res = G.compute(input);
+    var j = G.judge(res);
+    S.last = { input: input, res: res, judge: j };
+    var inp = res.inputs, E = res.ess, P = res.profit, B = res.bep;
+
+    /* 입력 보조 표시 */
+    $('#in-genview').value = kwh(res.gen.genMonthly) + ' kWh';
+    $('#costSum').textContent = won(res.cost.otherTotal) + '원';
+    if (E.on) {
+      var warn = '';
+      if (E.cRate > 1.0) warn = '<span class="w"> · C-rate 1.0C 초과</span>';
+      else if (E.cRate > 0.5) warn = '<span class="w"> · 0.5C 초과</span>';
+      $('#essInfo').innerHTML = '방전 출력 <b>' + kwh(E.powerKw) + 'kW</b>(' + E.cRate.toFixed(2) + 'C) · ' + E.durationH.toFixed(1) + '시간 지속 · 하루 최대 <b>' +
+        E.cycleCapByRate.toFixed(1) + '사이클</b> · 충전 ' + kwh(E.chargeKwh) + 'kWh → 방전 ' + kwh(E.dischargeKwh) + 'kWh' + warn;
+    } else {
+      $('#essInfo').textContent = 'ESS를 켜면 방전 출력·충전 가능량·사이클 한도를 계산합니다';
+    }
+
+    /* hero */
+    $('#h-gen').innerHTML = kwh(res.gen.soldMonthly) + '<i>kWh</i>';
+    $('#h-rev').innerHTML = nf(Math.round(res.revenue.total / 10000), 0) + '<i>만</i>';
+    $('#h-net').innerHTML = nf(Math.round(P.monthly / 10000), 0) + '<i>만</i>';
+    $('#h-attain').innerHTML = nf(Math.round(B.attainPct), 0) + '<i>%</i>';
+
+    /* 판정 */
+    var v = $('#verdict');
+    v.className = 'verdict ' + j.level + ' print-hide';
+    $('#vbadgeText').textContent = G.LEVEL_LABEL[j.level];
+    var badN = j.findings.filter(function (f) { return f.level === 'bad'; }).length;
+    var warnN = j.findings.filter(function (f) { return f.level === 'warn'; }).length;
+    $('#vtitle').textContent = j.level === 'ok' ? '수익 구조 적정'
+      : (j.level === 'warn' ? '주의 ' + warnN + '건 — 조건 확인 필요' : '적자 ' + badN + '건 — 손실 구간');
+    var first = j.findings.filter(function (f) { return f.level !== 'ok'; })[0];
+    $('#vsub').textContent = first ? first.text
+      : ('월 순수익 ' + won(P.monthly) + '원 · 수익률 ' + (P.marginPct || 0).toFixed(1) + '% · 손익분기 달성 ' + nf(Math.round(B.attainPct), 0) + '%');
+    $('#v-net').textContent = won(P.monthly);
+    $('#v-attain').textContent = nf(Math.round(B.attainPct), 0) + '%';
+
+    /* 인쇄 머리 */
+    var pset = G.PRESETS.filter(function (p) { return p.id === S.preset; })[0];
+    $('#p-title').textContent = pset ? pset.label : '사용자 입력 조건';
+    $('#p-verdict').textContent = G.LEVEL_LABEL[j.level];
+    $('#p-cap').textContent = nf(inp.capacityKw, 0);
+    $('#p-year').textContent = inp.year;
+    $('#p-smp').textContent = nf(inp.smp, 1);
+    $('#p-rec').textContent = nf(inp.recPrice, 0);
+    $('#p-weight').textContent = inp.recWeight.toFixed(2);
+    $('#p-ess').textContent = E.on ? (nf(E.capacityKwh, 0) + 'kWh · ' + E.cRate.toFixed(2) + 'C') : '미연계';
+    $('#p-rev').textContent = won(res.revenue.total);
+    $('#p-cost').textContent = won(res.cost.total);
+    $('#p-net').textContent = won(P.monthly);
+    $('#p-date').textContent = today();
+
+    /* KPI */
+    $('#k-gen').textContent = kwh(res.gen.soldMonthly);
+    $('#k-gen-s').textContent = '발전 ' + kwh(res.gen.genMonthly) + ' · 손실 ' + kwh(res.gen.curtailedMonthly);
+    $('#k-rev').textContent = won(res.revenue.total);
+    $('#k-rev-s').textContent = 'SMP ' + won(res.revenue.smp) + ' · REC ' + won(res.revenue.rec + res.revenue.essRec);
+    $('#k-cost').textContent = won(res.cost.total);
+    $('#k-cost-s').textContent = res.cost.charge > 0 ? '충전 ' + won(res.cost.charge) + ' 외' : '고정 ' + won(res.cost.otherTotal);
+    $('#k-net').textContent = won(P.monthly);
+    $('#k-net-s').textContent = '수익률 ' + (P.marginPct || 0).toFixed(1) + '%';
+    $('#k-year').textContent = won(P.annual);
+    $('#k-year-s').textContent = '연 매출 ' + nf(Math.round(res.revenue.totalAnnual / 10000), 0) + '만 원';
+    $('#k-perkw').textContent = nf(Math.round(P.perKwMonthly), 0);
+    $('#k-perkw-s').textContent = '설비 ' + nf(inp.capacityKw, 0) + 'kW';
+    $('#k-attain').textContent = nf(Math.round(B.attainPct), 0);
+    $('#k-attain-s').textContent = '100% 미만이면 적자';
+    $('#k-smpp').textContent = B.smpPrice <= 0 ? '0' : nf(Math.round(B.smpPrice), 0);
+    $('#k-smpp-u').textContent = B.smpPrice <= 0 ? '원 이하' : '원';
+    $('#k-smpp-s').textContent = B.smpPrice <= 0 ? 'SMP 0원이어도 본전' : '현재 ' + nf(inp.smp, 1) + '원/kWh';
+    $('#kpi-net').className = 'kpi ' + (P.monthly < 0 ? 'bad' : (P.marginPct < 20 ? 'warn' : 'hl'));
+    $('#kpi-net').id = 'kpi-net';
+
+    /* 매출 구성 */
+    var sS = Math.max(0, res.revenue.shareSmp), sR = Math.max(0, res.revenue.shareRec), sE = Math.max(0, res.revenue.shareEss);
+    var tot = sS + sR + sE;
+    if (tot <= 0) { sS = 100; tot = 100; }
+    $('#mixBar').innerHTML = '<i class="s" style="width:' + (sS / tot * 100).toFixed(2) + '%"></i>' +
+      '<i class="r" style="width:' + (sR / tot * 100).toFixed(2) + '%"></i>' +
+      '<i class="e" style="width:' + (sE / tot * 100).toFixed(2) + '%"></i>';
+    $('#mixS').textContent = sS.toFixed(0) + '%';
+    $('#mixR').textContent = sR.toFixed(0) + '%';
+    $('#mixE').textContent = sE.toFixed(0) + '%';
+    $('#mixNote').textContent = '총 ' + won(res.revenue.total) + '원 · ESS 순기여 ' + signed(P.essMonthly) + '원';
+
+    /* 정산 명세 */
+    var rows = [];
+    function row(cls, name, calc, qty, price, amount, neg) {
+      rows.push('<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + name + '</td>' +
+        '<td><span class="calc">' + calc + '</span></td>' +
+        '<td>' + qty + '</td><td>' + price + '</td>' +
+        '<td>' + (neg ? '−' : '') + '<b>' + won(Math.abs(amount)) + '</b></td></tr>');
+    }
+    row('', 'SMP 판매', '판매전력 × SMP', kwh(res.gen.soldMonthly) + ' kWh', nf(inp.smp, 1), res.revenue.smp);
+    row('', 'REC 판매', '판매전력 ÷ 1,000 × 가중치', res.rec.issuedMonthly.toFixed(2) + ' REC', nf(inp.recPrice, 0), res.revenue.rec);
+    if (E.on) {
+      row('', 'ESS 방전 판매', '방전 × (SMP + 피크 차익)', kwh(E.dischargeKwh) + ' kWh', nf(E.peakPrice, 1), E.arbRevenue);
+      row('', 'ESS REC 판매', '방전 ÷ 1,000 × ESS 가중치', E.recIssued.toFixed(2) + ' REC', nf(inp.recPrice, 0), E.recRevenue);
+    }
+    row('sum', '매출 합계', '', '', '', res.revenue.total);
+    if (E.on && E.chargeCost > 0) {
+      row('', 'ESS 충전', '충전 × SMP (판매 포기분)', kwh(E.chargeKwh) + ' kWh', nf(E.chargePrice, 1), E.chargeCost, true);
+    }
+    if (E.on) {
+      row('', 'ESS O&amp;M', '월 고정', '1 개월', '—', res.cost.essOm, true);
+      row('', 'ESS 보험료', '월 고정', '1 개월', '—', res.cost.essInsurance, true);
+    }
+    row('', '임대료·부지료', '월 고정', '1 개월', '—', res.cost.lease, true);
+    row('', 'O&amp;M·유지보수', '월 고정', '1 개월', '—', res.cost.om, true);
+    row('', '대출 원리금', '월 고정', '1 개월', '—', res.cost.loan, true);
+    row('', '인버터 적립', '월 고정', '1 개월', '—', res.cost.inverter, true);
+    row('sum', '비용 합계', '', '', '', res.cost.total, false);
+    rows.push('<tr class="grp"><td><b>월 순수익</b></td><td><span class="calc">매출 − 비용</span></td><td></td><td></td><td>' +
+      (P.monthly < 0 ? '−' : '') + '<b>' + won(Math.abs(P.monthly)) + '</b></td></tr>');
+    if (E.on) {
+      rows.push('<tr><td>ESS 순기여</td><td><span class="calc">방전 + ESS REC − 충전 − ESS 운영비</span></td><td></td><td></td><td>' +
+        (E.profit < 0 ? '−' : '') + '<b>' + won(Math.abs(E.profit)) + '</b></td></tr>');
+    }
+    $('#ledgerBody').innerHTML = rows.join('');
+
+    /* 연차별 */
+    var life = G.lifecycle(input);
+    var showYears = [1, 3, 5, 10, 15, 20];
+    $('#lifeBody').innerHTML = life.filter(function (r) {
+      return showYears.indexOf(r.year) >= 0 || r.year === inp.year;
+    }).map(function (r) {
+      var cls = r.net < 0 ? 'neg' : '';
+      return '<tr' + (r.year === inp.year ? ' class="sel"' : '') + '><td>' + r.year + '년차' + (r.year === inp.year ? ' <span class="chip mut">현재</span>' : '') + '</td>' +
+        '<td>' + r.degrade.toFixed(4) + '</td><td>' + kwh(r.genMonthly) + '</td>' +
+        '<td>' + won(r.revenue) + '</td><td class="' + cls + '"><b>' + won(r.net) + '</b></td>' +
+        '<td class="' + cls + '">' + (r.marginPct || 0).toFixed(1) + '%</td></tr>';
+    }).join('');
+
+    /* 조건 비교 */
+    var sc = G.scenarios(input);
+    $('#scenBody').innerHTML = sc.map(function (s) {
+      var cls = s.diff > 0 ? 'pos' : (s.diff < 0 ? 'neg' : 'dim');
+      return '<tr' + (s.current ? ' class="sel"' : '') + '><td>' + esc(s.label) + (s.current ? ' <span class="chip mut">현재</span>' : '') +
+        '<span class="calc">' + esc(s.note) + '</span></td>' +
+        '<td><b>' + won(s.net) + '</b></td><td class="' + cls + '">' + signed(s.diff) + '</td>' +
+        '<td>' + (s.marginPct || 0).toFixed(1) + '%</td>' +
+        '<td><span class="chip ' + s.level + '">' + G.LEVEL_LABEL[s.level] + '</span></td></tr>';
+    }).join('');
+
+    /* 진단 */
+    $('#finds').innerHTML = j.findings.map(function (f) {
+      return '<li class="' + f.level + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div></li>';
+    }).join('');
+
+    S.summary = buildSummary(input, res, j);
+  }
+
+  function buildSummary(input, res, j) {
+    var inp = res.inputs, E = res.ess, P = res.profit, B = res.bep;
+    var pset = G.PRESETS.filter(function (p) { return p.id === S.preset; })[0];
+    var L = [];
+    L.push('[SolarESS Profit Guard] 태양광·ESS 정산 수익 검증' + (pset ? ' — ' + pset.label : ''));
+    L.push('판정: ' + G.LEVEL_LABEL[j.level] + ' / 설비 ' + nf(inp.capacityKw, 0) + 'kW · ' + inp.year + '년차 · ' + inp.days + '일 정산');
+    L.push('SMP ' + nf(inp.smp, 1) + '원/kWh · REC ' + nf(inp.recPrice, 0) + '원 × 가중치 ' + inp.recWeight.toFixed(2) + ' · 출력제어 ' + inp.curtailPct.toFixed(1) + '%');
+    L.push('월 판매전력 ' + kwh(res.gen.soldMonthly) + 'kWh (발전 ' + kwh(res.gen.genMonthly) + ', 손실 ' + kwh(res.gen.curtailedMonthly) + ')');
+    L.push('월 매출 ' + won(res.revenue.total) + '원 (SMP ' + won(res.revenue.smp) + ' · REC ' + won(res.revenue.rec + res.revenue.essRec) + (E.on ? ' · ESS ' + won(res.revenue.essArb) : '') + ')');
+    L.push('월 비용 ' + won(res.cost.total) + '원 (고정 ' + won(res.cost.otherTotal) + (res.cost.charge > 0 ? ' · 충전 ' + won(res.cost.charge) : '') + ')');
+    L.push('월 순수익 ' + won(P.monthly) + '원 · 수익률 ' + (P.marginPct || 0).toFixed(1) + '% · 연 환산 ' + won(P.annual) + '원');
+    L.push('1kW당 월 ' + nf(Math.round(P.perKwMonthly), 0) + '원 · 손익분기 달성 ' + nf(Math.round(B.attainPct), 0) + '% · 손익분기 SMP ' + (B.smpPrice <= 0 ? '0원 이하(항상 흑자)' : won(B.smpPrice) + '원'));
+    if (E.on) {
+      L.push('ESS ' + nf(E.capacityKwh, 0) + 'kWh · ' + E.cRate.toFixed(2) + 'C · ' + E.cycles.toFixed(2) + '사이클/일 · 충전 ' + kwh(E.chargeKwh) + 'kWh → 방전 ' + kwh(E.dischargeKwh) + 'kWh(효율손실 ' + kwh(E.lossKwh) + ')');
+      L.push('ESS 순기여 ' + won(E.profit) + '원/월');
+    } else {
+      L.push('ESS 미연계');
+    }
+    L.push('주요 지적:');
+    j.findings.filter(function (f) { return f.level !== 'ok'; }).forEach(function (f) { L.push('- ' + f.text + (f.detail ? ' [' + f.detail + ']' : '')); });
+    if (j.findings.every(function (f) { return f.level === 'ok'; })) L.push('- 없음');
+    return L.join('\n');
+  }
+
+  /* ── 파일 ── */
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  function csv() {
+    var d = S.last; if (!d) return;
+    var res = d.res, j = d.judge, inp = res.inputs, E = res.ess, P = res.profit, B = res.bep;
+    var q = function (s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
+    var rows = [];
+    var pset = G.PRESETS.filter(function (p) { return p.id === S.preset; })[0];
+    rows.push(['SolarESS Profit Guard', '태양광·ESS SMP/REC 정산 수익 검증']);
+    rows.push(['조건', pset ? pset.label : '사용자 입력']);
+    rows.push(['생성', today() + ' ' + new Date().toTimeString().slice(0, 5)]);
+    rows.push(['판정', G.LEVEL_LABEL[j.level]]);
+    rows.push([]);
+    rows.push(['설비 조건', '값', '단위']);
+    rows.push(['설비용량', inp.capacityKw, 'kW']);
+    rows.push(['일평균 발전시간', inp.dailyHours, 'h']);
+    rows.push(['정산 일수', inp.days, '일']);
+    rows.push(['열화율', inp.degradationPct, '%/년']);
+    rows.push(['가동 연차', inp.year, '년차']);
+    rows.push(['열화계수', res.gen.degrade.toFixed(4), '']);
+    rows.push(['출력제어 손실률', inp.curtailPct, '%']);
+    rows.push(['SMP 단가', inp.smp, '원/kWh']);
+    rows.push(['REC 가격', inp.recPrice, '원/REC']);
+    rows.push(['REC 가중치', inp.recWeight, '']);
+    rows.push([]);
+    rows.push(['정산 결과', '수량', '단가', '금액(원/월)']);
+    rows.push(['월 발전량', Math.round(res.gen.genMonthly), '', '']);
+    rows.push(['출력제어 손실', Math.round(res.gen.curtailedMonthly), '', '']);
+    rows.push(['월 판매전력', Math.round(res.gen.soldMonthly), '', '']);
+    rows.push(['연 환산 판매전력', Math.round(res.gen.soldAnnual), '', '']);
+    rows.push(['SMP 판매', Math.round(res.gen.soldMonthly), inp.smp, Math.round(res.revenue.smp)]);
+    rows.push(['REC 발급', res.rec.issuedMonthly.toFixed(2), inp.recPrice, Math.round(res.revenue.rec)]);
+    if (E.on) {
+      rows.push(['ESS 충전', Math.round(E.chargeKwh), E.chargePrice, -Math.round(E.chargeCost)]);
+      rows.push(['ESS 방전', Math.round(E.dischargeKwh), E.peakPrice, Math.round(E.arbRevenue)]);
+      rows.push(['ESS REC 발급', E.recIssued.toFixed(2), inp.recPrice, Math.round(E.recRevenue)]);
+      rows.push(['ESS O&M', '', '', -Math.round(E.om)]);
+      rows.push(['ESS 보험료', '', '', -Math.round(E.insurance)]);
+      rows.push(['ESS 순기여', '', '', Math.round(E.profit)]);
+    }
+    rows.push(['매출 합계', '', '', Math.round(res.revenue.total)]);
+    rows.push(['임대료·부지료', '', '', -Math.round(res.cost.lease)]);
+    rows.push(['O&M', '', '', -Math.round(res.cost.om)]);
+    rows.push(['대출 원리금', '', '', -Math.round(res.cost.loan)]);
+    rows.push(['인버터 적립', '', '', -Math.round(res.cost.inverter)]);
+    rows.push(['비용 합계', '', '', Math.round(res.cost.total)]);
+    rows.push(['월 순수익', '', '', Math.round(P.monthly)]);
+    rows.push(['연 순수익', '', '', Math.round(P.annual)]);
+    rows.push(['수익률', (P.marginPct || 0).toFixed(1), '%', '']);
+    rows.push(['1kW당 월 순수익', Math.round(P.perKwMonthly), '원', '']);
+    rows.push(['손익분기 달성률', B.attainPct.toFixed(0), '%', '']);
+    rows.push(['손익분기 SMP', Math.round(B.smpPrice), '원/kWh', '']);
+    rows.push(['손익분기 REC', Math.round(B.recPrice), '원/REC', '']);
+    rows.push([]);
+    rows.push(['연차', '열화계수', '월 판매전력', '월 매출', '월 순수익', '수익률(%)']);
+    G.lifecycle(d.input).forEach(function (r) {
+      rows.push([r.year, r.degrade.toFixed(4), Math.round(r.genMonthly), Math.round(r.revenue), Math.round(r.net), r.marginPct.toFixed(1)]);
+    });
+    rows.push([]);
+    rows.push(['지적 사항', '수준', '내용', '근거']);
+    j.findings.forEach(function (f) { rows.push([f.key, G.LEVEL_LABEL[f.level] || f.level, f.text, f.detail]); });
+    var text = '\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n');
+    download('solaress-profit-guard_' + today() + '.csv', text, 'text/csv;charset=utf-8');
+    toast('CSV를 내려받았습니다');
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), preset: S.preset, input: S.last.input }));
+      toast('정산 조건을 저장했습니다');
+    } catch (e) { toast('저장할 수 없습니다 (브라우저 저장 차단)'); }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) { toast('저장된 조건이 없습니다'); return; }
+      var d = JSON.parse(raw);
+      if (!d.input) { toast('저장된 조건이 없습니다'); return; }
+      fillInput(d.input);
+      S.preset = d.preset || S.preset;
+      var pset = G.PRESETS.filter(function (p) { return p.id === S.preset; })[0];
+      $('#presetNote').innerHTML = pset ? ('<b>' + esc(pset.label) + '</b> — ' + esc(pset.note || '')) : '<b>불러온 조건</b> — 저장했던 입력값으로 계산합니다';
+      $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === S.preset); });
+      render();
+      toast('저장한 조건을 불러왔습니다');
+    } catch (e) { toast('불러오지 못했습니다'); }
+  }
+  function copy() {
+    var text = S.summary || '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('요약을 복사했습니다'); }, function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('요약을 복사했습니다'); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+
+  /* ── 이벤트 ── */
+  document.addEventListener('input', function (e) {
+    if (e.target.closest('.inputs-panel')) render();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.closest('.inputs-panel')) render();
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 검증했습니다'); });
+  $('#btnReset').addEventListener('click', function () { applyPreset(S.preset); toast('프리셋 값으로 되돌렸습니다'); });
+  $('#btnCsv').addEventListener('click', csv);
+  $('#btnSave').addEventListener('click', save);
+  $('#btnLoad').addEventListener('click', load);
+  $('#btnCopy').addEventListener('click', copy);
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  fillPresets();
+  applyPreset('roof100');
+})();
+</script>
+</body>
+</html>
