@@ -5,7 +5,7 @@
 - 샘플 허브: https://kdjkdj1234567890-bit.github.io/kmong-samples/
 - 제작 문의: https://kmong.com/gig/893254
 
-## 업무 웹앱 25종
+## 업무 웹앱 29종
 
 | # | 도구 | 데모 |
 |---|---|---|
@@ -34,6 +34,10 @@
 | 23 | ARCADE RUSH · 게임 데모 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/arcade-rush/) |
 | 24 | DC Cool Sizer · 데이터센터 액체냉각·PUE | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/dc-cool-sizer/) |
 | 25 | CAM Bill Guard · 공용관리비 안분·과다청구 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/cam-bill-guard/) |
+| 26 | SolarESS Profit Guard · 태양광·ESS SMP/REC 수익 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/solaress-profit-guard/) |
+| 27 | WeddingGuard KR · 스드메 추가금·위약금 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/wedding-guard-kr/) |
+| 28 | UsedCar SEM Guard · 중고차 성능점검·부대비용 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/usedcar-sem-guard/) |
+| 29 | FireInspect Guard · 소방 자체점검 불량·과태료·보수견적 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/fire-inspect-guard/) |
 
 매물 안내 페이지 2건(sema-traum-84b·starhorse-st1001)은 서비스 데모와 별개입니다
 
