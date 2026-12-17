@@ -193,6 +193,16 @@
   var ecoZero = G.economics({});
   eq('가격 0이면 마진율 0', ecoZero.marginRate, 0);
 
+
+  /* ── 한국어 조사 ── */
+  eq('받침 없음 → 는', G.josa('광채', '은는'), '광채는');
+  eq('받침 있음 → 은', G.josa('수분', '은는'), '수분은');
+  eq('받침 있음 → 을', G.josa('모공', '을를'), '모공을');
+  eq('받침 없음 → 를', G.josa('주름', '을를'), '주름을');
+  eq('ㄹ받침 → 로', G.josa('탄력', '으로로'), '탄력으로');
+  eq('ㄹ받침 예외 → 로', G.josa('서울', '으로로'), '서울로');
+  ok('상담 스크립트에 어색한 조사 없음', JSON.stringify(rep.script).indexOf('광채은') < 0);
+
   /* ── 상담 기록 요약 ── */
   var sum = G.recordSummary({ at: '2026-12-17T09:00:00Z', name: '김고객', overall: 68, skinAge: 34 });
   ok('기록 요약 형식', sum.indexOf('2026-12-17') === 0 && sum.indexOf('김고객') > 0 && sum.indexOf('68점') > 0, sum);

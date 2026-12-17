@@ -169,6 +169,20 @@
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
+  /* 한국어 조사 처리: 받침 유무에 따라 은/는, 이/가, 을/를, 과/와, 으로/로 */
+  function hasBatchim(word) {
+    var s = String(word == null ? '' : word).trim();
+    if (!s) return false;
+    var c = s.charCodeAt(s.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return false;
+    return (c - 0xAC00) % 28 !== 0;
+  }
+  function josa(word, pair) {
+    var b = hasBatchim(word);
+    if (pair === '으로로') return word + ((!b || (String(word).trim().charCodeAt(String(word).trim().length - 1) - 0xAC00) % 28 === 8) ? '로' : '으로');
+    return word + pair.charAt(b ? 0 : 1);
+  }
+
   function estimate(features, profile) {
     profile = profile || {};
     var f = features || { bright: 0.55, red: 0.14, shine: 0.05, tex: 0.32, under: 0.48, spot: 0.08 };
@@ -294,12 +308,12 @@
 
   function headline(all, b, profile) {
     var who = profile.name ? profile.name + ' 님' : '고객';
-    if (all == null) return who + '의 피부 지표를 측정하지 못했습니다';
-    if (b.id === 'best') return who + '은 지금 관리가 잘 되고 있어 유지가 답입니다';
-    if (b.id === 'good') return who + '은 전반적으로 안정권이고 손볼 곳만 정리하면 됩니다';
-    if (b.id === 'care') return who + '은 지금이 관리 시작 적기입니다';
-    if (b.id === 'warn') return who + '은 우선순위 2~3개를 먼저 잡아야 합니다';
-    return who + '은 집중 관리가 필요한 상태입니다';
+    if (all == null) return josa(who, '은는') + ' 피부 지표를 측정하지 못했습니다';
+    if (b.id === 'best') return josa(who, '은는') + ' 지금 관리가 잘 되고 있어 유지가 답입니다';
+    if (b.id === 'good') return josa(who, '은는') + ' 전반적으로 안정권이고 손볼 곳만 정리하면 됩니다';
+    if (b.id === 'care') return josa(who, '은는') + ' 지금이 관리 시작 적기입니다';
+    if (b.id === 'warn') return josa(who, '은는') + ' 우선순위 2~3개를 먼저 잡아야 합니다';
+    return josa(who, '은는') + ' 집중 관리가 필요한 상태입니다';
   }
 
   function script(priorities, all, profile) {
@@ -307,7 +321,7 @@
     if (!priorities.length) return lines;
     lines.push('오늘 측정에서 눈에 띄는 곳은 ' + priorities.map(function (p) { return p.ko; }).join(', ') + ' 순이었어요');
     priorities.slice(0, 2).forEach(function (p) {
-      if (p.program) lines.push(p.ko + '은 ' + p.program.why);
+      if (p.program) lines.push(josa(p.ko, '은는') + ' ' + p.program.why);
     });
     if (all != null) lines.push('전체 점수는 100점 만점에 ' + all + '점이고, 집에서 쓰시는 제품은 이 두 곳에 맞춰서 바꾸시면 됩니다');
     lines.push('관리실에서는 ' + priorities.slice(0, 2).map(function (p) { return p.program ? p.program.title : p.ko; }).join(', ') + ' 순서로 진행하고, 4주 뒤 같은 조건으로 다시 찍어 비교해 보시죠');
@@ -370,8 +384,7 @@
 
   var API = {
     VERSION: VERSION,
-    METRICS: METRICS,
-    BY_KEY: BY_KEY,
+    METRICS: METRICS,  BY_KEY: BY_KEY,
     GROUP_LABEL: GROUP_LABEL,
     UNIT_TABLE: UNIT_TABLE,
     PROGRAMS: PROGRAMS,
@@ -387,7 +400,8 @@
     report: report,
     taskPayload: taskPayload,
     parseYoucam: parseYoucam,
-    recordSummary: recordSummary
+    recordSummary: recordSummary,
+    josa: josa
   };
 
   global.SKIN = API;

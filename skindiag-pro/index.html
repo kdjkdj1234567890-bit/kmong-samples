@@ -801,7 +801,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
     html +=   '<div class="scorebox">';
     html +=     '<div class="ring" style="--p:' + (rep.overall || 0) + '"><div class="v">' + rep.overall + '<small>' + esc(rep.overallBand.ko) + '</small></div></div>';
     html +=     '<div class="agebox">피부나이<b>' + rep.skinAge + '세</b>' +
-                  (rep.ageGap != null ? '<span class="gap ' + (rep.ageGap <= 0 ? 'minus' : 'plus') + '">실제 나이 ' + (rep.ageGap === 0 ? '와 같음' : (rep.ageGap > 0 ? '+' + rep.ageGap + '세' : rep.ageGap + '세')) + '</span>' : '') +
+                  (rep.ageGap != null ? '<span class="gap ' + (rep.ageGap <= 0 ? 'minus' : 'plus') + '">' + (rep.ageGap === 0 ? '실제 나이와 같음' : (rep.ageGap > 0 ? '실제 나이 +' + rep.ageGap + '세' : '실제 나이 ' + rep.ageGap + '세')) + '</span>' : '') +
                 '</div>';
     html +=   '</div>';
     html += '</div>';
