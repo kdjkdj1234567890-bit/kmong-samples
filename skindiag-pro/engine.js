@@ -66,7 +66,7 @@
     return total;
   }
 
-  /* 보유 유닛으로 가능한 진단 건수 */
+  /* 보유 유닛으로 가능한 분석 건수 */
   function reportsAvailable(balance, perReport) {
     if (!perReport || perReport < 1) return 0;
     return Math.floor((balance || 0) / perReport);

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkinDiag Pro — 에스테틱·스킨케어 셀러용 AI 피부 정밀진단 상담 리포트</title>
-<meta name="description" content="피부관리실·에스테틱·화장품 셀러가 고객 셀카 1장으로 16개 피부 지표를 진단하고 관리 프로그램·홈케어 추천서를 1장 PDF로 출력하는 상담 도구 · YouCam AI Skin Analysis API 연동(키 미입력 시 데모 추정) · 사진은 서버로 전송되지 않습니다(데모 모드)">
+<title>SkinDiag Pro — 에스테틱·스킨케어 셀러용 AI 피부 컨디션 분석 상담 리포트</title>
+<meta name="description" content="피부관리실·에스테틱·화장품 셀러가 고객 셀카 1장으로 16개 피부 지표를 참고용으로 분석하고 관리 프로그램·홈케어 추천서를 1장 PDF로 출력하는 상담 도구 · YouCam AI Skin Analysis API 연동 · 데모 모드는 사진을 브라우저 안에서만 처리하고, API 모드는 Perfect Corp YouCam 서버로 HTTPS 암호화 전송해 분석합니다">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="SkinDiag Pro — 피부진단 상담 리포트">
-<meta property="og:description" content="셀카 1장으로 16개 지표 진단, 관리 프로그램과 홈케어 추천까지 한 장에">
+<meta property="og:title" content="SkinDiag Pro — AI 피부 컨디션 분석 상담 리포트">
+<meta property="og:description" content="셀카 1장으로 16개 지표 분석, 관리 프로그램과 홈케어 추천까지 한 장에">
 <style>
 :root{
   --paper:#f5f3ee; --white:#fff; --ink:#151a17; --ink2:#3c4640; --mut:#6c7872;
@@ -323,11 +323,11 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
   <div class="wrap">
     <div>
       <h1>셀카 한 장으로 <em>16개 지표</em>, 상담은 그 자리에서</h1>
-      <p>피부관리실·에스테틱·화장품 셀러가 고객 사진 1장으로 정밀 리포트와 관리 프로그램·홈케어 추천서를 만들고 A4 한 장으로 출력합니다</p>
+      <p>피부관리실·에스테틱·화장품 셀러가 고객 사진 1장으로 지표 리포트와 관리 프로그램·홈케어 추천서를 만들고 A4 한 장으로 출력합니다</p>
     </div>
     <div class="figs">
       <div><b>16</b><span>피부 지표</span></div>
-      <div><b>16<small style="font-size:11px">유닛</small></b><span>진단 1건 원가</span></div>
+      <div><b>16<small style="font-size:11px">유닛</small></b><span>분석 1건 원가</span></div>
       <div><b>1장</b><span>상담 리포트</span></div>
     </div>
   </div>
@@ -361,7 +361,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
               <button class="chip" data-sample="c">샘플 · 40대 탄력</button>
               <button class="chip" data-sample="d">샘플 · 50대 색소</button>
             </div>
-            <p class="note" id="srcNote"><b>데모 모드</b>에서는 사진이 브라우저 안에서만 처리되고 외부로 전송되지 않습니다</p>
+            <p class="note" id="srcNote"><b>데모 모드</b>는 사진을 브라우저 안에서만 처리하고 외부로 내보내지 않습니다 · API 모드는 YouCam 서버로 HTTPS 암호화 전송해 분석합니다</p>
           </div>
         </section>
 
@@ -390,7 +390,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
               <span>이 구성의 YouCam 유닛</span>
               <b><span id="unitNow">16</span> 유닛 <span style="color:var(--mut);font-weight:600">· 잔액 814 기준 <span id="unitRuns">50</span>건</span></b>
             </div>
-            <button class="btn btn-main" id="btnAnalyze" type="button">피부 진단 시작</button>
+            <button class="btn btn-main" id="btnAnalyze" type="button">피부 분석 시작</button>
             <p class="note">사진이 없으면 샘플 프로필로 결과 화면을 먼저 확인할 수 있습니다</p>
           </div>
         </section>
@@ -410,7 +410,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
       <div class="right-col">
         <section class="panel rep" id="repPanel">
           <div class="empty" id="empty">
-            <h3>진단을 시작하면 상담 리포트가 여기에 나옵니다</h3>
+            <h3>분석을 시작하면 상담 리포트가 여기에 나옵니다</h3>
             <p>사진 한 장 또는 샘플 프로필로 16개 지표·관리 프로그램·홈케어 추천까지 한 번에 확인하세요</p>
             <div class="how">
               <div><b>사진 1장</b><span>정면 셀카면 충분합니다 · 화장은 옅게</span></div>
@@ -437,7 +437,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
           <label class="fld"><span>고객 1건 판가(원)</span><input id="kPrice" type="number" value="30000" inputmode="numeric"></label>
         </div>
         <div class="out">
-          <div><b id="kPer">16</b><span>진단 1건 유닛</span></div>
+          <div><b id="kPer">16</b><span>분석 1건 유닛</span></div>
           <div><b id="kRuns">50</b><span>보유 유닛으로 가능한 건수</span></div>
           <div><b id="kCost">12,000</b><span>1건 원가(유닛+기타)</span></div>
           <div><b id="kMargin">18,000</b><span>1건 마진 · <span id="kRate">60%</span></span></div>
@@ -451,9 +451,10 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
 <footer>
   <div class="wrap">
     <div style="flex:1;min-width:260px">
-      <b>SkinDiag Pro</b> — 피부관리실·에스테틱·화장품 셀러용 AI 피부진단 상담 리포트 샘플<br>
+      <b>SkinDiag Pro</b> — 피부관리실·에스테틱·화장품 셀러용 AI 피부 컨디션 분석 상담 리포트 샘플<br>
       YouCam AI Skin Analysis V2.1(Perfect Corp) 연동 · 키를 넣지 않으면 브라우저 추정치로 동작하는 데모입니다<br>
-      진단 결과는 미용 상담 참고용이며 의학적 진단이 아닙니다 · 피부 질환이 의심되면 피부과 진료를 권합니다
+      분석 결과는 미용 상담 참고용 수치이고 의료 행위가 아닙니다 · 피부 질환이 의심되면 피부과 상담을 권합니다<br>
+      고객 사진은 고객 동의 후 사용합니다 · 데모 모드는 브라우저 안에서만 처리하고, API 모드는 Perfect Corp(YouCam)에 분석을 위탁합니다 · 원본 사진은 저장하지 않고 결과 값만 이 브라우저에 남습니다
     </div>
     <div style="min-width:180px">
       제작 문의 <a href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽 · 웹앱 제작</a><br>
@@ -467,7 +468,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
   <div class="sheet">
     <button class="x" id="drawerClose" type="button" aria-label="닫기">×</button>
     <h3>설정</h3>
-    <p class="sub">값은 이 브라우저(localStorage)에만 저장되고 외부로 전송되지 않습니다</p>
+    <p class="sub">설정값은 이 브라우저(localStorage)에만 저장됩니다 · API 키는 YouCam 요청에만 쓰이고 다른 곳으로 전송되지 않습니다</p>
 
     <label><span>분석 방식</span>
       <select id="sMode">
@@ -477,7 +478,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
     </label>
     <div id="apiFields">
       <label><span>YouCam API 키</span><input id="sKey" type="password" placeholder="sk-..." autocomplete="off"></label>
-      <p class="hintx">키는 브라우저에서 YouCam API로만 전송됩니다 · 서버를 거치지 않습니다 · 공용 PC에서는 저장하지 마세요</p>
+      <p class="hintx">키는 브라우저에서 YouCam API로만 HTTPS 전송됩니다(자체 서버 없음) · 공용 PC에서는 저장하지 마세요</p>
       <div class="row2">
         <label><span>API 베이스</span><input id="sBase" type="text" value="https://yce-api-01.makeupar.com"></label>
         <label><span>엔드포인트 버전</span>
@@ -566,8 +567,8 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
     $('affNow').textContent = state.cfg.aff ? '연결됨' : '미설정';
     $('bookNow').textContent = state.cfg.book ? '연결됨' : '미설정';
     $('srcNote').innerHTML = api
-      ? '<b>실측 모드</b> · 사진은 YouCam API로 전송되어 16개 지표를 실제로 측정합니다 (1건 16유닛 차감)'
-      : '<b>데모 모드</b> · 사진은 브라우저 안에서만 처리되고 외부로 전송되지 않습니다';
+      ? '<b>실측 모드</b> · 사진은 YouCam 서버로 HTTPS 암호화 전송되어 16개 지표를 측정합니다 (1건 16유닛 차감)'
+      : '<b>데모 모드</b> · 사진을 브라우저 안에서만 처리하고 외부로 내보내지 않습니다 · API 모드는 YouCam 서버로 HTTPS 암호화 전송해 분석합니다';
   }
 
   /* ── 지표 선택 ── */
@@ -725,7 +726,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
       state.result = res;
       render(res, { name: name, age: age, goal: goal });
       btn.disabled = false;
-      btn.textContent = '피부 진단 시작';
+      btn.textContent = '피부 분석 시작';
       $('empty').style.display = 'none';
       $('report').style.display = 'block';
       $('repPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -760,7 +761,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
           done(filled, p.skinType, 'real', { all: p.all, skinAge: p.skinAge });
         })
         .catch(function (e) {
-          btn.disabled = false; btn.textContent = '피부 진단 시작';
+          btn.disabled = false; btn.textContent = '피부 분석 시작';
           toast('실측 실패 · ' + (e.message || '오류'));
           console.error(e);
         });
@@ -772,7 +773,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
       var est = S.estimate(f, { age: age });
       done(est.scores, est.skinType, 'demo', {});
     }).catch(function (e) {
-      btn.disabled = false; btn.textContent = '피부 진단 시작';
+      btn.disabled = false; btn.textContent = '피부 분석 시작';
       toast('사진을 분석하지 못했습니다 · 다른 사진으로 시도해 주세요');
     });
   }
@@ -967,7 +968,7 @@ footer a{color:var(--copper);text-decoration:none;font-weight:700}
       $('cName').value = sp.name;
       $('cAge').value = sp.age;
       $('cGoal').value = sp.type;
-      toast('샘플 프로필을 불러왔습니다 · 진단 시작을 눌러 주세요');
+      toast('샘플 프로필을 불러왔습니다 · 분석 시작을 눌러 주세요');
     };
   });
 
