@@ -40,6 +40,6 @@
 | 29 | FireInspect Guard · 소방 자체점검 불량·과태료·보수견적 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/fire-inspect-guard/) |
 | 30 | SkinDiag Pro · 피부진단 AI 상담 리포트·홈케어 추천 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/skindiag-pro/) |
 
-매물 안내 페이지 2건(sema-traum-84b·starhorse-st1001)은 서비스 데모와 별개입니다
+매물 안내 페이지 1건(sema-traum-84b)은 서비스 데모와 별개입니다
 
 모든 데모는 포트폴리오용 샘플이며 실제 법률·노무·의료·세무 판단과 다를 수 있습니다
