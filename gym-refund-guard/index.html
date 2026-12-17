@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GymRefund Guard — 헬스·필라테스 PT 환불·위약금·내용증명 정산기</title>
+<meta name="description" content="헬스장·필라테스·PT 계약의 결제금액, 계약기간, 이용일수, 사은품, 센터가 제시한 환불액을 넣으면 방문판매법과 공정위 산정기준으로 법정 환불액을 다시 계산하고, 정가 기준 차감·위약금 20~30%·사은품 과다 공제·카드수수료 공제 같은 꼼수를 항목별로 적발해 더 돌려받을 금액을 보여줍니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#151a20; --ink2:#33414f; --mut:#6b7a88; --line:#dde2e6; --line2:#eef1f3;
+  --paper:#f4f2ee; --white:#fff;
+  --navy:#0f151d; --navy2:#19222d;
+  --accent:#1c4f8b; --accent2:#123a6a; --accent-soft:#eaf1f9; --accent-bright:#7fb6ff;
+  --brass:#9a6a24; --brass-soft:#fbf3e4;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(15,21,29,.08); --shadow-sm:0 2px 10px rgba(15,21,29,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2cdd6;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#3d7cc9,#123a6a);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(28,79,139,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8b9aa6;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#b9d3f5;background:rgba(28,79,139,.28);border:1px solid rgba(80,140,220,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#7fb6ff;box-shadow:0 0 0 3px rgba(127,182,255,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#10161f;background:#dfb877;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#141c25 60%,#1c2732 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(28,79,139,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#b9d3f5;border:1px solid rgba(185,211,245,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(127,182,255,.16)}
+.hero p{margin:0;color:#9aa9b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero-side span{font-size:11.5px;color:#8794a1;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#b9d3f5;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,486px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b8cbe4;background:#f6f9fd}
+.pill.on{background:var(--accent-soft);border-color:#a9c4e6;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f7f4;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus{outline:2px solid #c3d8f0;outline-offset:1px;border-color:#8fb4dc}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236b7a88' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.checks{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:9px}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink2);min-height:32px;cursor:pointer}
+.chk input{width:19px;height:19px;min-height:0;margin:0;accent-color:var(--accent);flex:none}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0}
+.sub{margin:6px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#f3f7fc;border:1px solid #dce8f5;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f6f9fd;border-color:#b8cbe4}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.btn-sm{padding:8px 11px;min-height:38px;font-size:12px}
+
+/* goods rows */
+.goods-head,.goods-row{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 30px 26px;gap:6px;align-items:center}
+.goods-head{padding:0 2px 4px;font-size:10px;font-weight:800;letter-spacing:.03em;color:var(--mut)}
+.goods-row{padding:4px 0}
+.goods-row input,.goods-row select{min-height:38px;padding:6px 7px}
+.goods-row select{font-size:12px;padding-right:20px}
+.gchk{display:grid;place-items:center}
+.gchk input{width:19px;height:19px;min-height:0;margin:0;accent-color:var(--accent)}
+.gdel{border:1px solid var(--line);background:#fff;border-radius:7px;width:26px;height:38px;color:var(--mut);font-size:13px;display:grid;place-items:center;padding:0}
+.gdel:hover{color:var(--bad);border-color:#e9bdb9}
+.goods-add{margin-top:4px;border:1px dashed #a9c4e6;background:#f6f9fd;color:var(--accent2);border-radius:9px;padding:9px 11px;font-size:12px;font-weight:700;width:100%;min-height:40px}
+.goods-add:hover{background:var(--accent-soft)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:11.8px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 10px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.verdict .vbadge span{color:#fff;font-size:11.8px;font-weight:900;margin:0;line-height:1.15;letter-spacing:-.03em}
+.vstat{margin-left:auto;display:flex;gap:16px;flex:none;text-align:right}
+.vstat div b{font-size:15px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:19px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#f4f8fd,#e9f1fa);border-color:#c3d8f0}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfcfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:98px}
+tbody tr:hover td{background:#faf9f7}
+tr.sel td{background:var(--accent-soft)}
+tr.totalrow td{background:#f7f9fc;font-weight:800;border-top:1px solid var(--line)}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.4;font-weight:400;margin-top:1px}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.under{background:#eef3f7;color:var(--ink2)}
+.chip.na,.chip.none,.chip.mut{background:#eef2f4;color:var(--mut)}
+.pos{color:var(--bad)}
+.neg{color:var(--ok)}
+.dim{color:var(--mut)}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.checkline .good{color:var(--ok);font-weight:800}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--bad)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+
+/* script */
+.script-box{border:1px solid var(--line2);border-radius:11px;background:#fbfaf8;overflow:hidden}
+.script-box+.script-box{margin-top:10px}
+.script-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;background:#f4f2ee;border-bottom:1px solid var(--line2)}
+.script-head b{font-size:12px;letter-spacing:-.01em}
+.script-head span{font-size:10.5px;color:var(--mut)}
+.script-box pre{margin:0;padding:11px 12px;font-family:inherit;font-size:11.6px;line-height:1.72;white-space:pre-wrap;word-break:keep-all;color:var(--ink2);max-height:230px;overflow:auto}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.foot-note ul{margin:6px 0 0;padding-left:16px}
+.foot-note li{margin-bottom:3px}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0f151d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+.filebox{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0f151d;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(15,21,29,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#8794a1;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2cdd6;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#dfb877;color:#10161f}
+.cta-bar a.main:hover{background:#e8c78d}
+
+/* 유형별 필드 */
+body[data-type="composite"] .only-simple{display:none}
+body[data-type="membership"] .only-composite,body[data-type="pt"] .only-composite{display:none}
+body[data-type="membership"] .only-count{display:none}
+body[data-type="pt"] .only-period{display:none}
+body:not([data-transfer="1"]) .only-transfer{display:none}
+
+/* print */
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff;font-size:11px;line-height:1.45;padding-bottom:0}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.script-panel,.goods-panel,.checkline.print-hide{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-2;display:block;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid #0f151d}
+  .print-head h1{margin:0;font-size:16px;letter-spacing:-.02em}
+  .print-head p{margin:3px 0 0;font-size:9.5px;color:#42525f;line-height:1.5}
+  .verdict{order:-1;box-shadow:none;margin-bottom:7px;padding:7px 10px;gap:10px;border-radius:10px}
+  .vbadge{min-width:88px;height:36px;border-radius:9px;font-size:11.5px;padding:0 9px}
+  .verdict b{font-size:13.5px}
+  .verdict span{font-size:10px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:7px;break-inside:avoid}
+  .panel-head{padding:5px 10px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:12px;gap:5px}
+  .step{width:15px;height:15px;border-radius:4px;font-size:8.5px}
+  .panel-body{padding:5px 10px 7px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:7px}
+  .kpi{box-shadow:none;padding:6px 8px;border-radius:7px}
+  .kpi>span{font-size:8.5px}
+  .kpi b{font-size:14px;margin-top:1px}
+  .kpi b i{font-size:8.5px}
+  .kpi em{display:none}
+  table{min-width:0;font-size:10px}
+  th,td{padding:3px 5px}
+  th{font-size:8.5px}
+  td .note{display:none}
+  .chip{font-size:8.5px;padding:1px 5px}
+  .finds{gap:4px}
+  .finds li{padding:3px 8px;grid-template-columns:7px minmax(0,1fr);gap:6px;border-radius:6px}
+  .finds li .dot{width:6px;height:6px;margin-top:4px}
+  .finds li p{font-size:10px;line-height:1.45}
+  .finds li em{font-size:8.5px}
+  .finds li .amt{font-size:9.5px}
+  .sub{font-size:8.5px;margin-top:4px}
+  .foot-note{font-size:8.5px;line-height:1.5;margin-top:6px}
+  .foot-note ul{padding-left:12px}
+  .print-legal{display:block;margin:6px 0 0;padding-top:5px;border-top:1px solid #cfd9dc;font-size:8px;line-height:1.5;color:#42525f}
+  .print-more.on{display:block;margin:4px 0 0;font-size:8px;color:#6b7a88}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .goods-head{display:none}
+  .goods-row{grid-template-columns:minmax(0,1fr) 84px 26px;grid-template-areas:"label amount del" "used used used" "listed listed listed";gap:5px;padding:8px 0;border-bottom:1px dashed var(--line2)}
+  .goods-row .g-label{grid-area:label}
+  .goods-row .g-amount{grid-area:amount}
+  .goods-row .g-used{grid-area:used}
+  .goods-row .g-listed{grid-area:listed}
+  .goods-row .g-del{grid-area:del;height:46px;width:26px}
+  .goods-row .gchk{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink2);min-height:44px;justify-content:flex-start}
+  .goods-row input,.goods-row select{min-height:46px}
+  .goods-row select{font-size:16px}
+  .goods-add{min-height:46px}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px}
+  .chk{min-height:44px}
+  .chk input{width:22px;height:22px}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:560px}
+  .script-box pre{font-size:11.5px;max-height:280px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+}
+</style>
+</head>
+<body data-type="membership" data-transfer="0">
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg></span>
+      <span><b>GymRefund Guard</b><span class="brandsub">헬스·PT 환불·위약금 정산기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">방문판매법 · 계속거래 정산기준 · 소비자분쟁해결기준</span>
+      <h1>센터가 계산한 환불액,<br><em>법정 기준</em>으로 다시 계산합니다</h1>
+      <p>결제금액과 계약기간, 이용일수, 센터가 제시한 환불액을 넣으면 법정 환불액과 위약금 상한(총계약대금의 10%)을 다시 계산하고, 할인 전 정가 차감·위약금 20~30%·사은품 과다 공제·카드수수료 공제를 항목별 금액으로 갈라 보여줍니다. 요청 문구와 내용증명 요약까지 바로 뽑습니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-legal">1,760,000<i>원</i></b><span>법정 환불액</span></div>
+      <div><b id="h-claimed">1,140,000<i>원</i></b><span>센터 제시</span></div>
+      <div><b id="h-diff">620,000<i>원</i></b><span>더 받을 금액</span></div>
+      <div><b id="h-cap">240,000<i>원</i></b><span>위약금 상한</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>계약 정보</h2>
+          <span class="hint">실제 결제한 금액과<br>계약기간이 기준입니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋을 고르면 계약 조건과 분쟁 상황이 한 번에 채워집니다</p>
+          <div class="row2" style="margin-bottom:9px">
+            <label class="field" style="grid-column:1/-1"><span>센터 이름(선택 · 문구에 들어갑니다)</span><input type="text" id="in-center" placeholder="예: ○○ 피트니스 수완점" aria-label="센터 이름"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>계약 유형</span>
+              <select id="in-type">
+                <option value="membership">헬스 회원권(기간제)</option>
+                <option value="pt">1:1 PT(횟수제)</option>
+                <option value="composite">복합(회원권 + PT)</option>
+              </select>
+            </label>
+            <label class="field"><span>해지 사유</span>
+              <select id="in-reason">
+                <option value="consumer">소비자 사정(이사·부상 등)</option>
+                <option value="center">사업자 귀책(폐업·이전 등)</option>
+              </select>
+            </label>
+          </div>
+          <div class="row2 only-simple" style="margin-top:9px">
+            <label class="field"><span>실결제 금액(가입비 포함)</span><input type="number" id="in-total" min="0" step="1000" inputmode="numeric" value="2400000"></label>
+            <label class="field"><span>정가·할인 전 금액(선택)</span><input type="number" id="in-price" min="0" step="1000" inputmode="numeric" value="4500000"></label>
+          </div>
+          <div class="row2 only-composite" style="margin-top:9px">
+            <label class="field"><span>회원권 결제금액</span><input type="number" id="in-mamount" min="0" step="1000" inputmode="numeric" value="0"></label>
+            <label class="field"><span>PT 결제금액</span><input type="number" id="in-pamount" min="0" step="1000" inputmode="numeric" value="0"></label>
+          </div>
+          <div class="row3 only-period" style="margin-top:9px">
+            <label class="field"><span>계약 시작일</span><input type="date" id="in-start"></label>
+            <label class="field"><span>계약 종료일</span><input type="date" id="in-end"></label>
+            <label class="field"><span>서비스(덤) 일수</span><input type="number" id="in-bonus" min="0" step="1" inputmode="numeric" value="0"></label>
+          </div>
+          <div class="row2 only-count" style="margin-top:9px">
+            <label class="field"><span>총 횟수(PT)</span><input type="number" id="in-count" min="0" step="1" inputmode="numeric" value="30"></label>
+            <label class="field"><span>이용 횟수</span><input type="number" id="in-used" min="0" step="1" inputmode="numeric" value="5"></label>
+          </div>
+          <p class="sub">총계약대금은 <b>가입비·등록비·조인비까지 포함한 실제 결제 금액</b>입니다. 정가는 할인 전 금액을 적어 두면 센터가 정가로 차감했는지 자동으로 대조합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>이용 · 해지</h2>
+          <span class="hint">해지 통지일까지가<br>이용기간입니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>해지 통지일</span><input type="date" id="in-cancel"></label>
+            <label class="field"><span>휴회(홀딩) 일수</span><input type="number" id="in-hold" min="0" step="1" inputmode="numeric" value="0"></label>
+          </div>
+          <div class="derived">
+            <span id="usedCalc">이용일수 계산 중</span>
+            <span>이용일수 <b id="usedDays">0일</b></span>
+          </div>
+          <div class="checks">
+            <label class="chk"><input type="checkbox" id="in-paid">환불금을 이미 받았어요</label>
+          </div>
+          <p class="sub">해지 의사가 센터에 닿은 날까지가 이용기간입니다. 나가지 않은 날도 <b>이용할 수 있었던 기간</b>이라 포함되지만, 승인받은 휴회 기간은 빠집니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>사은품 · 부대비용</h2>
+          <span class="hint">계약서에 적힌 가액이<br>공제 근거가 됩니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="goods-head"><span>항목</span><span>가액(원)</span><span>사용 여부</span><span>기재</span><span></span></div>
+          <div id="goodsRows"></div>
+          <button class="goods-add" id="addGoods" type="button">+ 사은품 추가</button>
+          <div class="sep"><span>공제 가능 사은품</span><b id="goodsSum">—</b></div>
+          <p class="sub">미사용·미개봉이면 반환으로 끝나고, 사용했어도 <b>계약서에 가액이 없으면 공제할 수 없습니다</b>. '기재'는 계약서에 품목·가격이 적혀 있는지를 뜻합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">4</span>센터 측 주장</h2>
+          <span class="hint">제시한 금액과<br>공제 항목</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>센터 제시 환불액</span><input type="number" id="in-refund" min="0" step="1000" inputmode="numeric" value="1140000"></label>
+            <label class="field"><span>센터 적용 위약금(%)</span><input type="number" id="in-pct" min="0" step="1" inputmode="numeric" value="20"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>카드수수료·부가세 공제액</span><input type="number" id="in-fee" min="0" step="1000" inputmode="numeric" value="0"></label>
+            <label class="field"><span>사은품 공제액</span><input type="number" id="in-cgoods" min="0" step="1000" inputmode="numeric" value="0"></label>
+          </div>
+          <div class="checks">
+            <label class="chk"><input type="checkbox" id="in-pricebasis">정가(할인 전) 기준으로 차감</label>
+            <label class="chk"><input type="checkbox" id="in-holdinc">휴회 기간도 이용기간에 산입</label>
+            <label class="chk"><input type="checkbox" id="in-bonusexcl">서비스(덤) 기간을 계약기간에서 제외</label>
+            <label class="chk"><input type="checkbox" id="in-transferonly">환불 대신 양도만 제안</label>
+          </div>
+          <div class="row2 only-transfer" style="margin-top:9px">
+            <label class="field"><span>요구한 양도 수수료</span><input type="number" id="in-tfee" min="0" step="1000" inputmode="numeric" value="0"></label>
+            <label class="field"><span>양도에 드는 실제 비용</span><input type="number" id="in-tcost" min="0" step="1000" inputmode="numeric" value="0"></label>
+          </div>
+          <p class="sub">카드수수료·부가세를 <b>총액과 따로</b> 떼면 그 항목만 분리해 잡습니다. 양도 수수료는 체육시설법상 <b>실비까지만</b> 받을 수 있습니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict ok print-hide" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">기준 정산</span></div>
+        <div>
+          <b id="vtitle">법정 기준대로 정산됐습니다</b>
+          <span id="vsub">차액 없음</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-legal">1,760,000</b><span>법정 환불액</span></div>
+          <div><b id="v-diff">+620,000</b><span>더 받을 금액</span></div>
+        </div>
+      </div>
+
+      <div class="print-head">
+        <h1>헬스·PT 환불 정산 검증서 — <span id="p-title">PT 30회 정가 차감</span></h1>
+        <p>판정 <b id="p-verdict">과다 공제 의심</b> · <span id="p-type">1:1 PT(횟수제)</span> · 계약 <span id="p-start">2026-09-11</span> ~ <span id="p-end">횟수 소진</span> · 해지 <span id="p-cancel">2026-12-04</span> · 결제 <span id="p-total">2,400,000</span>원 · 법정 환불 <span id="p-legal">1,760,000</span>원 · 센터 제시 <span id="p-claimed">1,140,000</span>원 · 차액 <span id="p-diff">620,000</span>원 · 출력 <span id="p-today">2026-12-18</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi hl"><span>법정 환불액</span><b><span id="k-legal">1,760,000</span><i>원</i></b><em id="k-legal-s">결제 2,400,000 − 이용 400,000</em></div>
+        <div class="kpi" id="kpi-claimed"><span>센터 제시액</span><b><span id="k-claimed">1,140,000</span><i>원</i></b><em id="k-claimed-s">위약금 20% 적용</em></div>
+        <div class="kpi bad" id="kpi-diff"><span>더 받을 금액</span><b><span id="k-diff">+620,000</span><i>원</i></b><em id="k-diff-s">차액 3건</em></div>
+        <div class="kpi"><span>위약금 상한(10%)</span><b><span id="k-cap">240,000</span><i>원</i></b><em id="k-cap-s">총계약대금 기준</em></div>
+        <div class="kpi"><span>실이용 대금</span><b><span id="k-used">400,000</span><i>원</i></b><em id="k-used-s">5회 / 30회</em></div>
+        <div class="kpi"><span>사은품 공제</span><b><span id="k-goods">0</span><i>원</i></b><em id="k-goods-s">미사용·미기재 제외</em></div>
+        <div class="kpi" id="kpi-delay"><span>지연배상금</span><b><span id="k-delay">0</span><i>원</i></b><em id="k-delay-s">3영업일 경과 0일</em></div>
+        <div class="kpi bad" id="kpi-claim"><span>청구 가능액</span><b><span id="k-claim">620,000</span><i>원</i></b><em id="k-claim-s">환불 차액 + 지연배상금</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>정산 대조표</h2>
+          <span class="hint">법정 기준 ↔ 센터 산정<br>차액 = 센터 − 법정</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>정산 항목</th><th>법정 기준</th><th>센터 산정</th><th>차액</th></tr></thead>
+              <tbody id="rowBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="sumCheck"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>왜 차액이 생겼나</h2>
+          <span class="hint">항목별로 갈라서<br>금액을 붙였습니다</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>공제 항목</th><th>근거</th><th>금액</th><th>판정</th></tr></thead>
+              <tbody id="violBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="violSum"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">근거 조문까지<br>같이 적었습니다</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel goods-panel">
+        <div class="panel-head">
+          <h2>사은품 정산</h2>
+          <span class="hint">반환 여부와<br>계약서 기재 가액</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>항목</th><th>가액</th><th>사용</th><th>계약서 기재</th><th>공제 가능</th><th>처리</th></tr></thead>
+              <tbody id="goodsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel only-transfer">
+        <div class="panel-head">
+          <h2>양도 수수료 검증</h2>
+          <span class="hint">체육시설법 시행령<br>제19조 제1호</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>항목</th><th>요구액</th><th>상한(실비)</th><th>초과</th></tr></thead>
+              <tbody id="transferBody"></tbody>
+            </table>
+          </div>
+          <p class="sub">회원자격 양도·양수에 드는 비용은 <b>실비를 기준</b>으로 해야 합니다. 정률로 떼면 처리 비용과 무관하게 금액이 커져 실비라고 보기 어렵습니다</p>
+        </div>
+      </div>
+
+      <div class="panel script-panel print-hide">
+        <div class="panel-head">
+          <h2>대응 문구</h2>
+          <span class="hint">그대로 복사해<br>보내면 됩니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="script-box">
+            <div class="script-head"><b>카톡·문자 정산 요청문</b><span>담당자에게 바로 보내기</span></div>
+            <pre id="reqText">—</pre>
+            <div class="actions" style="margin:0;padding:0 11px 11px"><button class="btn btn-sm btn-main" id="btnCopyReq" type="button">요청문 복사</button></div>
+          </div>
+          <div class="script-box">
+            <div class="script-head"><b>내용증명 요약</b><span>우체국 발송 전 정리용</span></div>
+            <pre id="noticeText">—</pre>
+            <div class="actions" style="margin:0;padding:0 11px 11px"><button class="btn btn-sm" id="btnCopyNotice" type="button">내용증명 복사</button></div>
+          </div>
+          <div class="script-box">
+            <div class="script-head"><b>한국소비자원 피해구제 요약</b><span>신청서에 붙여넣기</span></div>
+            <pre id="reportText">—</pre>
+            <div class="actions" style="margin:0;padding:0 11px 11px"><button class="btn btn-sm" id="btnCopyReport" type="button">신청 요약 복사</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>내보내기</h2>
+          <span class="hint">검증서를<br>그대로 첨부</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSummary" type="button">요약 복사</button>
+            <button class="btn" id="btnJson" type="button">JSON 저장</button>
+            <button class="btn" id="btnLoadJson" type="button">JSON 불러오기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <input class="filebox" type="file" id="fileJson" accept="application/json,.json">
+          <p class="foot-note"><b>기준</b> 방문판매법 제31조(계약기간 중 언제든 해지)·제32조(손실을 현저하게 초과하는 위약금 금지, 3영업일 지연 시 지연배상금)·제52조(불리한 약정 무효), 공정위 「계속거래 등의 해지·해제에 따른 위약금 및 대금의 환급에 관한 산정기준」 제4조·별표(헬스·피트니스·요가·필라테스 위약금 총계약대금의 10% 한도)·제5조(총계약대금 − 공급 단위대금 − 부가상품 − 위약금)·제6조(부가상품 가액 고지·입증), 소비자분쟁해결기준(공정위 고시 제2025-14호) 체육시설업(총이용금액 = 실거래금액), 체육시설법 제22조 제1항 제4호·시행령 제21조의3·별표 3의2(1년 미만, 3영업일 내 반환·위약금 1/10·연 15%), 같은 법 제18조·시행령 제19조 제1호(양도 비용은 실비), 여신전문금융업법 제19조 제4항(카드수수료 전가 금지)<br><b>주의</b> 본 계산기는 공정위 소비자분쟁해결기준 및 방문판매법 일반 기준을 참고한 시뮬레이션이며 법적 효력을 갖는 법률 자문이 아닙니다. 계약서에 별도 약정이 있거나 센터가 사업자 귀책을 다투면 금액이 달라질 수 있고, 지연배상금 이율은 계속거래의 경우 법령에 별도 이율이 없어 청약철회 환급 지연 이율(연 15%)을 준용해 계산했습니다</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 공정위 소비자분쟁해결기준(고시 제2025-14호)·방문판매법 제31조·제32조·제52조·공정위 「계속거래 등의 해지·해제에 따른 위약금 및 대금의 환급에 관한 산정기준」을 참고한 시뮬레이션이며 법적 효력을 갖는 법률 자문이 아닙니다. 계약서에 별도 약정이 있거나 사실관계가 다르면 금액이 달라질 수 있습니다 · GymRefund Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        입력값은 브라우저 밖으로 나가지 않습니다. 저장한 JSON에는 계약 금액과 날짜만 들어가고 이름·연락처는 담기지 않습니다
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 31종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 31종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = window.GYM;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var S = { preset: 'pt-price', res: null, judge: null, input: null };
+  var TODAY = G.todayISO();
+
+  function nf(v) { return G.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  function signedWon(v) {
+    var x = Math.round(G.num(v));
+    return (x > 0 ? '+' : (x < 0 ? '−' : '')) + G.fmt(Math.abs(x));
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = G.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function applyPreset(id) {
+    var p = null;
+    G.PRESETS.forEach(function (x) { if (x.id === id) p = x; });
+    if (!p) return;
+    S.preset = id;
+    writeInput(G.presetInput(id, TODAY));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+    render();
+  }
+
+  /* ── 입력 채우기 ── */
+  function writeInput(d) {
+    $('#in-center').value = d.centerName || '';
+    $('#in-type').value = d.type || 'membership';
+    $('#in-reason').value = d.reason || 'consumer';
+    $('#in-total').value = d.total || 0;
+    $('#in-price').value = d.price || 0;
+    $('#in-mamount').value = d.mAmount || 0;
+    $('#in-pamount').value = d.pAmount || 0;
+    $('#in-start').value = d.startDate || '';
+    $('#in-end').value = d.endDate || '';
+    $('#in-bonus').value = d.bonusDays || 0;
+    $('#in-cancel').value = d.cancelDate || '';
+    $('#in-hold').value = d.holdDays || 0;
+    $('#in-count').value = d.totalCount || 0;
+    $('#in-used').value = d.usedCount || 0;
+    $('#in-refund').value = d.centerRefund || 0;
+    $('#in-pct').value = d.centerPenaltyPct || 0;
+    $('#in-fee').value = d.centerFee || 0;
+    $('#in-cgoods').value = d.centerGoods || 0;
+    $('#in-pricebasis').checked = !!d.centerPriceBasis;
+    $('#in-holdinc').checked = !!d.centerHoldIncluded;
+    $('#in-bonusexcl').checked = !!d.centerBonusExcluded;
+    $('#in-transferonly').checked = !!d.transferOnly;
+    $('#in-tfee').value = d.transferFee || 0;
+    $('#in-tcost').value = d.transferCost || 0;
+    $('#in-paid').checked = !!d.refundPaid;
+    fillGoods(d.goods || []);
+    syncBody();
+  }
+
+  function readInput() {
+    var type = $('#in-type').value;
+    return {
+      preset: S.preset, centerName: $('#in-center').value, type: type, reason: $('#in-reason').value,
+      total: G.num($('#in-total').value), price: G.num($('#in-price').value),
+      mAmount: G.num($('#in-mamount').value), pAmount: G.num($('#in-pamount').value),
+      startDate: $('#in-start').value, endDate: $('#in-end').value,
+      cancelDate: $('#in-cancel').value,
+      usedDays: '', holdDays: G.num($('#in-hold').value), bonusDays: G.num($('#in-bonus').value),
+      totalCount: G.num($('#in-count').value), usedCount: G.num($('#in-used').value),
+      centerRefund: G.num($('#in-refund').value), centerPenaltyPct: G.num($('#in-pct').value),
+      centerPriceBasis: $('#in-pricebasis').checked,
+      centerHoldIncluded: $('#in-holdinc').checked,
+      centerBonusExcluded: $('#in-bonusexcl').checked,
+      centerFee: G.num($('#in-fee').value), centerGoods: G.num($('#in-cgoods').value),
+      refuse: G.num($('#in-refund').value) === 0,
+      transferOnly: $('#in-transferonly').checked,
+      transferFee: G.num($('#in-tfee').value), transferCost: G.num($('#in-tcost').value),
+      refundPaid: $('#in-paid').checked,
+      goods: readGoods(),
+      today: TODAY
+    };
+  }
+
+  function syncBody() {
+    document.body.setAttribute('data-type', $('#in-type').value);
+    document.body.setAttribute('data-transfer', $('#in-transferonly').checked ? '1' : '0');
+  }
+
+  /* ── 사은품 행 ── */
+  function goodsRow(g) {
+    var row = document.createElement('div');
+    row.className = 'goods-row';
+    row.innerHTML =
+      '<label class="field g-label"><input type="text" data-f="label" list="goodsList" value="' + esc(g.label || '') + '" placeholder="운동복" aria-label="사은품 이름"></label>' +
+      '<label class="field g-amount"><input type="number" data-f="amount" min="0" step="1000" inputmode="numeric" value="' + (g.amount || 0) + '" aria-label="사은품 가액"></label>' +
+      '<label class="field g-used"><select data-f="used" aria-label="사용 여부">' +
+        '<option value="0"' + (g.used ? '' : ' selected') + '>미사용</option>' +
+        '<option value="1"' + (g.used ? ' selected' : '') + '>사용함</option>' +
+      '</select></label>' +
+      '<label class="gchk g-listed" title="계약서에 품목·가격이 적혀 있으면 체크"><input type="checkbox" data-f="listed"' + (g.listed ? ' checked' : '') + ' aria-label="계약서 기재"></label>' +
+      '<button class="gdel g-del" type="button" aria-label="사은품 삭제" title="삭제">×</button>';
+    row.querySelector('.gdel').addEventListener('click', function () { row.remove(); render(); });
+    row.addEventListener('input', render);
+    row.addEventListener('change', render);
+    return row;
+  }
+  function fillGoods(list) {
+    var host = $('#goodsRows');
+    host.innerHTML = '';
+    (list || []).forEach(function (g) { host.appendChild(goodsRow(g)); });
+  }
+  function readGoods() {
+    return $$('#goodsRows .goods-row').map(function (row) {
+      return {
+        label: row.querySelector('[data-f=label]').value,
+        amount: G.num(row.querySelector('[data-f=amount]').value),
+        used: row.querySelector('[data-f=used]').value === '1',
+        listed: row.querySelector('[data-f=listed]').checked
+      };
+    }).filter(function (g) { return g.label || g.amount > 0; });
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    syncBody();
+    var input = readInput();
+    var res = G.compute(input);
+    var j = G.judge(res);
+    S.input = input; S.res = res; S.judge = j;
+
+    /* 이용일수 표시 */
+    var usedTxt = res.type === 'pt'
+      ? res.usedCount + '회 / ' + res.totalCount + '회'
+      : (res.type === 'composite'
+        ? '회원권 ' + res.usedDays + '일 · PT ' + res.usedCount + '회'
+        : res.usedDays + '일 / ' + res.contractDays + '일');
+    $('#usedDays').textContent = usedTxt;
+    $('#usedCalc').textContent = res.type === 'pt'
+      ? '총 ' + res.totalCount + '회 중 이용 ' + res.usedCount + '회'
+      : (res.contractDays
+        ? '경과 ' + res.elapsedDays + '일 − 휴회 ' + res.holdDays + '일 = ' + res.usedDays + '일 (계약 ' + res.contractDays + '일)'
+        : '계약 시작일과 종료일을 넣으면 이용일수를 계산합니다');
+
+    /* hero */
+    $('#h-legal').innerHTML = nf(res.legalRefund) + '<i>원</i>';
+    $('#h-claimed').innerHTML = nf(res.claimed) + '<i>원</i>';
+    $('#h-diff').innerHTML = nf(Math.max(0, res.diff)) + '<i>원</i>';
+    $('#h-cap').innerHTML = nf(res.penaltyCap) + '<i>원</i>';
+
+    /* 판정 */
+    var v = $('#verdict');
+    v.className = 'verdict ' + j.level;
+    $('#vbadgeText').textContent = j.label;
+    var titles = {
+      ok: '법정 기준대로 정산됐습니다',
+      warn: '차액 ' + nf(Math.max(0, res.diff)) + '원 — 근거 확인이 필요합니다',
+      bad: '과다 공제 의심 — ' + nf(Math.max(0, res.diff)) + '원을 더 받을 수 있습니다',
+      urgent: '환불 거부 — 즉시 대응이 필요합니다'
+    };
+    $('#vtitle').textContent = titles[j.level];
+    var first = j.findings.filter(function (f) { return f.level !== 'ok'; })[0];
+    $('#vsub').textContent = first ? first.text : '결제금액 기준·위약금 10%·사은품 처리 모두 기준 안입니다';
+    $('#v-legal').textContent = nf(res.legalRefund);
+    $('#v-diff').textContent = signedWon(res.diff);
+
+    /* 인쇄 머리 */
+    var preset = null;
+    G.PRESETS.forEach(function (p) { if (p.id === S.preset) preset = p; });
+    $('#p-title').textContent = preset ? preset.label : '직접 입력';
+    $('#p-verdict').textContent = j.label;
+    $('#p-type').textContent = res.typeLabel;
+    $('#p-start').textContent = res.startDate || '—';
+    $('#p-end').textContent = res.endDate || (res.type === 'pt' ? '횟수 소진' : '—');
+    $('#p-cancel').textContent = res.cancelDate || '—';
+    $('#p-total').textContent = nf(res.total);
+    $('#p-legal').textContent = nf(res.legalRefund);
+    $('#p-claimed').textContent = nf(res.claimed);
+    $('#p-diff').textContent = nf(Math.max(0, res.diff));
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-legal').textContent = nf(res.legalRefund);
+    $('#k-legal-s').textContent = '총계약대금 ' + nf(res.total) + ' 기준';
+    $('#k-claimed').textContent = nf(res.claimed);
+    $('#k-claimed-s').textContent = res.centerFlags.refuse ? '지급 거부' : '위약금 ' + res.penaltyPct + '% · 공제 반영';
+    $('#k-diff').textContent = signedWon(res.diff);
+    $('#k-diff-s').textContent = res.diff > 0 ? '지적 ' + j.findings.filter(function (f) { return f.level !== 'ok'; }).length + '건' : '차액 없음';
+    $('#k-cap').textContent = nf(res.penaltyCap);
+    $('#k-cap-s').textContent = '총계약대금의 10%';
+    $('#k-used').textContent = nf(res.legalUsed);
+    $('#k-used-s').textContent = res.usedText;
+    $('#k-goods').textContent = nf(res.legalGoods);
+    $('#k-goods-s').textContent = res.goods.length ? res.goods.length + '건 중 공제 ' + res.goods.filter(function (g) { return g.deduct > 0; }).length + '건' : '등록된 사은품 없음';
+    $('#k-delay').textContent = nf(res.delay.amount);
+    $('#k-delay-s').textContent = res.delay.active ? '3영업일 경과 ' + res.delay.days + '일' : (res.delay.paid ? '환불 완료' : '3영업일 경과 0일');
+    $('#k-claim').textContent = nf(res.claim.total);
+    $('#k-claim-s').textContent = '환불 차액 ' + nf(res.claim.unpaid) + ' + 지연 ' + nf(res.claim.delay);
+    $('#kpi-claimed').className = 'kpi' + (res.centerFlags.refuse ? ' bad' : '');
+    $('#kpi-diff').className = 'kpi' + (res.diff > 0 ? ' bad' : ' hl');
+    $('#kpi-delay').className = 'kpi' + (res.delay.active ? ' warn' : '');
+    $('#kpi-claim').className = 'kpi' + (res.claim.total > 0 ? ' bad' : ' hl');
+
+    /* 대조표 */
+    var refuse = res.centerFlags.refuse && res.legalRefund > 0;
+    $('#rowBody').innerHTML = res.breakdown.map(function (b) {
+      var legalCell = b.key === 'penalty' && b.legal < 0
+        ? '<span class="neg">+' + nf(-b.legal) + '</span>'
+        : nf(b.legal);
+      var centerCell = refuse && b.key !== 'total' && b.key !== 'refund' ? '<span class="dim">—</span>' : nf(b.center);
+      var cls = b.diff > 0 ? 'pos' : (b.diff < 0 ? 'neg' : 'dim');
+      var isTotal = b.key === 'refund';
+      return '<tr' + (isTotal ? ' class="totalrow"' : '') + '>' +
+        '<td>' + esc(b.label) + (b.note ? '<span class="note">' + esc(b.note) + '</span>' : '') + '</td>' +
+        '<td>' + legalCell + '</td><td>' + centerCell + '</td>' +
+        '<td class="' + cls + '">' + (b.diff === 0 ? '<span class="dim">0</span>' : signedWon(b.diff)) + '</td></tr>';
+    }).join('');
+
+    var sumOk = res.checkSum === res.diff;
+    $('#sumCheck').innerHTML = '법정 환불액 <b>' + nf(res.legalRefund) + '</b>원 − 센터 제시 <b>' + nf(res.claimed) + '</b>원 = <b>' + nf(res.diff) + '</b>원 · 항목 차액 합계 <b>' + nf(res.checkSum) + '</b>원 ' +
+      (sumOk ? '<span class="good">일치</span>' : '<span class="pos">불일치(단수 조정)</span>');
+
+    /* 적발 표 */
+    var order = ['refuse', 'transfer_fee', 'price_basis', 'hold_included', 'bonus_excluded', 'penalty_over', 'fee_deduct', 'goods_over', 'unexplained', 'delay'];
+    var found = {};
+    j.findings.forEach(function (f) { found[f.key] = f; });
+    var rows = [];
+    order.forEach(function (k) {
+      var f = found[k];
+      if (!f || !(f.amount > 0)) return;
+      var basis = {
+        refuse: '방문판매법 제31조·제52조',
+        transfer_fee: '체육시설법 제18조·시행령 제19조 제1호',
+        price_basis: '소비자분쟁해결기준(실거래금액)',
+        hold_included: '공정위 산정기준 제5조',
+        bonus_excluded: '공정위 산정기준 제5조',
+        penalty_over: '공정위 산정기준 별표(10%)',
+        fee_deduct: '여신전문금융업법 제19조 제4항',
+        goods_over: '소비자분쟁해결기준(사은품)',
+        unexplained: '방문판매법 제32조 제1항',
+        delay: '방문판매법 제32조 제3항'
+      }[k];
+      rows.push('<tr><td>' + esc(f.text) + '</td><td class="dim" style="white-space:normal;font-size:11px">' + esc(basis) + '</td>' +
+        '<td class="pos"><b>' + nf(f.amount) + '</b></td><td><span class="chip ' + f.level + '">' + (f.level === 'warn' ? '확인' : '위반') + '</span></td></tr>');
+    });
+    $('#violBody').innerHTML = rows.join('') || '<tr><td>적발된 항목이 없습니다</td><td class="dim">—</td><td>0</td><td><span class="chip ok">기준 안</span></td></tr>';
+    var violSum = res.attribution.hold + res.attribution.bonus + res.attribution.price + res.attribution.penalty + res.attribution.goods + res.attribution.fee + res.attribution.unexplained;
+    $('#violSum').innerHTML = '차액 합계 <b>' + nf(violSum) + '</b>원' +
+      (res.delay.amount > 0 ? ' + 지연배상금 <b>' + nf(res.delay.amount) + '</b>원' : '') +
+      ' · 청구 가능액 <b>' + nf(res.claim.total) + '</b>원' +
+      (res.transfer.over > 0 ? ' · 양도 수수료 초과 <b>' + nf(res.transfer.over) + '</b>원 별도' : '');
+
+    /* 진단 — 인쇄는 상위 3건까지만 담아 A4 한 장을 지킨다 */
+    var nonOk = 0;
+    $('#finds').innerHTML = j.findings.map(function (f) {
+      var hidden = f.level === 'ok';
+      if (f.level !== 'ok') { nonOk++; if (nonOk > 3) hidden = true; }
+      return '<li class="' + f.level + (hidden ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amount ? '<span class="amt">' + nf(f.amount) + '원</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (nonOk > 3 ? ' on' : '');
+    pm.textContent = nonOk > 3 ? '지적 ' + nonOk + '건 중 상위 3건만 인쇄했습니다. 나머지 ' + (nonOk - 3) + '건과 항목별 계산은 화면·JSON에 남아 있습니다' : '';
+
+    /* 사은품 표 */
+    $('#goodsBody').innerHTML = res.goods.map(function (g) {
+      return '<tr><td>' + esc(g.label) + '</td><td>' + nf(g.amount) + '</td><td>' + (g.used ? '사용' : '미사용') + '</td>' +
+        '<td>' + (g.listed ? '기재' : '<span class="dim">미기재</span>') + '</td>' +
+        '<td><b>' + nf(g.deduct) + '</b></td><td class="dim" style="white-space:normal;font-size:11px">' + esc(g.note) + '</td></tr>';
+    }).join('') || '<tr><td>등록된 사은품이 없습니다</td><td>0</td><td class="dim">—</td><td class="dim">—</td><td>0</td><td class="dim">—</td></tr>';
+
+    $('#goodsSum').textContent = nf(res.legalGoods) + '원';
+
+    /* 양도 표 */
+    $('#transferBody').innerHTML = '<tr><td>양도 수수료</td><td><b>' + nf(res.transfer.fee) + '</b></td><td>' + nf(res.transfer.cost) + '</td>' +
+      '<td class="' + (res.transfer.over > 0 ? 'pos' : 'dim') + '">' + (res.transfer.over > 0 ? signedWon(res.transfer.over) : '0') + '</td></tr>';
+
+    /* 문구 */
+    $('#reqText').textContent = G.requestText(input, res, j);
+    $('#noticeText').textContent = G.noticeText(input, res, j);
+    $('#reportText').textContent = G.consumerReportText(input, res, j);
+  }
+
+  /* ── 복사·저장 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text) {
+    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 이벤트 ── */
+  $('#in-type').addEventListener('change', function () { syncBody(); render(); });
+  $('#in-transferonly').addEventListener('change', function () { syncBody(); render(); });
+  $('#addGoods').addEventListener('click', function () {
+    $('#goodsRows').appendChild(goodsRow({ label: '', amount: 0, used: false, listed: false }));
+    render();
+    toast('사은품 항목을 추가했습니다');
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () { applyPreset(S.preset); toast('프리셋 값으로 되돌렸습니다'); });
+  $('#btnCopyReq').addEventListener('click', function () { copyText($('#reqText').textContent, '정산 요청문을 복사했습니다'); });
+  $('#btnCopyNotice').addEventListener('click', function () { copyText($('#noticeText').textContent, '내용증명 요약을 복사했습니다'); });
+  $('#btnCopyReport').addEventListener('click', function () { copyText($('#reportText').textContent, '피해구제 요약을 복사했습니다'); });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(G.summaryText(S.input, S.res, S.judge), '검증 요약을 복사했습니다');
+  });
+  $('#btnJson').addEventListener('click', function () {
+    var payload = { app: 'gym-refund-guard', version: 1, savedAt: new Date().toISOString(), preset: S.preset, input: S.input };
+    download('gym-refund-guard_' + TODAY + '.json', JSON.stringify(payload, null, 2));
+    toast('JSON으로 저장했습니다');
+  });
+  $('#btnLoadJson').addEventListener('click', function () { $('#fileJson').click(); });
+  $('#fileJson').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var d = JSON.parse(String(rd.result));
+        if (!d || !d.input) throw new Error('형식');
+        S.preset = d.preset || S.preset;
+        writeInput(d.input);
+        $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === S.preset); });
+        $('#presetNote').innerHTML = '<b>불러온 조건</b> — 저장했던 입력값으로 계산합니다';
+        render();
+        toast('불러왔습니다');
+      } catch (err) { toast('불러올 수 없는 파일입니다'); }
+    };
+    rd.readAsText(f);
+    e.target.value = '';
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+  document.addEventListener('input', function (e) {
+    if (e.target.closest('#goodsRows')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    if (!e.target.closest('#goodsRows')) render();
+  });
+
+  /* ── 시작 ── */
+  var dl = document.createElement('datalist');
+  dl.id = 'goodsList';
+  dl.innerHTML = G.GOODS_SUGGEST.map(function (s) { return '<option value="' + esc(s) + '">'; }).join('');
+  document.body.appendChild(dl);
+  fillPresets();
+  applyPreset('pt-price');
+})();
+</script>
+</body>
+</html>
