@@ -38,7 +38,7 @@
 | 27 | WeddingGuard KR · 스드메 추가금·위약금 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/wedding-guard-kr/) |
 | 28 | UsedCar SEM Guard · 중고차 성능점검·부대비용 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/usedcar-sem-guard/) |
 | 29 | FireInspect Guard · 소방 자체점검 불량·과태료·보수견적 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/fire-inspect-guard/) |
-| 30 | SkinDiag Pro · 피부진단 AI 상담 리포트·홈케어 추천 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/skindiag-pro/) |
+| 30 | SkinDiag Pro · AI 피부 컨디션 분석 상담 리포트·홈케어 추천 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/skindiag-pro/) |
 
 매물 안내 페이지 1건(sema-traum-84b)은 서비스 데모와 별개입니다
 
