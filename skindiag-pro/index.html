@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkinDiag Pro — 에스테틱·스킨케어 셀러용 AI 피부 정밀진단 상담 리포트</title>
+<meta name="description" content="피부관리실·에스테틱·화장품 셀러가 고객 셀카 1장으로 16개 피부 지표를 진단하고 관리 프로그램·홈케어 추천서를 1장 PDF로 출력하는 상담 도구 · YouCam AI Skin Analysis API 연동(키 미입력 시 데모 추정) · 사진은 서버로 전송되지 않습니다(데모 모드)">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="SkinDiag Pro — 피부진단 상담 리포트">
+<meta property="og:description" content="셀카 1장으로 16개 지표 진단, 관리 프로그램과 홈케어 추천까지 한 장에">
+<style>
+:root{
+  --paper:#f5f3ee; --white:#fff; --ink:#151a17; --ink2:#3c4640; --mut:#6c7872;
+  --line:#e2ddd4; --line2:#efece5;
+  --pine:#17352b; --pine2:#0e231b; --sage:#7a9284; --sage-soft:#edf2ee;
+  --copper:#a96a3d; --copper-soft:#f8ede3;
+  --ok:#2c6b4d; --ok-soft:#e6f3ec; --warn:#8a5c07; --warn-soft:#fdf3df;
+  --bad:#a12f25; --bad-soft:#fbe9e6; --focus:#7c1f19; --focus-soft:#f7e2df;
+  --r:14px; --sh:0 10px 30px rgba(20,30,25,.06); --sh2:0 1px 3px rgba(20,30,25,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:0 22px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ── header ── */
+.top{background:var(--pine);color:#c9d6ce;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:40}
+.top .wrap{display:flex;align-items:center;gap:16px;padding:11px 22px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;min-width:0;flex:none}
+.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,#2f6b52,#c58a54);display:grid;place-items:center;flex:none}
+.mark svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:15.5px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:10.5px;color:#8fa79a;letter-spacing:.04em}
+.modes{display:flex;gap:4px;background:rgba(255,255,255,.07);padding:3px;border-radius:10px;margin-left:6px}
+.modes button{border:0;background:transparent;color:#a9bdb1;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:8px;white-space:nowrap}
+.modes button[aria-selected="true"]{background:#fff;color:var(--pine)}
+.topright{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.tg{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.02em;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#d6e3da;white-space:nowrap}
+.tg i{width:6px;height:6px;border-radius:50%;background:#7fd6a8;box-shadow:0 0 0 3px rgba(127,214,168,.18)}
+.tg.demo i{background:#f0c274;box-shadow:0 0 0 3px rgba(240,194,116,.2)}
+.iconbtn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#dbe6df;border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.iconbtn:hover{background:rgba(255,255,255,.12)}
+
+/* ── hero strip ── */
+.strip{background:linear-gradient(180deg,#17352b,#1b3d31 70%,#20463a);color:#fff;padding:22px 0 26px}
+.strip .wrap{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap}
+.strip h1{margin:0 0 6px;font-size:clamp(20px,2.4vw,27px);letter-spacing:-.035em;line-height:1.3;font-weight:800}
+.strip h1 em{font-style:normal;color:#e7b98f}
+.strip p{margin:0;color:#a6bcaf;font-size:13.5px;max-width:640px}
+.strip .figs{display:flex;gap:26px;margin-left:auto}
+.strip .figs div b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.15}
+.strip .figs div span{font-size:11px;color:#8ea99b;white-space:nowrap}
+
+/* ── workspace ── */
+main{padding:20px 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,392px) minmax(0,1fr);gap:18px;align-items:start}
+.grid>*{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh2)}
+.panel+.panel{margin-top:14px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line2)}
+.ph h2{margin:0;font-size:14px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:21px;height:21px;border-radius:7px;background:var(--pine);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+.ph .hint{font-size:11px;color:var(--mut);text-align:right}
+.pb{padding:13px 15px 15px}
+
+/* uploader */
+.drop{border:1.5px dashed #cfd8d0;border-radius:12px;background:#fbfaf7;padding:18px 14px;text-align:center;transition:.15s;position:relative}
+.drop:hover,.drop.over{border-color:var(--sage);background:var(--sage-soft)}
+.drop .ic{width:38px;height:38px;border-radius:11px;background:var(--pine);display:grid;place-items:center;margin:0 auto 8px}
+.drop .ic svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.drop b{display:block;font-size:13.5px;margin-bottom:2px}
+.drop span{font-size:11.5px;color:var(--mut)}
+.drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photo{display:none;position:relative;border-radius:12px;overflow:hidden;background:#0f241d}
+.photo img{display:block;width:100%;height:auto;max-height:280px;object-fit:cover}
+.photo .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:0;background:rgba(15,36,29,.75);color:#fff;font-size:15px;display:grid;place-items:center}
+.photo .badge{position:absolute;left:8px;bottom:8px;font-size:10.5px;font-weight:800;letter-spacing:.04em;background:rgba(15,36,29,.8);color:#d7e6dd;padding:4px 8px;border-radius:6px}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:32px}
+.chip:hover{border-color:var(--sage);background:var(--sage-soft)}
+.chip.on{background:var(--pine);border-color:var(--pine);color:#fff}
+
+/* fields */
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fld{display:block;margin:0;min-width:0}
+.fld>span{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin:0 0 4px}
+.fld input,.fld select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fff}
+.fld input:focus,.fld select:focus{outline:2px solid rgba(122,146,132,.35);border-color:var(--sage)}
+.mt{margin-top:10px}
+.sect-t{font-size:11.5px;font-weight:800;color:var(--mut);letter-spacing:.06em;margin:14px 0 7px}
+
+/* metric picker */
+.picker{display:flex;flex-wrap:wrap;gap:5px}
+.pk{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:700;color:var(--mut)}
+.pk.on{background:var(--sage-soft);border-color:#c3d3c8;color:var(--pine)}
+.pk i{width:7px;height:7px;border-radius:2px;background:#d8ddd8}
+.pk.on i{background:var(--pine)}
+.unitline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding:9px 11px;border-radius:10px;background:#faf8f4;border:1px solid var(--line2);font-size:12px;color:var(--ink2)}
+.unitline b{font-size:13.5px;font-variant-numeric:tabular-nums}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:800;letter-spacing:-.01em}
+.btn-main{background:var(--pine);color:#fff;width:100%;margin-top:12px}
+.btn-main:hover{background:var(--pine2)}
+.btn-main:disabled{background:#b8c4bc;cursor:not-allowed}
+.btn-ghost{border-color:var(--line);background:#fff;color:var(--ink2)}
+.btn-ghost:hover{border-color:var(--sage);background:var(--sage-soft)}
+.btn-copper{background:var(--copper);color:#fff}
+.btn-sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
+.btnrow{display:flex;flex-wrap:wrap;gap:7px}
+.note{font-size:11.5px;color:var(--mut);line-height:1.55;margin:10px 0 0}
+.note b{color:var(--ink2)}
+
+/* ── report ── */
+.empty{padding:38px 26px;text-align:center}
+.empty h3{margin:0 0 6px;font-size:15px}
+.empty p{margin:0 auto 16px;font-size:12.5px;color:var(--mut);max-width:440px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left;margin-top:18px}
+.how div{background:#faf8f4;border:1px solid var(--line2);border-radius:11px;padding:11px 12px}
+.how b{display:block;font-size:12px;color:var(--pine);margin-bottom:2px}
+.how span{font-size:11.5px;color:var(--mut);line-height:1.5}
+
+.rep{padding:0}
+.rep-head{display:flex;align-items:flex-start;gap:16px;padding:16px 18px 14px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.who{min-width:0;flex:1}
+.who .nm{font-size:16px;font-weight:800;letter-spacing:-.02em;margin:0 0 2px}
+.who .meta{font-size:11.5px;color:var(--mut)}
+.pill-src{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.03em;padding:4px 8px;border-radius:6px;margin-left:6px;vertical-align:2px}
+.pill-src.real{background:var(--ok-soft);color:var(--ok)}
+.pill-src.demo{background:var(--warn-soft);color:var(--warn)}
+.scorebox{display:flex;align-items:center;gap:14px;flex:none}
+.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--pine) calc(var(--p) * 1%), #e8e4dc 0)}
+.ring:before{content:"";position:absolute;inset:7px;background:#fff;border-radius:50%}
+.ring .v{position:relative;font-size:26px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.ring .v small{font-size:10px;color:var(--mut);font-weight:700;display:block;text-align:center;margin-top:2px;letter-spacing:0}
+.agebox{font-size:11.5px;color:var(--mut);line-height:1.5}
+.agebox b{display:block;font-size:19px;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.agebox .gap{font-weight:800}
+.gap.minus{color:var(--ok)} .gap.plus{color:var(--bad)}
+.headline{margin:12px 18px 0;padding:11px 13px;border-radius:11px;background:var(--sage-soft);border:1px solid #d5e2d8;font-size:13px;color:var(--pine);line-height:1.55}
+.headline.focus{background:var(--focus-soft);border-color:#eccfc9;color:var(--focus)}
+.headline.warn{background:var(--warn-soft);border-color:#efe0bd;color:var(--warn)}
+.metrics{padding:14px 18px 4px}
+.mgroup{margin-bottom:12px}
+.mgroup h4{margin:0 0 7px;font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--mut);text-transform:uppercase}
+.mrow2{display:grid;grid-template-columns:116px minmax(0,1fr) 74px;gap:9px;align-items:center;padding:4px 0}
+.mrow2 .k{font-size:12.5px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:5px}
+.bar{height:7px;border-radius:4px;background:#eeebe4;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--pine)}
+.bar.b-best i{background:#2f6b4d}.bar.b-good i{background:#5d8a6e}.bar.b-care i{background:#b58a2f}.bar.b-warn i{background:#bf6a2f}.bar.b-focus i{background:#a12f25}
+.mrow2 .s{text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mrow2 .s em{font-style:normal;font-size:10.5px;color:var(--mut);margin-left:4px}
+
+.prio{padding:6px 18px 4px}
+.prio h4{margin:8px 0 8px;font-size:12.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.prio h4 span{font-size:10.5px;font-weight:800;color:var(--copper);background:var(--copper-soft);padding:3px 7px;border-radius:5px;letter-spacing:.03em}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:9px;background:#fff}
+.pcard .t{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.rank{width:20px;height:20px;border-radius:6px;background:var(--pine);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+.pcard .t b{font-size:13.5px;letter-spacing:-.02em}
+.pcard .t .sc{font-size:11px;font-weight:800;padding:2px 7px;border-radius:5px;background:var(--bad-soft);color:var(--bad)}
+.pcard .prog{font-size:12.5px;color:var(--ink2);line-height:1.55}
+.pcard .prog b{color:var(--pine)}
+.pcard .why{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.55}
+.pcard .home{display:flex;gap:7px;align-items:flex-start;margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--ink2);line-height:1.5}
+.pcard .home b{color:var(--copper);white-space:nowrap;font-size:11px}
+.pcard .home a{color:var(--copper);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(169,106,61,.35)}
+.plan{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 0;padding:11px 13px;background:#faf8f4;border:1px solid var(--line2);border-radius:11px}
+.plan div{min-width:88px}
+.plan b{display:block;font-size:15px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.plan span{font-size:11px;color:var(--mut)}
+.script{padding:4px 18px 0}
+.script .box{background:#fbfaf7;border:1px solid var(--line2);border-radius:11px;padding:11px 13px;font-size:12.5px;color:var(--ink2);line-height:1.65}
+.script .box p{margin:0 0 4px}
+.script .box p:last-child{margin:0}
+.cta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 18px 16px;border-top:1px solid var(--line2);margin-top:14px}
+.cta .grow{flex:1;min-width:120px;font-size:11.5px;color:var(--mut);line-height:1.5}
+
+/* funnel mode */
+body.funnel .clinic-only{display:none !important}
+body.clinic .funnel-only{display:none !important}
+.funnel-hero{padding:14px 18px 0}
+.funnel-hero h3{margin:0 0 4px;font-size:16px;letter-spacing:-.03em}
+.funnel-hero p{margin:0;font-size:12.5px;color:var(--mut)}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px;padding:12px 18px 0}
+.prod{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff}
+.prod b{display:block;font-size:12.5px;letter-spacing:-.01em;margin-bottom:2px}
+.prod span{display:block;font-size:11px;color:var(--mut);line-height:1.45}
+.prod a{display:inline-block;margin-top:7px;font-size:11.5px;font-weight:800;color:var(--copper);text-decoration:none;border-bottom:1px solid rgba(169,106,61,.35)}
+
+/* table + calculator */
+.calc{padding:13px 15px 15px}
+.calcgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:11px}
+.out div{background:#faf8f4;border:1px solid var(--line2);border-radius:10px;padding:9px 11px}
+.out b{display:block;font-size:16px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.out span{font-size:11px;color:var(--mut)}
+.callout{margin-top:10px;font-size:11.5px;color:var(--mut);line-height:1.55;padding:9px 11px;background:#fbfaf7;border:1px solid var(--line2);border-radius:9px}
+
+/* settings drawer */
+.drawer{position:fixed;inset:0;background:rgba(16,26,21,.42);display:none;z-index:60}
+.drawer.open{display:block}
+.drawer .sheet{position:absolute;right:0;top:0;bottom:0;width:min(460px,100%);background:var(--white);overflow:auto;padding:18px 20px 30px;box-shadow:-16px 0 40px rgba(0,0,0,.14)}
+.drawer h3{margin:0 0 3px;font-size:16px;letter-spacing:-.02em}
+.drawer .sub{font-size:11.5px;color:var(--mut);margin:0 0 14px}
+.drawer .x{position:absolute;top:14px;right:16px;border:0;background:#f1efe9;border-radius:8px;width:30px;height:30px;font-size:16px}
+.drawer label{display:block;margin-bottom:11px}
+.drawer label>span{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.drawer input,.drawer select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13px;font-family:inherit}
+.drawer .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.drawer .hintx{font-size:11px;color:var(--mut);margin:-6px 0 12px;line-height:1.5}
+.drawer .acts{display:flex;gap:8px;margin-top:6px}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:26px;padding:20px 0 40px;color:var(--mut);font-size:11.5px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+footer b{color:var(--ink2)}
+footer a{color:var(--copper);text-decoration:none;font-weight:700}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--pine);color:#fff;padding:10px 16px;border-radius:10px;font-size:12.5px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:80}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* print */
+@media print{
+  @page{size:A4;margin:9mm}
+  body{background:#fff;font-size:9.5px}
+  .top,.strip,.left-col,.calcwrap,footer,.drawer,.cta,#toast,.samples,.empty,.toast{display:none !important}
+  .grid{display:block}
+  .right-col{width:100%}
+  .panel{border:0;box-shadow:none}
+  .rep-head{padding:0 0 4px}
+  .who .nm{font-size:14px}
+  .who .meta{font-size:9px}
+  .ring{width:62px;height:62px}
+  .ring:before{inset:5px}
+  .ring .v{font-size:17px}
+  .ring .v small{font-size:8px}
+  .agebox b{font-size:15px}
+  .agebox{font-size:9px}
+  .headline{margin:6px 0 0;padding:6px 9px;font-size:10px}
+  .metrics{padding:7px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:0 16px;column-gap:16px}
+  .mgroup{margin-bottom:5px;break-inside:avoid}
+  .mgroup h4{font-size:8.5px;margin:0 0 3px}
+  .mrow2{grid-template-columns:78px minmax(0,1fr) 52px;gap:6px;padding:1px 0}
+  .mrow2 .k{font-size:9.5px}
+  .mrow2 .s{font-size:9.5px}
+  .mrow2 .s em{font-size:8px}
+  .bar{height:5px}
+  .prio{padding:4px 0 0}
+  .prio h4{font-size:10px;margin:4px 0 5px}
+  .pcard{padding:6px 8px;margin-bottom:5px;break-inside:avoid;page-break-inside:avoid}
+  .pcard .t b{font-size:10.5px}
+  .pcard .t .sc{font-size:8.5px}
+  .pcard .prog{font-size:9.5px;line-height:1.45}
+  .pcard .why{font-size:9px;margin-top:2px;line-height:1.4}
+  .pcard .home{font-size:8.5px;margin-top:4px;padding-top:4px}
+  .plan{padding:6px 9px;gap:16px}
+  .plan b{font-size:12px}
+  .plan span{font-size:8.5px}
+  .script{padding:2px 0 0}
+  .script .box{padding:6px 9px;font-size:9.5px;line-height:1.5}
+  .script .box p{margin:0 0 2px}
+  .print-only{display:block !important}
+  body.funnel .clinic-only{display:none !important}
+}
+.print-only{display:none}
+
+@media(max-width:1080px){
+  .grid{grid-template-columns:1fr}
+  .strip .figs{margin-left:0}
+  .calcgrid,.out{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .wrap{padding:0 14px}
+  .top .wrap{padding:9px 14px;gap:8px;flex-wrap:wrap;min-height:0}
+  .modes{order:3;margin-left:0;width:100%;justify-content:space-between}
+  .modes button{flex:1;text-align:center;padding:7px 6px;font-size:12px}
+  .topright .tg{display:none}
+  .strip{padding:16px 0 18px}
+  .strip .figs{gap:16px}
+  .mrow2{grid-template-columns:94px minmax(0,1fr) 62px;gap:6px}
+  .who .nm{font-size:15px}
+  .ring{width:78px;height:78px}
+  .ring .v{font-size:22px}
+  .scorebox{gap:10px;width:100%}
+  .rep-head{gap:10px;padding:13px 14px 11px}
+  .metrics,.prio,.script,.funnel-hero,.prods{padding-left:14px;padding-right:14px}
+  .cta{padding:12px 14px 14px}
+  .cta .btn{width:100%}
+  .how{grid-template-columns:1fr}
+  .empty{padding:26px 16px}
+  .btn{padding:11px 13px;min-height:46px}
+  .calcgrid,.out{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body class="clinic">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="SkinDiag Pro">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M12 3c3.4 2.6 5.4 5.6 5.4 8.6A5.4 5.4 0 0 1 12 17a5.4 5.4 0 0 1-5.4-5.4C6.6 8.6 8.6 5.6 12 3z"/><path d="M9.4 21h5.2"/></svg></span>
+      <span><b>SkinDiag Pro</b><span>AI SKIN REPORT FOR SALONS</span></span>
+    </a>
+    <div class="modes" role="tablist" aria-label="화면 모드">
+      <button role="tab" aria-selected="true" data-mode="clinic">상담실 모드</button>
+      <button role="tab" aria-selected="false" data-mode="funnel">고객 퍼널 모드</button>
+    </div>
+    <div class="topright">
+      <span class="tg demo" id="srcBadge"><i></i><span id="srcBadgeTxt">데모 추정</span></span>
+      <button class="iconbtn" id="btnSettings" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a1.7 1.7 0 0 0-1.6-1H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 3 7a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 7 3a1.7 1.7 0 0 0 1-1.6V1a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 15 3a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 7v.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        설정
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="strip">
+  <div class="wrap">
+    <div>
+      <h1>셀카 한 장으로 <em>16개 지표</em>, 상담은 그 자리에서</h1>
+      <p>피부관리실·에스테틱·화장품 셀러가 고객 사진 1장으로 정밀 리포트와 관리 프로그램·홈케어 추천서를 만들고 A4 한 장으로 출력합니다</p>
+    </div>
+    <div class="figs">
+      <div><b>16</b><span>피부 지표</span></div>
+      <div><b>16<small style="font-size:11px">유닛</small></b><span>진단 1건 원가</span></div>
+      <div><b>1장</b><span>상담 리포트</span></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <div class="grid">
+      <!-- ── left: input ── -->
+      <div class="left-col">
+        <section class="panel">
+          <div class="ph">
+            <h2><span class="step">1</span>고객 사진</h2>
+            <span class="hint">정면·무표정·자연광</span>
+          </div>
+          <div class="pb">
+            <div class="drop" id="drop">
+              <div class="ic"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+              <b>사진을 끌어놓거나 눌러서 선택</b>
+              <span>JPG·PNG · 얼굴이 화면 가로 60% 이상</span>
+              <input type="file" accept="image/*" id="file" aria-label="피부 사진 선택">
+            </div>
+            <div class="photo" id="photo">
+              <img id="preview" alt="분석할 사진 미리보기">
+              <button class="x" id="clearPhoto" type="button" aria-label="사진 지우기">×</button>
+              <span class="badge" id="photoBadge">사진 준비됨</span>
+            </div>
+            <div class="samples" id="samples">
+              <button class="chip" data-sample="a">샘플 · 20대 지성</button>
+              <button class="chip" data-sample="b">샘플 · 30대 수분부족</button>
+              <button class="chip" data-sample="c">샘플 · 40대 탄력</button>
+              <button class="chip" data-sample="d">샘플 · 50대 색소</button>
+            </div>
+            <p class="note" id="srcNote"><b>데모 모드</b>에서는 사진이 브라우저 안에서만 처리되고 외부로 전송되지 않습니다</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <h2><span class="step">2</span>고객 정보</h2>
+            <span class="hint">상담 기록에 남습니다</span>
+          </div>
+          <div class="pb">
+            <div class="f2">
+              <label class="fld"><span>고객명</span><input id="cName" type="text" placeholder="김지연" autocomplete="off"></label>
+              <label class="fld"><span>나이</span><input id="cAge" type="number" min="10" max="90" value="32" inputmode="numeric"></label>
+            </div>
+            <label class="fld mt"><span>방문 목적</span>
+              <select id="cGoal">
+                <option value="care">정기 관리 상담</option>
+                <option value="trouble">트러블·모공 고민</option>
+                <option value="lift">탄력·리프팅 상담</option>
+                <option value="pigment">색소·톤 상담</option>
+                <option value="product">제품 추천만</option>
+              </select>
+            </label>
+            <div class="sect-t">측정 지표 <span id="mCount" style="color:var(--pine)">16</span>/16</div>
+            <div class="picker" id="picker"></div>
+            <div class="unitline">
+              <span>이 구성의 YouCam 유닛</span>
+              <b><span id="unitNow">16</span> 유닛 <span style="color:var(--mut);font-weight:600">· 잔액 814 기준 <span id="unitRuns">50</span>건</span></b>
+            </div>
+            <button class="btn btn-main" id="btnAnalyze" type="button">피부 진단 시작</button>
+            <p class="note">사진이 없으면 샘플 프로필로 결과 화면을 먼저 확인할 수 있습니다</p>
+          </div>
+        </section>
+
+        <section class="panel clinic-only">
+          <div class="ph"><h2><span class="step">3</span>설정 요약</h2><span class="hint">설정에서 변경</span></div>
+          <div class="pb">
+            <div class="unitline" style="margin-top:0"><span>분석 방식</span><b id="modeNow">데모 추정</b></div>
+            <div class="unitline"><span>제휴 링크</span><b id="affNow">미설정</b></div>
+            <div class="unitline"><span>예약 연결</span><b id="bookNow">미설정</b></div>
+            <p class="note">제휴 링크와 예약 링크를 넣으면 고객용 리포트에 그대로 붙습니다</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ── right: report ── -->
+      <div class="right-col">
+        <section class="panel rep" id="repPanel">
+          <div class="empty" id="empty">
+            <h3>진단을 시작하면 상담 리포트가 여기에 나옵니다</h3>
+            <p>사진 한 장 또는 샘플 프로필로 16개 지표·관리 프로그램·홈케어 추천까지 한 번에 확인하세요</p>
+            <div class="how">
+              <div><b>사진 1장</b><span>정면 셀카면 충분합니다 · 화장은 옅게</span></div>
+              <div><b>16개 지표</b><span>주름·모공·수분·홍조·피부나이까지</span></div>
+              <div><b>상담 3분</b><span>우선순위 3개와 프로그램을 바로 제시</span></div>
+            </div>
+          </div>
+          <div id="report" style="display:none"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ── unit calculator ── -->
+    <section class="panel calcwrap" style="margin-top:16px">
+      <div class="ph">
+        <h2><span class="step">4</span>유닛·원가 계산기</h2>
+        <span class="hint">YouCam 공식 단가표 기준(SD)</span>
+      </div>
+      <div class="calc">
+        <div class="calcgrid">
+          <label class="fld"><span>보유 유닛</span><input id="kBal" type="number" value="814" inputmode="numeric"></label>
+          <label class="fld"><span>1건 지표 수</span><input id="kConcerns" type="number" value="16" min="1" max="16" inputmode="numeric"></label>
+          <label class="fld"><span>1유닛 원가(원)</span><input id="kUnitWon" type="number" value="500" inputmode="numeric"></label>
+          <label class="fld"><span>고객 1건 판가(원)</span><input id="kPrice" type="number" value="30000" inputmode="numeric"></label>
+        </div>
+        <div class="out">
+          <div><b id="kPer">16</b><span>진단 1건 유닛</span></div>
+          <div><b id="kRuns">50</b><span>보유 유닛으로 가능한 건수</span></div>
+          <div><b id="kCost">12,000</b><span>1건 원가(유닛+기타)</span></div>
+          <div><b id="kMargin">18,000</b><span>1건 마진 · <span id="kRate">60%</span></span></div>
+        </div>
+        <p class="callout" id="kNote"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div style="flex:1;min-width:260px">
+      <b>SkinDiag Pro</b> — 피부관리실·에스테틱·화장품 셀러용 AI 피부진단 상담 리포트 샘플<br>
+      YouCam AI Skin Analysis V2.1(Perfect Corp) 연동 · 키를 넣지 않으면 브라우저 추정치로 동작하는 데모입니다<br>
+      진단 결과는 미용 상담 참고용이며 의학적 진단이 아닙니다 · 피부 질환이 의심되면 피부과 진료를 권합니다
+    </div>
+    <div style="min-width:180px">
+      제작 문의 <a href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽 · 웹앱 제작</a><br>
+      <span style="color:var(--mut)">샘플 데모 · 2026</span>
+    </div>
+  </div>
+</footer>
+
+<!-- settings drawer -->
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="설정">
+  <div class="sheet">
+    <button class="x" id="drawerClose" type="button" aria-label="닫기">×</button>
+    <h3>설정</h3>
+    <p class="sub">값은 이 브라우저(localStorage)에만 저장되고 외부로 전송되지 않습니다</p>
+
+    <label><span>분석 방식</span>
+      <select id="sMode">
+        <option value="demo">데모 추정 (사진 픽셀 통계)</option>
+        <option value="api">YouCam 실측 (API 키 필요)</option>
+      </select>
+    </label>
+    <div id="apiFields">
+      <label><span>YouCam API 키</span><input id="sKey" type="password" placeholder="sk-..." autocomplete="off"></label>
+      <p class="hintx">키는 브라우저에서 YouCam API로만 전송됩니다 · 서버를 거치지 않습니다 · 공용 PC에서는 저장하지 마세요</p>
+      <div class="row2">
+        <label><span>API 베이스</span><input id="sBase" type="text" value="https://yce-api-01.makeupar.com"></label>
+        <label><span>엔드포인트 버전</span>
+          <select id="sVer"><option value="v2.1">v2.1</option><option value="v2.0">v2.0</option></select>
+        </label>
+      </div>
+      <div class="acts"><button class="btn btn-ghost btn-sm" id="btnBalance" type="button">잔액 조회</button><span id="balOut" style="font-size:12px;color:var(--mut);align-self:center"></span></div>
+    </div>
+
+    <div style="height:14px"></div>
+    <label><span>제휴(쿠팡 파트너스) ID</span><input id="sAff" type="text" placeholder="AF8190279" autocomplete="off"></label>
+    <label><span>예약·상담 링크</span><input id="sBook" type="text" placeholder="https://... 또는 카카오채널 주소"></label>
+    <div class="row2">
+      <label><span>상담실 이름</span><input id="sShop" type="text" placeholder="OO피부관리실"></label>
+      <label><span>전화</span><input id="sTel" type="text" placeholder="062-000-0000"></label>
+    </div>
+    <div class="acts">
+      <button class="btn btn-main" id="btnSave" type="button" style="width:auto;margin:0;padding:10px 16px">저장</button>
+      <button class="btn btn-ghost btn-sm" id="btnReset" type="button">초기화</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.SKIN;
+  var $ = function (id) { return document.getElementById(id); };
+  var LS = 'skindiag.v1';
+
+  var state = {
+    photo: null,          // dataURL
+    features: null,
+    sample: null,
+    result: null,         // {scores, skinType, all, skinAge, source}
+    selected: S.METRICS.map(function (m) { return m.key; }),
+    cfg: {
+      mode: 'demo', key: '', base: 'https://yce-api-01.makeupar.com', ver: 'v2.1',
+      aff: '', book: '', shop: '', tel: ''
+    }
+  };
+
+  var SAMPLE_FEATURES = {
+    a: { f: { bright: 0.57, red: 0.2, shine: 0.13, tex: 0.3, under: 0.52, spot: 0.09 }, age: 24, name: '샘플 고객 A', type: 'trouble' },
+    b: { f: { bright: 0.5, red: 0.1, shine: 0.03, tex: 0.44, under: 0.44, spot: 0.07 }, age: 33, name: '샘플 고객 B', type: 'care' },
+    c: { f: { bright: 0.55, red: 0.12, shine: 0.06, tex: 0.36, under: 0.4, spot: 0.1 }, age: 44, name: '샘플 고객 C', type: 'lift' },
+    d: { f: { bright: 0.48, red: 0.17, shine: 0.05, tex: 0.38, under: 0.37, spot: 0.19 }, age: 52, name: '샘플 고객 D', type: 'pigment' }
+  };
+
+  /* ── 설정 ── */
+  function loadCfg() {
+    try {
+      var raw = localStorage.getItem(LS);
+      if (raw) Object.keys(state.cfg).forEach(function (k) { var v = JSON.parse(raw)[k]; if (v != null) state.cfg[k] = v; });
+    } catch (e) {}
+    $('sMode').value = state.cfg.mode;
+    $('sKey').value = state.cfg.key;
+    $('sBase').value = state.cfg.base;
+    $('sVer').value = state.cfg.ver;
+    $('sAff').value = state.cfg.aff;
+    $('sBook').value = state.cfg.book;
+    $('sShop').value = state.cfg.shop;
+    $('sTel').value = state.cfg.tel;
+    paintCfg();
+  }
+  function saveCfg() {
+    state.cfg = {
+      mode: $('sMode').value, key: $('sKey').value.trim(), base: $('sBase').value.trim() || 'https://yce-api-01.makeupar.com',
+      ver: $('sVer').value, aff: $('sAff').value.trim(), book: $('sBook').value.trim(),
+      shop: $('sShop').value.trim(), tel: $('sTel').value.trim()
+    };
+    try { localStorage.setItem(LS, JSON.stringify(state.cfg)); } catch (e) {}
+    paintCfg();
+    if (state.result) render(state.result, { name: $('cName').value.trim(), age: parseInt($('cAge').value, 10) || 32, goal: $('cGoal').value });
+    toast('설정을 저장했습니다');
+  }
+  function paintCfg() {
+    var api = state.cfg.mode === 'api' && !!state.cfg.key;
+    $('apiFields').style.display = state.cfg.mode === 'api' ? 'block' : 'none';
+    $('srcBadge').className = 'tg ' + (api ? '' : 'demo');
+    $('srcBadgeTxt').textContent = api ? 'YouCam 실측' : '데모 추정';
+    $('modeNow').textContent = api ? 'YouCam 실측' : '데모 추정';
+    $('affNow').textContent = state.cfg.aff ? '연결됨' : '미설정';
+    $('bookNow').textContent = state.cfg.book ? '연결됨' : '미설정';
+    $('srcNote').innerHTML = api
+      ? '<b>실측 모드</b> · 사진은 YouCam API로 전송되어 16개 지표를 실제로 측정합니다 (1건 16유닛 차감)'
+      : '<b>데모 모드</b> · 사진은 브라우저 안에서만 처리되고 외부로 전송되지 않습니다';
+  }
+
+  /* ── 지표 선택 ── */
+  function paintPicker() {
+    var box = $('picker');
+    box.innerHTML = '';
+    S.METRICS.forEach(function (m) {
+      var on = state.selected.indexOf(m.key) >= 0;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pk' + (on ? ' on' : '');
+      b.innerHTML = '<i></i>' + m.ko;
+      b.onclick = function () {
+        var i = state.selected.indexOf(m.key);
+        if (i >= 0) { if (state.selected.length <= 4) { toast('최소 4개는 선택해야 합니다'); return; } state.selected.splice(i, 1); }
+        else state.selected.push(m.key);
+        paintPicker();
+      };
+      box.appendChild(b);
+    });
+    var n = state.selected.length;
+    $('mCount').textContent = n;
+    var u = S.units(n);
+    $('unitNow').textContent = u;
+    $('unitRuns').textContent = S.reportsAvailable(814, u);
+  }
+
+  /* ── 사진 ── */
+  function setPhoto(dataUrl) {
+    state.photo = dataUrl;
+    state.sample = null;
+    $('preview').src = dataUrl;
+    $('photo').style.display = 'block';
+    $('drop').style.display = 'none';
+    Array.prototype.forEach.call(document.querySelectorAll('#samples .chip'), function (c) { c.classList.remove('on'); });
+    $('photoBadge').textContent = '사진 준비됨';
+  }
+  function clearPhoto() {
+    state.photo = null; state.sample = null; state.result = null;
+    $('photo').style.display = 'none';
+    $('drop').style.display = 'block';
+    $('report').style.display = 'none';
+    $('empty').style.display = 'block';
+  }
+
+  function readFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast('이미지 파일만 됩니다'); return; }
+    var fr = new FileReader();
+    fr.onload = function () { setPhoto(fr.result); };
+    fr.readAsDataURL(file);
+  }
+
+  /* 사진을 줄이고 픽셀 통계로 특징을 뽑는다 (데모) */
+  function featuresFromPhoto(dataUrl) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 900;
+        var w = img.width, h = img.height;
+        var k = Math.min(1, max / Math.max(w, h));
+        w = Math.round(w * k); h = Math.round(h * k);
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        var d;
+        try { d = ctx.getImageData(0, 0, w, h).data; } catch (e) { reject(e); return; }
+        resolve(S.featuresFromImageData(d, w, h));
+      };
+      img.onerror = function () { reject(new Error('이미지를 읽지 못했습니다')); };
+      img.src = dataUrl;
+    });
+  }
+
+  /* ── YouCam 실측 ── */
+  function api(path, opt) {
+    var url = state.cfg.base.replace(/\/$/, '') + path;
+    return fetch(url, {
+      method: opt.method || 'GET',
+      headers: opt.body ? { 'Authorization': 'Bearer ' + state.cfg.key, 'Content-Type': 'application/json' } : { 'Authorization': 'Bearer ' + state.cfg.key },
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j; try { j = JSON.parse(t); } catch (e) { j = { raw: t }; }
+        if (!r.ok) { var err = new Error(j.error || j.error_message || ('HTTP ' + r.status)); err.payload = j; throw err; }
+        return j;
+      });
+    });
+  }
+
+  function toJpeg(dataUrl) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.width, h = img.height, k = Math.min(1, max / Math.max(w, h));
+        w = Math.round(w * k); h = Math.round(h * k);
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+        resolve({ blob: null, dataUrl: cv.toDataURL('image/jpeg', 0.92), w: w, h: h });
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  function analyzeReal(dataUrl, onStep) {
+    var prepared;
+    return toJpeg(dataUrl).then(function (p) {
+      prepared = p;
+      return fetch(p.dataUrl).then(function (r) { return r.arrayBuffer(); });
+    }).then(function (buf) {
+      onStep('사진 업로드');
+      return api('/s2s/v2.0/file', {
+        method: 'POST',
+        body: { files: [{ content_type: 'image/jpeg', file_name: 'skin_' + Date.now() + '.jpg', file_size: buf.byteLength }] }
+      }).then(function (init) {
+        var f = init.data.files[0];
+        var req = f.requests[0];
+        return fetch(req.url, { method: 'PUT', headers: req.headers, body: buf }).then(function (up) {
+          if (!up.ok) throw new Error('업로드 실패 (' + up.status + ')');
+          return f.file_id;
+        });
+      });
+    }).then(function (fileId) {
+      onStep('분석 요청');
+      return api('/s2s/' + state.cfg.ver + '/task/skin-analysis', { method: 'POST', body: S.taskPayload(fileId) });
+    }).then(function (task) {
+      var id = task.data && task.data.task_id;
+      if (!id) throw new Error('작업 ID를 받지 못했습니다');
+      onStep('결과 대기');
+      var tries = 0;
+      return new Promise(function (resolve, reject) {
+        (function poll() {
+          api('/s2s/' + state.cfg.ver + '/task/skin-analysis/' + id).then(function (t) {
+            var st = t.data && t.data.task_status;
+            if (st === 'success') return resolve(t);
+            if (st === 'error') { var e = new Error((t.data && (t.data.error || t.data.error_message)) || '분석 실패'); e.payload = t; return reject(e); }
+            if (++tries > 40) return reject(new Error('시간 초과 · 잠시 후 다시 시도해 주세요'));
+            setTimeout(poll, 2500);
+          }).catch(reject);
+        })();
+      });
+    });
+  }
+
+  /* ── 분석 실행 ── */
+  function analyze() {
+    var btn = $('btnAnalyze');
+    var name = $('cName').value.trim();
+    var age = parseInt($('cAge').value, 10) || 32;
+    var goal = $('cGoal').value;
+    var real = state.cfg.mode === 'api' && !!state.cfg.key;
+
+    function finish(res) {
+      state.result = res;
+      render(res, { name: name, age: age, goal: goal });
+      btn.disabled = false;
+      btn.textContent = '피부 진단 시작';
+      $('empty').style.display = 'none';
+      $('report').style.display = 'block';
+      $('repPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function done(scores, skinType, source, extra) {
+      var all = extra && extra.all != null ? extra.all : S.overall(scores);
+      var sa = extra && extra.skinAge != null ? extra.skinAge : S.skinAge(all, age);
+      finish({ scores: scores, skinType: skinType || S.report(scores, { age: age }).skinType, all: all, skinAge: sa, source: source });
+    }
+
+    if (state.sample) {
+      var sp = SAMPLE_FEATURES[state.sample];
+      var est = S.estimate(sp.f, { age: sp.age });
+      $('cAge').value = sp.age;
+      if (!$('cName').value.trim()) $('cName').value = sp.name;
+      return done(est.scores, est.skinType, 'demo', {});
+    }
+
+    if (!state.photo) { toast('사진을 넣거나 샘플을 골라 주세요'); return; }
+
+    btn.disabled = true;
+    btn.textContent = '분석 중...';
+
+    if (real) {
+      analyzeReal(state.photo, function (step) { btn.textContent = step + '...'; })
+        .then(function (task) {
+          var p = S.parseYoucam(task);
+          if (p.error) throw new Error(p.error);
+          var filled = p.scores;
+          if (Object.keys(filled).length === 0) throw new Error('지표를 받지 못했습니다');
+          done(filled, p.skinType, 'real', { all: p.all, skinAge: p.skinAge });
+        })
+        .catch(function (e) {
+          btn.disabled = false; btn.textContent = '피부 진단 시작';
+          toast('실측 실패 · ' + (e.message || '오류'));
+          console.error(e);
+        });
+      return;
+    }
+
+    featuresFromPhoto(state.photo).then(function (f) {
+      state.features = f;
+      var est = S.estimate(f, { age: age });
+      done(est.scores, est.skinType, 'demo', {});
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = '피부 진단 시작';
+      toast('사진을 분석하지 못했습니다 · 다른 사진으로 시도해 주세요');
+    });
+  }
+
+  /* ── 리포트 렌더 ── */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function money(n) { return (n || 0).toLocaleString('ko-KR'); }
+
+  function render(res, profile) {
+    var rep = S.report(res.scores, { age: profile.age, name: profile.name });
+    var d = new Date();
+    var stamp = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + ' ' +
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    var funnel = document.body.classList.contains('funnel');
+    var srcLabel = res.source === 'real' ? 'YouCam 실측' : '데모 추정';
+
+    var groups = {};
+    rep.rows.forEach(function (r) { (groups[r.group] = groups[r.group] || []).push(r); });
+
+    var html = '';
+    html += '<div class="rep-head">';
+    html +=   '<div class="who">';
+    html +=     '<p class="nm">' + esc(profile.name || '고객') + ' <span class="pill-src ' + (res.source === 'real' ? 'real' : 'demo') + '">' + srcLabel + '</span></p>';
+    html +=     '<div class="meta">' + (profile.age ? profile.age + '세 · ' : '') + '피부타입 ' + esc(rep.skinType.whole) + ' · ' + stamp + (state.cfg.shop ? ' · ' + esc(state.cfg.shop) : '') + '</div>';
+    html +=   '</div>';
+    html +=   '<div class="scorebox">';
+    html +=     '<div class="ring" style="--p:' + (rep.overall || 0) + '"><div class="v">' + rep.overall + '<small>' + esc(rep.overallBand.ko) + '</small></div></div>';
+    html +=     '<div class="agebox">피부나이<b>' + rep.skinAge + '세</b>' +
+                  (rep.ageGap != null ? '<span class="gap ' + (rep.ageGap <= 0 ? 'minus' : 'plus') + '">실제 나이 ' + (rep.ageGap === 0 ? '와 같음' : (rep.ageGap > 0 ? '+' + rep.ageGap + '세' : rep.ageGap + '세')) + '</span>' : '') +
+                '</div>';
+    html +=   '</div>';
+    html += '</div>';
+
+    var hcls = rep.overallBand.id === 'focus' || rep.overallBand.id === 'warn' ? 'focus' : (rep.overallBand.id === 'care' ? 'warn' : '');
+    html += '<div class="headline ' + hcls + '">' + esc(rep.headline) + '</div>';
+
+    if (funnel) {
+      html += '<div class="funnel-hero"><h3>지금 제일 먼저 손볼 곳</h3><p>사진에서 측정된 순서대로 정리했습니다 · 홈케어는 오늘부터, 관리는 예약 잡고 시작하세요</p></div>';
+    }
+
+    /* 지표 */
+    html += '<div class="metrics">';
+    ['line', 'texture', 'inner', 'tone', 'eye'].forEach(function (g) {
+      if (!groups[g]) return;
+      html += '<div class="mgroup"><h4>' + S.GROUP_LABEL[g] + '</h4>';
+      groups[g].forEach(function (r) {
+        html += '<div class="mrow2">';
+        html +=   '<span class="k">' + esc(r.ko) + '</span>';
+        html +=   '<span class="bar b-' + r.band.id + '"><i style="width:' + (r.score || 0) + '%"></i></span>';
+        html +=   '<span class="s">' + (r.score == null ? '—' : r.score) + '<em>' + esc(r.band.ko) + '</em></span>';
+        html += '</div>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+
+    /* 우선순위 */
+    html += '<div class="prio">';
+    html +=   '<h4>' + (funnel ? '맞춤 홈케어' : '우선 관리 3곳') + ' <span>' + (funnel ? 'TOP 3' : '상담 포인트') + '</span></h4>';
+    rep.priorities.forEach(function (p, i) {
+      html += '<div class="pcard">';
+      html +=   '<div class="t"><span class="rank">' + (i + 1) + '</span><b>' + esc(p.ko) + '</b><span class="sc">' + p.score + '점 · ' + esc(p.band) + '</span></div>';
+      if (!funnel && p.program) {
+        html += '<div class="prog"><b>' + esc(p.program.title) + '</b> · ' + esc(p.program.modality) + '<br>' +
+                esc(p.program.sessions) + '회 · ' + esc(p.program.cycle) + ' · 회당 ' + money(p.program.price) + '원</div>';
+        html += '<div class="why">' + esc(p.program.why) + '</div>';
+      }
+      if (p.homecare) {
+        var link = affLink(p.homecare.search);
+        html += '<div class="home"><b>홈케어</b><span>' + esc(p.homecare.category) + ' · ' + esc(p.homecare.actives) + ' · ' + esc(p.homecare.when) +
+                (link ? ' · <a href="' + esc(link) + '" target="_blank" rel="noopener nofollow sponsored">최저가 보기</a>' : '') + '</span></div>';
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+
+    if (!funnel) {
+      html += '<div class="prio" style="padding-top:0"><div class="plan">';
+      html +=   '<div><b>' + rep.plan.sessions + '회</b><span>권장 관리 횟수</span></div>';
+      html +=   '<div><b>' + rep.plan.weeks + '주</b><span>권장 관리 기간</span></div>';
+      html +=   '<div><b>' + money(rep.plan.cost) + '원</b><span>프로그램 합계(회당 단가 기준)</span></div>';
+      html += '</div></div>';
+
+      html += '<div class="script"><div class="box">';
+      rep.script.forEach(function (s) { html += '<p>' + esc(s) + '</p>'; });
+      html += '</div></div>';
+    }
+
+    if (funnel) {
+      html += '<div class="prods">';
+      rep.priorities.forEach(function (p) {
+        if (!p.homecare) return;
+        var link = affLink(p.homecare.search);
+        html += '<div class="prod"><b>' + esc(p.homecare.category) + '</b><span>' + esc(p.homecare.actives) + '<br>' + esc(p.homecare.when) + '</span>' +
+                (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener nofollow sponsored">제품 보기</a>' : '<span style="color:var(--mut);margin-top:6px;display:block">제휴 링크 미설정</span>') +
+                '</div>';
+      });
+      html += '</div>';
+    }
+
+    /* CTA */
+    html += '<div class="cta">';
+    html +=   '<div class="grow">' + (funnel
+      ? '사진은 저장하지 않습니다 · 4주 뒤 같은 조건으로 다시 찍으면 변화가 숫자로 보입니다'
+      : '4주 뒤 같은 조건(같은 조명·같은 각도)으로 다시 찍으면 개선 폭을 숫자로 보여줄 수 있습니다') + '</div>';
+    html +=   '<div class="btnrow">';
+    if (state.cfg.book) html += '<a class="btn btn-copper btn-sm" href="' + esc(state.cfg.book) + '" target="_blank" rel="noopener">예약·상담 열기</a>';
+    else if (state.cfg.tel) html += '<a class="btn btn-copper btn-sm" href="tel:' + esc(state.cfg.tel) + '">' + esc(state.cfg.tel) + ' 전화 상담</a>';
+    html +=     '<button class="btn btn-ghost btn-sm" id="btnPrint" type="button">리포트 인쇄·PDF</button>';
+    if (!funnel) html += '<button class="btn btn-ghost btn-sm" id="btnSaveRec" type="button">상담 기록 저장</button>';
+    html +=   '</div>';
+    html += '</div>';
+
+    $('report').innerHTML = html;
+    var per = $('btnPrint'); if (per) per.onclick = function () { window.print(); };
+    var sv = $('btnSaveRec'); if (sv) sv.onclick = function () { saveRecord(rep, profile, res); };
+  }
+
+  function affLink(q) {
+    if (!q) return '';
+    if (state.cfg.aff) return 'https://www.coupang.com/np/search?q=' + encodeURIComponent(q);
+    return 'https://search.shopping.naver.com/search/all?query=' + encodeURIComponent(q);
+  }
+
+  function saveRecord(rep, profile, res) {
+    try {
+      var key = 'skindiag.records';
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      arr.unshift({
+        at: new Date().toISOString(), name: profile.name || '고객', age: profile.age,
+        overall: rep.overall, skinAge: rep.skinAge, type: rep.skinType.whole, source: res.source,
+        prio: rep.priorities.map(function (p) { return p.ko; }).join(',')
+      });
+      localStorage.setItem(key, JSON.stringify(arr.slice(0, 200)));
+      toast('상담 기록을 이 브라우저에 저장했습니다');
+    } catch (e) { toast('저장하지 못했습니다'); }
+  }
+
+  /* ── 계산기 ── */
+  function calc() {
+    var bal = parseInt($('kBal').value, 10) || 0;
+    var n = Math.min(16, Math.max(1, parseInt($('kConcerns').value, 10) || 16));
+    var uw = parseInt($('kUnitWon').value, 10) || 0;
+    var price = parseInt($('kPrice').value, 10) || 0;
+    var per = S.units(n);
+    var eco = S.economics({ perReport: per, unitCostWon: uw, price: price, extraCost: 4000 });
+    $('kPer').textContent = per;
+    $('kRuns').textContent = S.reportsAvailable(bal, per);
+    $('kCost').textContent = money(eco.cost);
+    $('kMargin').firstChild.nodeValue = money(eco.margin);
+    $('kRate').textContent = eco.marginRate + '%';
+    $('kNote').innerHTML = 'YouCam AI Skin Analysis V2.1 공식 표 기준입니다 · SD ' + n + '개 지표 = ' + per +
+      '유닛 (1~4개 9 / 5~8개 12 / 9~12개 14 / 13~16개 16) · 고급 리포트 +' + (n > 12 ? 40 : n > 8 ? 35 : n > 4 ? 25 : 15) +
+      ' · 제품 추천 +' + (n > 12 ? 25 : n > 8 ? 20 : n > 4 ? 15 : 10) +
+      ' · 유닛은 분석이 성공해야 차감되고 실패·대기 중에는 차감되지 않습니다 · 기타 4,000원은 상담·출력 인건비 가정치입니다';
+  }
+
+  /* ── 잔액 조회 ── */
+  $('btnBalance').onclick = function () {
+    if (!state.cfg.key && !$('sKey').value.trim()) { toast('API 키를 먼저 넣어 주세요'); return; }
+    var key = $('sKey').value.trim();
+    var prev = state.cfg.key;
+    state.cfg.key = key;
+    $('balOut').textContent = '조회 중...';
+    fetch(state.cfg.base.replace(/\/$/, '') + '/s2s/v1.0/client/credit', { headers: { 'Authorization': 'Bearer ' + key } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var list = (j.data && j.data.results) || j.results || [];
+        var sum = list.reduce(function (s, r) { return s + (r.amount_dec != null ? r.amount_dec : (r.units || 0)); }, 0);
+        $('balOut').textContent = list.length ? ('잔액 ' + sum + ' 유닛') : '잔액 정보 없음';
+      })
+      .catch(function (e) { $('balOut').textContent = '조회 실패'; state.cfg.key = prev; });
+  };
+
+  /* ── 이벤트 ── */
+  $('file').addEventListener('change', function (e) { readFile(e.target.files[0]); });
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { if (e.dataTransfer.files && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); });
+  $('clearPhoto').onclick = clearPhoto;
+  $('btnAnalyze').onclick = analyze;
+
+  Array.prototype.forEach.call(document.querySelectorAll('#samples .chip'), function (c) {
+    c.onclick = function () {
+      state.sample = c.dataset.sample;
+      state.photo = null;
+      $('photo').style.display = 'none';
+      $('drop').style.display = 'block';
+      Array.prototype.forEach.call(document.querySelectorAll('#samples .chip'), function (x) { x.classList.toggle('on', x === c); });
+      var sp = SAMPLE_FEATURES[state.sample];
+      $('cName').value = sp.name;
+      $('cAge').value = sp.age;
+      $('cGoal').value = sp.type;
+      toast('샘플 프로필을 불러왔습니다 · 진단 시작을 눌러 주세요');
+    };
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.modes button'), function (b) {
+    b.onclick = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.modes button'), function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      document.body.className = b.dataset.mode;
+      if (state.result) render(state.result, { name: $('cName').value.trim(), age: parseInt($('cAge').value, 10) || 32, goal: $('cGoal').value });
+    };
+  });
+
+  function openDrawer() { $('drawer').classList.add('open'); }
+  function closeDrawer() { $('drawer').classList.remove('open'); }
+  $('btnSettings').onclick = openDrawer;
+  $('drawerClose').onclick = closeDrawer;
+  $('drawer').addEventListener('click', function (e) { if (e.target === $('drawer')) closeDrawer(); });
+  $('btnSave').onclick = function () { saveCfg(); closeDrawer(); };
+  $('btnReset').onclick = function () {
+    try { localStorage.removeItem(LS); localStorage.removeItem('skindiag.records'); } catch (e) {}
+    state.cfg = { mode: 'demo', key: '', base: 'https://yce-api-01.makeupar.com', ver: 'v2.1', aff: '', book: '', shop: '', tel: '' };
+    ['sMode', 'sKey', 'sBase', 'sVer', 'sAff', 'sBook', 'sShop', 'sTel'].forEach(function (id) { $(id).value = ''; });
+    $('sMode').value = 'demo'; $('sBase').value = state.cfg.base; $('sVer').value = 'v2.1';
+    paintCfg();
+    toast('설정과 기록을 지웠습니다');
+  };
+  $('sMode').onchange = paintCfg;
+
+  ['kBal', 'kConcerns', 'kUnitWon', 'kPrice'].forEach(function (id) { $(id).addEventListener('input', calc); });
+
+  var tT;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  }
+
+  /* ── init ── */
+  loadCfg();
+  paintPicker();
+  calc();
+
+  window.__skinApp = {
+    getState: function () { return state; },
+    analyzeSample: function (k) { state.sample = k; analyze(); },
+    setMode: function (m) { document.body.className = m; }
+  };
+})();
+</script>
+</body>
+</html>
