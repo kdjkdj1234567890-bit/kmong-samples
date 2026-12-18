@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VatRefund Guard — 부가세 매입세액 불공제·가산세 3초 스캐너</title>
+<meta name="description" content="개인사업자·소상공인의 매입 내역에서 접대비, 비영업용 소형승용차, 간이과세자(세금계산서 발급면제) 매입, 간이영수증·무증빙 같은 부가가치세법상 불공제 항목을 판정하고 증빙불비 2%·매입처별 세금계산서합계표 0.5%·과소신고 10%/40%·납부지연 0.022% 가산세 노출액과 공제 가능한 매입세액·의제매입세액을 계산합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#151a20; --ink2:#33414f; --mut:#6b7a88; --line:#dde2e6; --line2:#eef1f3;
+  --paper:#f4f2ee; --white:#fff;
+  --navy:#0f151d; --navy2:#19222d;
+  --accent:#1c4f8b; --accent2:#123a6a; --accent-soft:#eaf1f9; --accent-bright:#7fb6ff;
+  --brass:#9a6a24; --brass-soft:#fbf3e4;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(15,21,29,.08); --shadow-sm:0 2px 10px rgba(15,21,29,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2cdd6;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#3d7cc9,#123a6a);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(28,79,139,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8b9aa6;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#b9d3f5;background:rgba(28,79,139,.28);border:1px solid rgba(80,140,220,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#7fb6ff;box-shadow:0 0 0 3px rgba(127,182,255,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#10161f;background:#dfb877;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#141c25 60%,#1c2732 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(28,79,139,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#b9d3f5;border:1px solid rgba(185,211,245,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(127,182,255,.16)}
+.hero p{margin:0;color:#9aa9b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero-side span{font-size:11.5px;color:#8794a1;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#b9d3f5;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b8cbe4;background:#f6f9fd}
+.pill.on{background:var(--accent-soft);border-color:#a9c4e6;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f7f4;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #c3d8f0;outline-offset:1px;border-color:#8fb4dc}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236b7a88' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.checks{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:9px}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink2);min-height:32px;cursor:pointer}
+.chk input{width:19px;height:19px;min-height:0;margin:0;accent-color:var(--accent);flex:none}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:6px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#f3f7fc;border:1px solid #dce8f5;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f6f9fd;border-color:#b8cbe4}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.btn-sm{padding:8px 11px;min-height:38px;font-size:12px}
+
+/* purchase rows */
+.buy-head{display:grid;grid-template-columns:minmax(0,1fr) 104px 88px 30px;gap:6px;padding:0 2px 4px;font-size:10px;font-weight:800;letter-spacing:.03em;color:var(--mut)}
+.buy-row{border-bottom:1px dashed var(--line2);padding:8px 0}
+.buy-row:first-child{padding-top:2px}
+.b-line1{display:grid;grid-template-columns:minmax(0,1fr) 104px 88px 30px;gap:6px;align-items:end}
+.b-line2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px;align-items:end}
+.buy-row input,.buy-row select{min-height:38px;padding:6px 7px}
+.buy-row select{font-size:12px;padding-right:20px}
+.bdel{border:1px solid var(--line);background:#fff;border-radius:7px;width:30px;height:38px;color:var(--mut);font-size:13px;display:grid;place-items:center;padding:0}
+.bdel:hover{color:var(--bad);border-color:#e9bdb9}
+.buy-add{margin-top:4px;border:1px dashed #a9c4e6;background:#f6f9fd;color:var(--accent2);border-radius:9px;padding:9px 11px;font-size:12px;font-weight:700;width:100%;min-height:40px}
+.buy-add:hover{background:var(--accent-soft)}
+.b-sum{display:flex;justify-content:flex-end;margin-top:5px}
+.csv-box{margin-top:10px;border:1px solid var(--line2);border-radius:11px;background:#fbfaf8;padding:0 11px}
+.csv-box summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:var(--accent2);padding:10px 0;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.csv-box summary::-webkit-details-marker{display:none}
+.csv-box summary:after{content:"＋";font-size:13px;color:var(--mut)}
+.csv-box[open] summary:after{content:"－"}
+.csv-box textarea{margin:2px 0 0;min-height:96px}
+.csv-box .actions{margin:8px 0 11px}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:11.8px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 10px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.verdict .vbadge span{color:#fff;font-size:11.8px;font-weight:900;margin:0;line-height:1.15;letter-spacing:-.03em}
+.vstat{margin-left:auto;display:flex;gap:16px;flex:none;text-align:right}
+.vstat div b{font-size:15px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:19px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#f4f8fd,#e9f1fa);border-color:#c3d8f0}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:540px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfcfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:110px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f7f9fc;font-weight:800;border-top:1px solid var(--line)}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+.pos{color:var(--bad)}
+.neg{color:var(--ok)}
+.dim{color:var(--mut)}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.checkline .good{color:var(--ok);font-weight:800}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--bad)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+
+/* checklist */
+.cl-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cl-list li.cl-head{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--mut);padding:5px 0 0}
+.cl-list li.cl-head:first-child{padding-top:0}
+.cl-list li.cl-item{display:grid;grid-template-columns:13px minmax(0,1fr);gap:8px;align-items:start;padding:7px 9px;border:1px solid var(--line2);border-radius:9px;background:#fbfcfc}
+.cl-box{width:11px;height:11px;border:1.6px solid #9aacba;border-radius:3px;margin-top:4px;display:block}
+.cl-list li.cl-item p{margin:0;font-size:12px;line-height:1.5;color:var(--ink2)}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0f151d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+.filebox{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0f151d;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(15,21,29,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#8794a1;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2cdd6;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#dfb877;color:#10161f}
+.cta-bar a.main:hover{background:#e8c78d}
+
+/* print */
+@media print{
+  @page{size:A4;margin:8mm}
+  body{background:#fff;font-size:10.5px;line-height:1.42;padding-bottom:0}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.checkline.print-hide{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 5px;padding-bottom:4px;border-bottom:2px solid #0f151d}
+  .print-head h1{margin:0;font-size:15px;letter-spacing:-.02em}
+  .print-head p{margin:3px 0 0;font-size:9px;color:#42525f;line-height:1.5}
+  .verdict{order:-2;box-shadow:none;margin-bottom:4px;padding:5px 10px;gap:10px;border-radius:10px}
+  .vbadge{min-width:86px;height:34px;border-radius:9px;font-size:11px;padding:0 9px}
+  .verdict b{font-size:13px}
+  .verdict span{font-size:9.5px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:4px;break-inside:avoid}
+  .panel+.panel{margin-top:4px}
+  .panel-head{padding:4px 9px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:11.5px;gap:5px}
+  .step{width:14px;height:14px;border-radius:4px;font-size:8px}
+  .panel-body{padding:4px 9px 6px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:4px}
+  .kpi{box-shadow:none;padding:5px 7px;border-radius:7px}
+  .kpi>span{font-size:8px}
+  .kpi b{font-size:13px;margin-top:1px}
+  .kpi b i{font-size:8px}
+  .kpi em{display:none}
+  table{min-width:0;font-size:8.8px}
+  th,td{padding:2px 4px}
+  th{font-size:8px}
+  td .note{display:none}
+  .chip{font-size:8px;padding:1px 5px}
+  .finds{gap:3px}
+  .finds li{padding:2px 7px;grid-template-columns:6px minmax(0,1fr) auto;gap:5px;border-radius:6px}
+  .finds li .dot{width:5px;height:5px;margin-top:3.5px}
+  .finds li p{font-size:8.9px;line-height:1.34}
+  .finds li em{font-size:8px}
+  .finds li .amt{font-size:8.5px}
+  .cl-list{display:block;column-count:2;column-gap:11px}
+  .cl-list li.cl-head{font-size:8px;padding:3px 0 1px;break-after:avoid}
+  .cl-list li.cl-head:first-child{padding-top:0}
+  .cl-list li.cl-item{display:grid;padding:2.5px 5px;grid-template-columns:9px minmax(0,1fr);gap:4px;border-radius:5px;margin-bottom:2.5px;break-inside:avoid}
+  .cl-box{width:7px;height:7px;margin-top:2px;border-width:1.1px}
+  .cl-list li.cl-item p{font-size:8px;line-height:1.34}
+  .cl-list li.print-hide{display:none!important}
+  .sub{font-size:8px;margin-top:3px}
+  .checkline{font-size:8.6px;margin-top:4px}
+  .foot-note{font-size:8px;line-height:1.45;margin-top:5px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:3px;border-top:1px solid #cfd9dc;font-size:7.6px;line-height:1.45;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.6px;color:#6b7a88}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .buy-head{display:none}
+  .b-line1{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"vendor vendor del" "supply vat del";gap:5px}
+  .b-line1 .b-vendor{grid-area:vendor}
+  .b-line1 .b-supply{grid-area:supply}
+  .b-line1 .b-vat{grid-area:vat}
+  .b-line1 .bdel{grid-area:del;width:44px;height:100%;min-height:44px;align-self:stretch}
+  .b-line2{gap:5px}
+  .buy-row{padding:9px 0}
+  .buy-row input,.buy-row select{min-height:46px}
+  .buy-row select{font-size:16px}
+  .buy-add{min-height:46px}
+  .csv-box summary{min-height:46px}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px}
+  textarea{font-size:16px}
+  .chk{min-height:44px}
+  .chk input{width:22px;height:22px}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:560px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+}
+</style>
+</head>
+<body data-mode="general">
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h4"/></svg></span>
+      <span><b>VatRefund Guard</b><span class="brandsub">부가세 매입세액 불공제·가산세 스캐너</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">부가가치세법 제39조 · 간이과세 · 의제매입세액 · 가산세</span>
+      <h1>매입세액 불공제·가산세,<br><em>신고 전에</em> 3초 만에 걸러냅니다</h1>
+      <p>매입 내역을 넣으면 접대비, 비영업용 소형승용차, 간이과세자(세금계산서 발급면제) 매입, 간이영수증·무증빙처럼 부가가치세법상 공제되지 않는 매입세액을 항목별로 판정합니다. 증빙불비 2%, 매입처별 세금계산서합계표 0.5%, 과소신고 10%/40%, 납부지연 0.022% 가산세 노출액과 공제 가능한 매입세액·의제매입세액을 계산하고, 세무사 전달용 소명·보완 체크리스트까지 뽑습니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-credit">0<i>원</i></b><span id="hl-credit">공제 가능 부가세</span></div>
+      <div><b id="h-denied">0<i>원</i></b><span id="hl-denied">불공제 적발</span></div>
+      <div><b id="h-penalty">0<i>원</i></b><span>방어한 가산세</span></div>
+      <div><b id="h-deemed">0<i>원</i></b><span>의제매입세액</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>사업자 정보</h2>
+          <span class="hint">과세유형·업종·차량이<br>공제 기준을 가릅니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋을 고르면 사업자 정보와 매입 내역이 한 번에 채워집니다</p>
+          <div class="row3">
+            <label class="field"><span>과세유형</span><select id="in-vatType" aria-label="과세유형"></select></label>
+            <label class="field"><span>업종</span><select id="in-industry" aria-label="업종"></select></label>
+            <label class="field"><span>차량 보유</span><select id="in-carType" aria-label="차량 보유"></select></label>
+          </div>
+          <p class="sub">일반과세자는 적격증빙 매입세액 전액을 공제하고, 간이과세자는 적격증빙 수취분 <b>공급대가의 0.5%</b>만 납부세액에서 차감합니다(환급 없음). 차량은 <b>경차(1,000cc 이하)·화물차·9인승 이상 승용차</b>만 공제되고 비영업용 소형승용차는 불공제입니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>매입 내역</h2>
+          <span class="hint">증빙·지출 성격·거래처<br>유형을 행마다 지정</span>
+        </div>
+        <div class="panel-body">
+          <div class="buy-head"><span>거래처 · 내용</span><span>공급가액</span><span>부가세</span><span></span></div>
+          <div id="buyRows"></div>
+          <button class="buy-add" id="addPurchase" type="button">+ 매입 추가</button>
+          <div class="sep"><span>매입 합계</span><b id="buySum">—</b></div>
+          <details class="csv-box" id="csvBox">
+            <summary>CSV 붙여넣기 · 파일 업로드</summary>
+            <p class="sub">열 순서: <b>거래처·내용, 공급가액, 부가세, 증빙유형, 지출구분, 거래처유형</b>(선택). 부가세를 비우면 10%로 자동 계산합니다(면세농산물은 0)</p>
+            <textarea id="csvText" rows="5" aria-label="CSV 붙여넣기" placeholder="거래처·내용,공급가액,부가세,증빙유형,지출구분,거래처유형&#10;○○스튜디오 로고 디자인,1000000,100000,전자세금계산서,기타,일반과세자"></textarea>
+            <div class="actions">
+              <button class="btn btn-sm btn-main" id="btnCsvApply" type="button">CSV 반영</button>
+              <button class="btn btn-sm" id="btnCsvFile" type="button">CSV 파일</button>
+              <button class="btn btn-sm" id="btnCsvSample" type="button">예시 CSV 채우기</button>
+            </div>
+            <input class="filebox" type="file" id="fileCsv" accept=".csv,text/csv">
+          </details>
+          <p class="sub">부가세는 공급가액을 입력하면 10%로 자동으로 채워지고, 직접 고치면 그 값이 유지됩니다. 증빙유형은 <b>전자세금계산서·사업자신용카드·현금영수증</b>만 적격증빙입니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>신고 · 가산세 설정</h2>
+          <span class="hint">신고기한과 합계표<br>제출 상태를 반영합니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>과세기간</span><select id="in-period" aria-label="과세기간"></select></label>
+            <label class="field"><span>매입처별 세금계산서합계표</span>
+              <select id="in-table" aria-label="매입처별 세금계산서합계표">
+                <option value="ok">정상 제출</option>
+                <option value="missing">미제출 · 불성실</option>
+              </select>
+            </label>
+          </div>
+          <div class="derived">
+            <span id="dueCalc">신고기한 계산 중</span>
+            <span>기한 후 <b id="lateDays">0일</b></span>
+          </div>
+          <div class="checks">
+            <label class="chk"><input type="checkbox" id="in-filed">이미 신고 완료(수정신고 대상)</label>
+            <label class="chk"><input type="checkbox" id="in-fraud">부정행위(가공·위장) 신고 포함</label>
+            <label class="chk"><input type="checkbox" id="in-smallBiz">소규모사업자(직전연도 수입 4,800만 원 미만)</label>
+          </div>
+          <p class="sub">‘이미 신고 완료’를 체크하면 신고기한 다음 날부터 오늘까지 경과일수만큼 <b>납부지연 가산세 0.022%/일</b>을 반영합니다. 과소신고 가산세는 10%, 부정행위는 40%입니다. 합계표를 빠뜨리면 세금계산서 매입세액이 통째로 불공제되고 공급가액의 0.5%가 가산됩니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict ok" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">공제 정상</span></div>
+        <div>
+          <b id="vtitle">불공제·가산세 리스크가 없습니다</b>
+          <span id="vsub">모든 매입이 공제 요건을 충족했습니다</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-credit">0</b><span>공제 가능 부가세</span></div>
+          <div><b id="v-denied">0</b><span id="vs-denied">불공제 적발</span></div>
+          <div><b id="v-penalty">0</b><span>방어한 가산세</span></div>
+        </div>
+      </div>
+
+      <div class="print-head">
+        <h1>부가세 매입세액 불공제·가산세 스캔 결과 — <span id="p-title">IT 프리랜서 1인 사업자</span></h1>
+        <p>판정 <b id="p-verdict">불공제 적발</b> · <span id="p-profile">일반과세자 · IT·프리랜서 · 차량 비영업용 소형승용차</span> · <span id="p-period">2026년 2기 예정 (7~9월) · 신고기한 2026-10-25</span> · 공제 가능 <span id="p-credit">0</span>원 · 불공제 <span id="p-denied">0</span>원 · 방어한 가산세 <span id="p-penalty">0</span>원 · 출력 <span id="p-today">2026-12-19</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi hl" id="kpi-credit"><span id="kl-credit">공제 가능 부가세</span><b><span id="k-credit">0</span><i>원</i></b><em id="k-credit-s">—</em></div>
+        <div class="kpi bad" id="kpi-denied"><span id="kl-denied">불공제 적발 금액</span><b><span id="k-denied">0</span><i>원</i></b><em id="k-denied-s">—</em></div>
+        <div class="kpi bad" id="kpi-penalty"><span>방어한 가산세 추정액</span><b><span id="k-penalty">0</span><i>원</i></b><em id="k-penalty-s">—</em></div>
+        <div class="kpi" id="kpi-deemed"><span>의제매입세액</span><b><span id="k-deemed">0</span><i>원</i></b><em id="k-deemed-s">—</em></div>
+        <div class="kpi" id="kpi-evpen"><span>증빙불비 가산세(2%)</span><b><span id="k-evpen">0</span><i>원</i></b><em id="k-evpen-s">—</em></div>
+        <div class="kpi" id="kpi-tablepen"><span>합계표 불성실(0.5%)</span><b><span id="k-tablepen">0</span><i>원</i></b><em id="k-tablepen-s">—</em></div>
+        <div class="kpi" id="kpi-underpen"><span id="kl-under">과소신고 가산세(10%)</span><b><span id="k-underpen">0</span><i>원</i></b><em id="k-underpen-s">—</em></div>
+        <div class="kpi" id="kpi-late"><span>납부지연 가산세(0.022%)</span><b><span id="k-late">0</span><i>원</i></b><em id="k-late-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>매입세액 판정표</h2>
+          <span class="hint">항목별 공제 여부와<br>근거 조문</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>거래처 · 내용</th><th>공급가액</th><th>부가세</th><th>증빙 · 구분</th><th>판정</th><th id="th-credit">공제 가능</th><th id="th-denied">불공제</th></tr></thead>
+              <tbody id="itemBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="sumCheck"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>가산세 리스크 시뮬레이션</h2>
+          <span class="hint">신고 전 정정 시 0원<br>방어한 가산세 추정</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>가산세</th><th>근거</th><th>기준금액</th><th>예상액</th></tr></thead>
+              <tbody id="penBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="penSum"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">근거 조문까지<br>같이 적었습니다</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>세무사 전달용 소명·보완 체크리스트</h2>
+          <span class="hint">그대로 넘기면 됩니다</span>
+        </div>
+        <div class="panel-body">
+          <ul class="cl-list" id="checklist"></ul>
+          <div class="actions print-hide">
+            <button class="btn btn-sm" id="btnCopyChecklist" type="button">체크리스트 복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>내보내기</h2>
+          <span class="hint">스캔 결과를<br>그대로 첨부</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSummary" type="button">요약 복사</button>
+            <button class="btn" id="btnJson" type="button">JSON 저장</button>
+            <button class="btn" id="btnLoadJson" type="button">JSON 불러오기</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내보내기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <input class="filebox" type="file" id="fileJson" accept="application/json,.json">
+          <p class="foot-note"><b>기준</b> 부가가치세법 제36조 제1항 제2호(발급의무 면제 간이과세자)·제38조·제39조 제1항 제1호·제2호·제4호·제5호·제6호(매입처별 세금계산서합계표, 세금계산서, 사업 무관 지출, 개별소비세 과세대상 자동차, 접대비)·제42조(면세농산물 의제매입세액)·제46조 제3항(영수증 발급 간이과세자 카드전표)·제60조 제7항(합계표 0.5%)·제61조·제63조 제3항 제1호(간이과세 0.5%), 개별소비세법 제1조 제2항 제3호(경차·화물차·9인승 이상 제외), 국세기본법 제47조의3(과소신고 10%·부정행위 40%)·제47조의4(납부지연 일 0.022%)·제48조(수정신고 감면), 소득세법 제81조의6(증빙불비 2%·3만 원 초과)<br><b>주의</b> 이 스캐너는 위 법령의 일반 기준을 참고한 <b>참고용 시뮬레이션</b>이며 세무·법률 자문이 아닙니다. 최종 신고는 관할 세무사·홈택스 기준 확인이 필요합니다. 업종·과세표준·겸영 여부·증빙 원본에 따라 판정이 달라질 수 있습니다</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 스캐너는 부가가치세법 제36조·제39조·제42조·제46조·제60조·제61조·제63조, 개별소비세법 제1조 제2항 제3호, 국세기본법 제47조의3·제47조의4, 소득세법 제81조의6을 참고한 참고용 시뮬레이션이며 세무·법률 자문이 아닙니다. 최종 신고는 관할 세무사·홈택스 기준 확인이 필요합니다 · VatRefund Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        입력값은 브라우저 밖으로 나가지 않습니다. 저장한 JSON·CSV에는 거래처 이름과 금액만 들어가고 사업자등록번호·연락처는 담기지 않습니다
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 32종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 32종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var V = window.VRG;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var S = { preset: 'it-freelance', res: null, judge: null, input: null, domRows: [] };
+  var TODAY = V.todayISO();
+
+  function nf(v) { return V.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  function optHtml(map) {
+    return Object.keys(map).map(function (k) {
+      return '<option value="' + k + '">' + esc(map[k].label) + '</option>';
+    }).join('');
+  }
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-vatType').innerHTML = '<option value="general">일반과세자</option><option value="simple">간이과세자</option>';
+    $('#in-industry').innerHTML = optHtml(V.INDUSTRIES);
+    $('#in-carType').innerHTML = optHtml(V.CARS);
+    $('#in-period').innerHTML = Object.keys(V.PERIODS).map(function (k) {
+      return '<option value="' + k + '">' + esc(V.PERIODS[k].label) + '</option>';
+    }).join('');
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = V.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = V.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(V.presetInput(id, TODAY));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 매입 행 ── */
+  function purchaseRow(p, autoVat) {
+    var row = document.createElement('div');
+    row.className = 'buy-row';
+    row.innerHTML =
+      '<div class="b-line1">' +
+        '<label class="field b-vendor"><span>거래처 · 내용</span><input type="text" data-f="name" value="' + esc(p.name || '') + '" placeholder="예: ○○스튜디오 · 로고 디자인" aria-label="거래처 내용"></label>' +
+        '<label class="field b-supply"><span>공급가액</span><input type="number" data-f="supply" min="0" step="1000" inputmode="numeric" value="' + (p.supply || 0) + '" aria-label="공급가액"></label>' +
+        '<label class="field b-vat"><span>부가세</span><input type="number" data-f="vat" min="0" step="10" inputmode="numeric" value="' + (p.vat || 0) + '" data-auto="' + (autoVat ? '1' : '0') + '" aria-label="부가세"></label>' +
+        '<button class="bdel" type="button" aria-label="매입 삭제" title="삭제">×</button>' +
+      '</div>' +
+      '<div class="b-line2">' +
+        '<label class="field"><span>증빙유형</span><select data-f="evidence" aria-label="증빙유형">' + optHtml(V.EVIDENCE) + '</select></label>' +
+        '<label class="field"><span>지출구분</span><select data-f="category" aria-label="지출구분">' + optHtml(V.CATEGORIES) + '</select></label>' +
+        '<label class="field"><span>거래처 유형</span><select data-f="seller" aria-label="거래처 유형">' + optHtml(V.SELLERS) + '</select></label>' +
+      '</div>' +
+      '<div class="b-sum"><span class="chip mut">—</span></div>';
+    row.querySelector('[data-f=evidence]').value = p.evidence || 'invoice';
+    row.querySelector('[data-f=category]').value = p.category || 'other';
+    row.querySelector('[data-f=seller]').value = p.seller || 'general';
+    row.querySelector('.bdel').addEventListener('click', function () { row.remove(); render(); });
+
+    var sup = row.querySelector('[data-f=supply]');
+    var vat = row.querySelector('[data-f=vat]');
+    var cat = row.querySelector('[data-f=category]');
+    function autoFill() {
+      if (vat.getAttribute('data-auto') === '1') {
+        vat.value = cat.value === 'farm' ? 0 : Math.round(V.num(sup.value) / 10);
+      }
+    }
+    sup.addEventListener('input', autoFill);
+    cat.addEventListener('change', autoFill);
+    vat.addEventListener('input', function () { vat.setAttribute('data-auto', '0'); });
+    row.addEventListener('input', render);
+    row.addEventListener('change', render);
+    return row;
+  }
+
+  /* ── 입력 읽기/쓰기 ── */
+  function writeInput(d) {
+    var pf = d.profile || {}, st = d.settings || {};
+    $('#in-vatType').value = pf.vatType === 'simple' ? 'simple' : 'general';
+    $('#in-industry').value = pf.industry || 'food';
+    $('#in-carType').value = pf.carType || 'none';
+    $('#in-period').value = st.period || '2-2';
+    $('#in-filed').checked = !!st.filed;
+    $('#in-fraud').checked = !!st.fraud;
+    $('#in-smallBiz').checked = !!st.smallBiz;
+    $('#in-table').value = st.tableStatus === 'missing' ? 'missing' : 'ok';
+    var host = $('#buyRows'); host.innerHTML = '';
+    (d.purchases || []).forEach(function (p) { host.appendChild(purchaseRow(p, false)); });
+    syncBody();
+  }
+
+  function readInput() {
+    var purchases = [], domRows = [];
+    $$('#buyRows .buy-row').forEach(function (row) {
+      var name = row.querySelector('[data-f=name]').value;
+      var supply = V.num(row.querySelector('[data-f=supply]').value);
+      var vat = V.num(row.querySelector('[data-f=vat]').value);
+      if (supply === 0 && vat === 0 && !String(name).trim()) return;
+      purchases.push({
+        name: name, supply: supply, vat: vat,
+        evidence: row.querySelector('[data-f=evidence]').value,
+        category: row.querySelector('[data-f=category]').value,
+        seller: row.querySelector('[data-f=seller]').value
+      });
+      domRows.push(row);
+    });
+    S.domRows = domRows;
+    return {
+      preset: S.preset, today: TODAY,
+      profile: { vatType: $('#in-vatType').value, industry: $('#in-industry').value, carType: $('#in-carType').value },
+      settings: {
+        period: $('#in-period').value, filed: $('#in-filed').checked, fraud: $('#in-fraud').checked,
+        smallBiz: $('#in-smallBiz').checked, tableStatus: $('#in-table').value
+      },
+      purchases: purchases
+    };
+  }
+  function syncBody() {
+    document.body.setAttribute('data-mode', $('#in-vatType').value === 'simple' ? 'simple' : 'general');
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    syncBody();
+    var input = readInput();
+    var res = V.compute(input);
+    var j = V.judge(res);
+    S.input = input; S.res = res; S.judge = j;
+    var t = res.totals, mode = res.mode;
+
+    /* 행별 미리보기 칩 */
+    $$('#buyRows .buy-row .b-sum .chip').forEach(function (ch) { ch.className = 'chip mut'; ch.textContent = '—'; });
+    (S.domRows || []).forEach(function (row, i) {
+      var it = res.items[i]; if (!it) return;
+      var ch = row.querySelector('.b-sum .chip');
+      if (it.credit > 0) { ch.className = 'chip ok'; ch.textContent = (it.deemedVat > 0 ? '의제 ' : '공제 ') + nf(it.credit) + '원'; }
+      else if (it.deniedVat > 0) { ch.className = 'chip bad'; ch.textContent = (mode === 'simple' ? '상실 ' : '불공제 ') + nf(it.deniedVat) + '원'; }
+      else if (it.level === 'warn') { ch.className = 'chip warn'; ch.textContent = '확인 필요'; }
+      else { ch.className = 'chip mut'; ch.textContent = '공제 대상 아님'; }
+    });
+
+    /* 매입 합계 */
+    $('#buySum').textContent = t.count + '건 · 공급가액 ' + nf(t.supply) + '원 · 부가세 ' + nf(t.vat) + '원';
+
+    /* hero */
+    $('#h-credit').innerHTML = nf(t.credit) + '<i>원</i>';
+    $('#h-denied').innerHTML = nf(t.deniedVat) + '<i>원</i>';
+    $('#h-penalty').innerHTML = nf(t.totalPenalty) + '<i>원</i>';
+    $('#h-deemed').innerHTML = nf(t.deemedVat) + '<i>원</i>';
+
+    /* 판정 */
+    var v = $('#verdict');
+    v.className = 'verdict ' + j.level;
+    $('#vbadgeText').textContent = j.label;
+    $('#vtitle').textContent = j.title;
+    $('#vsub').textContent = j.sub;
+    $('#hl-credit').textContent = mode === 'simple' ? '공제 가능액(0.5%)' : '공제 가능 부가세';
+    $('#hl-denied').textContent = mode === 'simple' ? '공제 상실' : '불공제 적발';
+    $('#vs-denied').textContent = mode === 'simple' ? '공제 상실' : '불공제 적발';
+    $('#v-credit').textContent = nf(t.credit);
+    $('#v-denied').textContent = nf(t.deniedVat);
+    $('#v-penalty').textContent = nf(t.totalPenalty);
+
+    /* 인쇄 머리 */
+    var pr = V.presetById(S.preset);
+    $('#p-title').textContent = pr ? pr.label : '직접 입력';
+    $('#p-verdict').textContent = j.label;
+    $('#p-profile').textContent = res.profileLabels.vatType + ' · ' + res.profileLabels.industry + ' · 차량 ' + res.profileLabels.carType;
+    $('#p-period').textContent = res.period.label + ' · 신고기한 ' + res.period.due + (res.settings.filed ? ' · 이미 신고' : ' · 신고 전 점검');
+    $('#p-credit').textContent = nf(t.credit);
+    $('#p-denied').textContent = nf(t.deniedVat);
+    $('#p-penalty').textContent = nf(t.totalPenalty);
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#kl-credit').textContent = mode === 'simple' ? '공제 가능액(공급대가 0.5%)' : '공제 가능 부가세';
+    $('#k-credit').textContent = nf(t.credit);
+    $('#k-credit-s').textContent = mode === 'simple'
+      ? '간이과세 · 환급 없음'
+      : '매입세액 ' + nf(t.deductibleVat) + (t.deemedVat > 0 ? ' + 의제 ' + nf(t.deemedVat) : '');
+    $('#kl-denied').textContent = mode === 'simple' ? '공제 상실액(0.5%)' : '불공제 적발 금액';
+    $('#k-denied').textContent = nf(t.deniedVat);
+    $('#k-denied-s').textContent = t.deniedCount ? t.deniedCount + '건 / ' + t.count + '건' : '불공제 없음';
+    $('#k-penalty').textContent = nf(t.totalPenalty);
+    $('#k-penalty-s').textContent = t.totalPenalty ? '신고 전 정정 시 0원' : '노출 가산세 없음';
+    $('#k-deemed').textContent = nf(t.deemedVat);
+    $('#k-deemed-s').textContent = t.deemedVat ? '면세농산물 · 음식점 9/109' : '대상 없음';
+    $('#k-evpen').textContent = nf(t.evidencePenalty);
+    $('#k-evpen-s').textContent = t.evidencePenalty ? '3만 원 초과 간이영수증·무증빙' : '해당 없음';
+    $('#k-tablepen').textContent = nf(t.tablePenalty);
+    $('#k-tablepen-s').textContent = t.tablePenalty ? '세금계산서 공급가액 ' + nf(t.invoiceSupply) : (res.settings.tableStatus === 'missing' ? '세금계산서 없음' : '합계표 정상');
+    $('#kl-under').textContent = '과소신고 가산세(' + (res.settings.fraud ? '40%' : '10%') + ')';
+    $('#k-underpen').textContent = nf(t.underPenalty);
+    $('#k-underpen-s').textContent = t.deniedVat ? '불공제 ' + nf(t.deniedVat) + '원 기준' : '과소신고 없음';
+    $('#k-late').textContent = nf(t.latePenalty);
+    $('#k-late-s').textContent = t.lateDays > 0 ? '기한 후 ' + t.lateDays + '일 × 0.022%' : (res.settings.filed ? '기한 내 신고' : '신고 전 점검');
+    $('#kpi-denied').className = 'kpi' + (t.deniedVat > 0 ? ' bad' : ' hl');
+    $('#kpi-penalty').className = 'kpi' + (t.totalPenalty > 0 ? ' bad' : ' hl');
+    $('#kpi-deemed').className = 'kpi' + (t.deemedVat > 0 ? ' hl' : '');
+    $('#kpi-evpen').className = 'kpi' + (t.evidencePenalty > 0 ? ' warn' : '');
+    $('#kpi-tablepen').className = 'kpi' + (t.tablePenalty > 0 ? ' warn' : '');
+    $('#kpi-underpen').className = 'kpi' + (t.underPenalty > 0 ? ' bad' : '');
+    $('#kpi-late').className = 'kpi' + (t.latePenalty > 0 ? ' warn' : '');
+
+    /* 매입 판정표 */
+    $('#th-credit').textContent = '공제 가능';
+    $('#th-denied').textContent = mode === 'simple' ? '상실' : '불공제';
+    $('#itemBody').innerHTML = res.items.map(function (it) {
+      var chipCls = it.level === 'bad' ? 'bad' : (it.level === 'warn' ? 'warn' : 'ok');
+      var chipTxt;
+      if (it.level === 'bad') chipTxt = mode === 'simple' ? '상실' : '불공제';
+      else if (it.level === 'warn') chipTxt = '확인';
+      else chipTxt = it.deemedVat > 0 ? '의제' : '공제';
+      var badWarn = it.reasons.filter(function (r) { return r.level === 'bad' || r.level === 'warn'; });
+      var noteTxt = (badWarn.length ? badWarn : it.reasons).map(function (r) { return r.text; }).join(' ');
+      return '<tr>' +
+        '<td><b>' + it.idx + '. ' + esc(it.name || '이름 없음') + '</b><span class="note">' + esc(noteTxt) + '</span></td>' +
+        '<td>' + nf(it.supply) + '</td><td>' + nf(it.vat) + '</td>' +
+        '<td>' + esc(it.evidenceShort) + '<span class="note">' + esc(it.categoryShort) + ' · ' + esc(it.sellerShort) + '</span></td>' +
+        '<td><span class="chip ' + chipCls + '">' + chipTxt + '</span></td>' +
+        '<td><b>' + nf(it.credit) + '</b></td>' +
+        '<td class="' + (it.deniedVat > 0 ? 'pos' : 'dim') + '">' + (it.deniedVat > 0 ? nf(it.deniedVat) : '0') + '</td>' +
+        '</tr>';
+    }).join('') || '<tr><td>매입 내역이 없습니다</td><td>0</td><td>0</td><td class="dim">—</td><td><span class="chip mut">—</span></td><td>0</td><td>0</td></tr>';
+
+    if (mode === 'general') {
+      var okTxt = res.check.ok ? '<span class="good">일치</span>' : '<span class="pos">불일치</span>';
+      $('#sumCheck').innerHTML = '매입세액 합계 <b>' + nf(t.vat) + '</b>원 = 공제 가능 <b>' + nf(t.deductibleVat) + '</b>원 + 불공제 <b>' + nf(t.deniedVat) + '</b>원 ' + okTxt +
+        (t.deemedVat > 0 ? ' · 의제매입세액 <b>' + nf(t.deemedVat) + '</b>원 별도' : '');
+    } else {
+      $('#sumCheck').innerHTML = '간이과세 공급대가 합계 <b>' + nf(t.supply + t.vat) + '</b>원 × 0.5% 구조 · 공제 가능 <b>' + nf(t.credit) + '</b>원 · 공제 상실 <b>' + nf(t.deniedVat) + '</b>원';
+    }
+
+    /* 가산세 시뮬레이션 */
+    var pen = [
+      ['증빙불비 가산세 <b>2%</b>', '소득세법 제81조의6', t.evidencePenalty > 0 ? '3만 원 초과 거래 공급대가' : '—', t.evidencePenalty],
+      ['매입처별 세금계산서합계표 불성실 <b>0.5%</b>', '부가가치세법 제60조 제7항', t.tablePenalty > 0 ? '세금계산서 공급가액 ' + nf(t.invoiceSupply) : '—', t.tablePenalty],
+      ['과소신고 가산세 <b>' + (res.settings.fraud ? '40%' : '10%') + '</b>', '국세기본법 제47조의3 제1항', t.underPenalty > 0 ? '불공제(상실) ' + nf(t.deniedVat) + '원' : '—', t.underPenalty],
+      ['납부지연 가산세 <b>0.022%/일</b>', '국세기본법 제47조의4 제1항 제1호', t.latePenalty > 0 ? '기한 후 ' + t.lateDays + '일 · ' + nf(t.deniedVat) + '원' : (res.settings.filed ? '기한 내' : '신고 전'), t.latePenalty]
+    ];
+    $('#penBody').innerHTML = pen.map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td class="dim" style="white-space:normal;font-size:11px">' + esc(r[1]) + '</td>' +
+        '<td class="dim" style="white-space:normal;font-size:11px">' + esc(r[2]) + '</td>' +
+        '<td class="' + (r[3] > 0 ? 'pos' : 'dim') + '"><b>' + nf(r[3]) + '</b></td></tr>';
+    }).join('') + '<tr class="totalrow"><td>합계 · 방어한 가산세 추정</td><td class="dim">신고 전 정정 시 0원</td><td></td><td><b id="penTotal">' + nf(t.totalPenalty) + '</b></td></tr>';
+    $('#penSum').innerHTML = '방어한 가산세 추정액 <b>' + nf(t.totalPenalty) + '</b>원 = 증빙불비 <b>' + nf(t.evidencePenalty) + '</b> + 합계표 <b>' + nf(t.tablePenalty) + '</b> + 과소신고 <b>' + nf(t.underPenalty) + '</b> + 납부지연 <b>' + nf(t.latePenalty) + '</b>' +
+      (t.totalPenalty === 0 ? ' <span class="good">노출 가산세 없음</span>' : '');
+
+    /* 진단 */
+    var nonOk = 0;
+    $('#finds').innerHTML = j.findings.map(function (f) {
+      var hidden = f.level === 'ok';
+      if (f.level !== 'ok') { nonOk++; if (nonOk > 3) hidden = true; }
+      return '<li class="' + f.level + (hidden ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amount ? '<span class="amt">' + nf(f.amount) + '원</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (nonOk > 3 ? ' on' : '');
+    pm.textContent = nonOk > 3 ? '지적 ' + nonOk + '건 중 상위 3건만 인쇄했습니다. 나머지 ' + (nonOk - 3) + '건과 항목별 계산은 화면·JSON에 남아 있습니다' : '';
+
+    /* 체크리스트 */
+    var cl = V.checklist(res);
+    var html = '', last = '';
+    cl.forEach(function (c) {
+      if (c.group !== last) { html += '<li class="cl-head"><b>' + esc(c.group) + '</b></li>'; last = c.group; }
+      html += '<li class="cl-item"><span class="cl-box" aria-hidden="true"></span><p>' + esc(c.text) + '</p></li>';
+    });
+    $('#checklist').innerHTML = html;
+
+    /* 신고기한 표시 */
+    $('#dueCalc').textContent = res.period.label + ' · 신고기한 ' + res.period.due;
+    $('#lateDays').textContent = t.lateDays + '일';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── CSV 반영 ── */
+  function applyCsvText(text) {
+    var out = V.parseCSV(text);
+    if (!out.rows.length) {
+      toast(out.errors.length ? 'CSV에서 매입 내역을 읽지 못했습니다: ' + out.errors[0] : 'CSV에서 매입 내역을 찾지 못했습니다');
+      return false;
+    }
+    var host = $('#buyRows'); host.innerHTML = '';
+    out.rows.forEach(function (p) {
+      var blank = p.vat === null;
+      var vat = blank ? (p.category === 'farm' ? 0 : Math.round(p.supply / 10)) : p.vat;
+      host.appendChild(purchaseRow({ name: p.name, supply: p.supply, vat: vat, evidence: p.evidence, category: p.category, seller: p.seller }, blank));
+    });
+    S.preset = null;
+    markPill(null);
+    $('#presetNote').innerHTML = '<b>CSV로 불러온 매입 내역</b> — ' + out.count + '건' + (out.errors.length ? ' (건너뜀 ' + out.errors.length + '행)' : '') + (out.warnings.length ? ' · 주의 ' + out.warnings.length + '건' : '');
+    render();
+    toast('CSV에서 ' + out.count + '건을 불러왔습니다' + (out.errors.length ? ' · 오류 ' + out.errors.length + '행' : ''));
+    return true;
+  }
+
+  /* ── 이벤트 ── */
+  $('#addPurchase').addEventListener('click', function () {
+    $('#buyRows').appendChild(purchaseRow({ name: '', supply: 0, vat: 0, evidence: 'invoice', category: 'other', seller: 'general' }, true));
+    render();
+    toast('매입 항목을 추가했습니다');
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () { if (S.preset) { applyPreset(S.preset); toast('프리셋 값으로 되돌렸습니다'); } else { applyPreset('it-freelance'); toast('프리셋을 다시 불러왔습니다'); } });
+
+  $('#btnCsvSample').addEventListener('click', function () {
+    $('#csvText').value = V.CSV_SAMPLE;
+    toast('예시 CSV를 채웠습니다 — CSV 반영을 누르세요');
+  });
+  $('#btnCsvApply').addEventListener('click', function () { applyCsvText($('#csvText').value); });
+  $('#btnCsvFile').addEventListener('click', function () { $('#fileCsv').click(); });
+  $('#fileCsv').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { $('#csvText').value = String(rd.result); applyCsvText(String(rd.result)); };
+    rd.readAsText(f);
+    e.target.value = '';
+  });
+
+  $('#btnCopyChecklist').addEventListener('click', function () {
+    copyText(V.checklistText(S.res), '체크리스트를 복사했습니다');
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(V.summaryText(S.input, S.res, S.judge), '스캔 요약을 복사했습니다');
+  });
+  $('#btnJson').addEventListener('click', function () {
+    var payload = { app: 'vat-refund-guard', version: 1, savedAt: new Date().toISOString(), preset: S.preset, input: S.input };
+    download('vat-refund-guard_' + TODAY + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    toast('JSON으로 저장했습니다');
+  });
+  $('#btnLoadJson').addEventListener('click', function () { $('#fileJson').click(); });
+  $('#fileJson').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var d = JSON.parse(String(rd.result));
+        if (!d || !d.input) throw new Error('형식');
+        S.preset = d.preset || null;
+        writeInput(d.input);
+        markPill(S.preset);
+        $('#presetNote').innerHTML = '<b>불러온 조건</b> — 저장했던 입력값으로 계산합니다';
+        render();
+        toast('불러왔습니다');
+      } catch (err) { toast('불러올 수 없는 파일입니다'); }
+    };
+    rd.readAsText(f);
+    e.target.value = '';
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('vat-refund-guard_' + TODAY + '.csv', '\uFEFF' + V.csvDetailText(S.res), 'text/csv');
+    toast('CSV로 내보냈습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('input', function (e) {
+    if (e.target.closest('#buyRows') || e.target.closest('#csvBox')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.closest('#buyRows') || e.target.closest('#csvBox')) return;
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  fillPresets();
+  applyPreset('it-freelance');
+})();
+</script>
+</body>
+</html>
