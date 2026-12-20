@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuctionRight Guard — 부동산 경매 말소기준권리·인수보증금·실투자금 3초 계산기</title>
+<meta name="description" content="등기부 권리(근저당·저당·압류·가압류·담보가등기·전세권·가처분·가등기)와 임차인 전입일·확정일자를 넣으면 말소기준권리, 권리별 소멸·인수, 대항력·소액임차인 최우선변제, 배당표와 미배당 인수보증금, 취득세 포함 실투자금·안전마진·ROI를 3초 만에 계산합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#151a20; --ink2:#33414f; --mut:#6b7a88; --line:#dde2e6; --line2:#eef1f3;
+  --paper:#f4f2ee; --white:#fff;
+  --navy:#0f151d; --navy2:#19222d;
+  --accent:#1c4f8b; --accent2:#123a6a; --accent-soft:#eaf1f9; --accent-bright:#7fb6ff;
+  --brass:#9a6a24; --brass-soft:#fbf3e4;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(15,21,29,.08); --shadow-sm:0 2px 10px rgba(15,21,29,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2cdd6;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#3d7cc9,#123a6a);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(28,79,139,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8b9aa6;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#b9d3f5;background:rgba(28,79,139,.28);border:1px solid rgba(80,140,220,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#7fb6ff;box-shadow:0 0 0 3px rgba(127,182,255,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#10161f;background:#dfb877;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#141c25 60%,#1c2732 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(28,79,139,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#b9d3f5;border:1px solid rgba(185,211,245,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(127,182,255,.16)}
+.hero p{margin:0;color:#9aa9b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero-side span{font-size:11.5px;color:#8794a1;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#b9d3f5;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b8cbe4;background:#f6f9fd}
+.pill.on{background:var(--accent-soft);border-color:#a9c4e6;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f7f4;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+ .row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #c3d8f0;outline-offset:1px;border-color:#8fb4dc}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236b7a88' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink2);min-height:32px;cursor:pointer;white-space:nowrap}
+.chk input{width:19px;height:19px;min-height:0;margin:0;accent-color:var(--accent);flex:none}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:6px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#f3f7fc;border:1px solid #dce8f5;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f6f9fd;border-color:#b8cbe4}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.btn-sm{padding:8px 11px;min-height:38px;font-size:12px}
+
+/* right & tenant rows */
+.right-row{display:grid;grid-template-columns:150px 130px 142px 34px;grid-template-areas:"rtype rdate ramount rdel" "rowner rowner rchk rchk" "rsum rsum rsum rsum";gap:6px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line2)}
+.right-row:first-child{padding-top:2px}
+.ten-row{display:grid;grid-template-columns:minmax(0,1.25fr) 124px 128px 34px;grid-template-areas:"tname tdep tmove tdel" "tconf tconf tchk tchk" "tsum tsum tsum tsum";gap:6px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line2)}
+.ten-row:first-child{padding-top:2px}
+.r-type{grid-area:rtype}.r-date{grid-area:rdate}.r-amount{grid-area:ramount}.r-owner{grid-area:rowner}.r-chk{grid-area:rchk}.r-del{grid-area:rdel}.r-sum{grid-area:rsum}
+.t-name{grid-area:tname}.t-dep{grid-area:tdep}.t-move{grid-area:tmove}.t-conf{grid-area:tconf}.t-chk{grid-area:tchk}.t-del{grid-area:tdel}.t-sum{grid-area:tsum}
+.right-row input,.right-row select,.ten-row input,.ten-row select{min-height:38px;padding:6px 7px;font-size:13.5px}
+.right-row select,.ten-row select{padding-right:20px}
+.tdel{border:1px solid var(--line);background:#fff;border-radius:7px;width:34px;min-height:38px;height:100%;color:var(--mut);font-size:14px;display:grid;place-items:center;padding:0;align-self:stretch}
+.tdel:hover{color:var(--bad);border-color:#e9bdb9}
+.r-sum,.t-sum{display:flex;justify-content:flex-start}
+.row-add{margin-top:4px;border:1px dashed #a9c4e6;background:#f6f9fd;color:var(--accent2);border-radius:9px;padding:9px 11px;font-size:12px;font-weight:700;width:100%;min-height:40px}
+.row-add:hover{background:var(--accent-soft)}
+.row-head{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:16px;flex:none;text-align:right}
+.vstat div b{font-size:15px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#f4f8fd,#e9f1fa);border-color:#c3d8f0}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfcfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfcfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:110px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f7f9fc;font-weight:800;border-top:1px solid var(--line)}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+.pos{color:var(--bad)}
+.neg{color:var(--ok)}
+.dim{color:var(--mut)}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.checkline .good{color:var(--ok);font-weight:800}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--bad)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+
+/* checklist */
+.cl-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cl-list li.cl-head{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--mut);padding:5px 0 0}
+.cl-list li.cl-head:first-child{padding-top:0}
+.cl-list li.cl-item{display:grid;grid-template-columns:13px minmax(0,1fr);gap:8px;align-items:start;padding:7px 9px;border:1px solid var(--line2);border-radius:9px;background:#fbfcfc}
+.cl-box{width:11px;height:11px;border:1.6px solid #9aacba;border-radius:3px;margin-top:4px;display:block}
+.cl-list li.cl-item p{margin:0;font-size:12px;line-height:1.5;color:var(--ink2)}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0f151d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+.filebox{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0f151d;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(15,21,29,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#8794a1;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2cdd6;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#dfb877;color:#10161f}
+.cta-bar a.main:hover{background:#e8c78d}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.93}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.checkline.print-hide,.print-hide-print{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #0f151d}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{gap:3px;margin-bottom:4px}
+  .basis-cell{padding:3px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.6px}
+  th,td{padding:0.8px 3px}
+  .cost-table{width:auto;min-width:52%}
+  .cost-table th:nth-child(3),.cost-table td:nth-child(3){display:none}
+  .cost-table td:first-child,.cost-table th:first-child{width:150px}
+  .cost-table td,.cost-table th{padding:0 14px 0 3px;font-size:6.9px;line-height:1.08}
+  th{font-size:7px}
+  td .note{display:none}
+  #tenantBody .note{display:block;font-size:6.4px;white-space:normal;line-height:1.2;margin-top:0}
+  .chip{font-size:7.4px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px}
+  .finds li .amt{font-size:7.8px}
+  .cl-list{display:block;column-count:2;column-gap:9px}
+  .cl-list li.cl-head{font-size:7.6px;padding:2px 0 0;break-after:avoid}
+  .cl-list li.cl-head:first-child{padding-top:0}
+  .cl-list li.cl-item{display:grid;padding:0.5px 4px;grid-template-columns:7px minmax(0,1fr);gap:3px;border-radius:4px;margin-bottom:0.5px;break-inside:avoid}
+  .cl-box{width:5.5px;height:5.5px;margin-top:1.3px;border-width:1px}
+  .cl-list li.cl-item p{font-size:6.7px;line-height:1.19}
+  .sub{font-size:7.6px;margin-top:2px}
+  .checkline{font-size:7.8px;margin-top:3px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#6b7a88}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .right-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"rtype rtype rdel" "rdate ramount rdel" "rowner rowner rowner" "rchk rchk rchk" "rsum rsum rsum";gap:5px}
+  .ten-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"tname tname tdel" "tdep tmove tdel" "tconf tconf tconf" "tchk tchk tchk" "tsum tsum tsum";gap:5px}
+  .right-row input,.right-row select,.ten-row input:not([type=checkbox]),.ten-row select{min-height:46px;font-size:16px}
+  .tdel{width:44px;min-height:44px}
+  .row-add{min-height:46px}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px}
+  .chk{min-height:44px}
+  .chk input{width:22px;height:22px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg></span>
+      <span><b>AuctionRight Guard</b><span class="brandsub">경매 말소기준권리·인수보증금·실투자금 계산기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">민사집행법 제91조 · 주택임대차보호법 제8조 · 지방세법 제11조</span>
+      <h1>등기부 권리·임차인만 넣으면<br><em>말소기준권리·인수보증금·실투자금</em> 3초</h1>
+      <p>근저당·저당·압류·가압류·담보가등기·전세권·가처분·가등기와 임차인 전입일·확정일자를 넣으면 말소기준권리를 찾아 권리별 소멸·인수를 가르고, 대항력·소액임차인 최우선변제·배당순위를 시뮬레이션해 미배당 인수보증금과 취득세·명도비 포함 실투자금, 안전마진·ROI를 계산합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-equity">0<i>원</i></b><span>실투자금</span></div>
+      <div><b id="h-assume">0<i>원</i></b><span>인수부담</span></div>
+      <div><b id="h-margin">0<i>원</i></b><span>안전마진</span></div>
+      <div><b id="h-level">—</b><span>판정</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>물건 기본정보</h2>
+          <span class="hint">감정가·입찰가·지역이<br>소액임차인·취득세를 가릅니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋을 고르면 물건·등기 권리·임차인이 한 번에 채워집니다</p>
+          <div class="row1">
+            <label class="field"><span>물건명 (메모)</span><input type="text" id="in-name" aria-label="물건명" placeholder="예: 광주 광산구 수완동 아파트 84㎡"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>감정가</span><input type="number" id="in-appraisal" min="0" step="1000000" inputmode="numeric" aria-label="감정가"></label>
+            <label class="field"><span>최저매각가격</span><input type="number" id="in-minPrice" min="0" step="1000000" inputmode="numeric" aria-label="최저매각가격"></label>
+            <label class="field"><span>입찰가(낙찰가)</span><input type="number" id="in-bidPrice" min="0" step="1000000" inputmode="numeric" aria-label="입찰가 또는 낙찰가"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>예상 시세 (전매·보유 기준)</span><input type="number" id="in-marketPrice" min="0" step="1000000" inputmode="numeric" aria-label="예상 시세"></label>
+            <label class="field"><span>취득세 수동 입력 (비우면 자동)</span><input type="number" id="in-taxManual" min="0" step="10000" inputmode="numeric" placeholder="자동 계산" aria-label="취득세 수동 입력"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>물건 구분</span><select id="in-type" aria-label="물건 구분"></select></label>
+            <label class="field"><span>보유 주택수 (취득세 중과 판단)</span><select id="in-houseCount" aria-label="보유 주택수"></select></label>
+          </div>
+          <div class="row1" style="margin-top:9px">
+            <label class="field"><span>소액임차인 최우선변제 지역 (주택만 적용)</span><select id="in-region" aria-label="소액임차인 지역"></select></label>
+          </div>
+          <div class="checks" style="margin-top:8px">
+            <label class="chk"><input type="checkbox" id="in-adjusted">조정대상지역</label>
+            <label class="chk"><input type="checkbox" id="in-over85">전용 85㎡ 초과 (농특세)</label>
+            <label class="chk"><input type="checkbox" id="in-seizure">유치권 신고·점유 있음</label>
+          </div>
+          <div class="derived">
+            <span id="taxDerived">취득세 계산 중</span>
+            <span>취득세 <b id="taxDerivedVal">0원</b></span>
+          </div>
+          <p class="sub">낙찰가가 취득세 과세표준입니다. 주택 1주택은 6억 이하 1%·6억 초과 9억 이하 누진(가액×2/3−3)%·9억 초과 3%에 지방교육세(취득세율의 1/10), 전용 85㎡ 초과만 농특세 0.2%가 붙습니다. 다주택은 보유 주택수와 조정대상지역 여부에 따라 8%·12% 중과이고, 상가·오피스텔·토지는 4.6%입니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>등기부 권리 (갑구·을구)</h2>
+          <span class="hint">설정일이 가장 빠른<br>기준권리를 자동 판정</span>
+        </div>
+        <div class="panel-body">
+          <div id="rightRows"></div>
+          <button class="row-add" id="addRight" type="button">+ 권리 추가</button>
+          <p class="row-head"><span>· 근저당·저당·압류·가압류·담보가등기·경매개시결정 → 말소기준권리 후보</span><span>· 전세권 → 경매신청 또는 최선위 배당요구가 있을 때만 기준</span><span>· 가처분·소유권이전가등기·임차권등기 → 기준이 될 수 없음</span></p>
+          <p class="sub">근저당은 <b>채권최고액</b>, 그 밖의 권리는 <b>청구금액</b>을 넣습니다. 말소기준권리보다 먼저 설정된 권리는 매각으로 소멸하지 않고 <b>인수</b>됩니다. 전세권은 배당요구·경매신청이 없으면 소멸만 하고 배당은 받지 못합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>임차인 (전입·확정일자)</h2>
+          <span class="hint">전입신고 익일 0시가<br>대항력 기준선을 가릅니다</span>
+        </div>
+        <div class="panel-body">
+          <div id="tenantRows"></div>
+          <button class="row-add" id="addTenant" type="button">+ 임차인 추가</button>
+          <p class="sub">대항력은 <b>점유(인도) + 전입신고</b>를 마친 다음 날 0시에 생깁니다. 그 시점이 말소기준권리일과 같거나 빠르면 대항력이 있어 미배당 보증금을 매수인이 <b>인수</b>합니다. 확정일자까지 있으면 우선변제권이 생겨 확정일자 순서로 배당하고, 소액임차인(주택)은 대항요건만 갖춰도 최우선변제금을 먼저 받습니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">4</span>취득·명도·대출 비용</h2>
+          <span class="hint">경매비용은 배당재원에서<br>먼저 공제됩니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="row3">
+            <label class="field"><span>경매비용 (매각수수료·집행비용)</span><input type="number" id="in-auctionFee" min="0" step="100000" inputmode="numeric" aria-label="경매비용"></label>
+            <label class="field"><span>당해세·공과금</span><input type="number" id="in-taxDue" min="0" step="100000" inputmode="numeric" aria-label="당해세 공과금"></label>
+            <label class="field"><span>명도비</span><input type="number" id="in-eviction" min="0" step="100000" inputmode="numeric" aria-label="명도비"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>수리비</span><input type="number" id="in-repair" min="0" step="100000" inputmode="numeric" aria-label="수리비"></label>
+            <label class="field"><span>대출원금</span><input type="number" id="in-loan" min="0" step="1000000" inputmode="numeric" aria-label="대출원금"></label>
+            <label class="field"><span>연이율 (%)</span><input type="number" id="in-rate" min="0" max="30" step="0.1" inputmode="decimal" aria-label="대출 연이율"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>보유개월</span><input type="number" id="in-months" min="0" max="120" step="1" inputmode="numeric" aria-label="보유개월"></label>
+            <div class="derived" style="margin-top:0">
+              <span>보유기간 대출이자</span>
+              <span><b id="loanDerived">0원</b></span>
+            </div>
+          </div>
+          <p class="sub">경매비용(매각수수료·집행비용)은 낙찰가에서 우선 공제되어 <b>배당재원</b>을 줄이며 매수인이 별도로 부담하지는 않습니다. 당해세·공과금은 소액임차인 최우선변제 다음 순위로 배당됩니다. 대출이자는 실매입원가에 포함됩니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict ok" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">안전</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-equity">0</b><span>실투자금</span></div>
+          <div><b id="v-assume">0</b><span>인수부담</span></div>
+          <div><b id="v-margin">0</b><span>안전마진</span></div>
+        </div>
+      </div>
+
+      <div class="print-head">
+        <h1>경매 권리분석·실투자금 리포트 — <span id="p-title">—</span></h1>
+        <p>판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi hl" id="kpi-equity"><span>실투자금 (자기자본)</span><b><span id="k-equity">0</span><i>원</i></b><em id="k-equity-s">—</em></div>
+        <div class="kpi" id="kpi-total"><span>실매입원가</span><b><span id="k-total">0</span><i>원</i></b><em id="k-total-s">—</em></div>
+        <div class="kpi" id="kpi-margin"><span>안전마진</span><b><span id="k-margin">0</span><i>원</i></b><em id="k-margin-s">—</em></div>
+        <div class="kpi" id="kpi-roi"><span>ROI</span><b><span id="k-roi">0</span><i>%</i></b><em id="k-roi-s">—</em></div>
+        <div class="kpi" id="kpi-assumedep"><span>인수보증금</span><b><span id="k-assumedep">0</span><i>원</i></b><em id="k-assumedep-s">—</em></div>
+        <div class="kpi" id="kpi-assumeright"><span>인수권리</span><b><span id="k-assumeright">0</span><i>원</i></b><em id="k-assumeright-s">—</em></div>
+        <div class="kpi" id="kpi-tax"><span>취득세 (교육세 포함)</span><b><span id="k-tax">0</span><i>원</i></b><em id="k-tax-s">—</em></div>
+        <div class="kpi" id="kpi-interest"><span>대출이자 (보유기간)</span><b><span id="k-interest">0</span><i>원</i></b><em id="k-interest-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>말소기준권리 판정</h2>
+          <span class="hint">이 날짜 이후 등기는<br>매각으로 소멸합니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>말소기준권리</span><b id="basisName">—</b></div>
+            <div class="basis-cell"><span>설정일</span><b id="basisDate">—</b></div>
+            <div class="basis-cell"><span>채권최고액·청구금액</span><b id="basisAmount">—</b></div>
+          </div>
+          <p class="basis-reason" id="basisReason">—</p>
+          <p class="basis-rule"><b>대항력 기준</b> — <span id="basisOppose">—</span></p>
+          <p class="basis-rule"><b>소액임차인 최우선변제</b> — <span id="basisSmall">—</span></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>등기부 권리 소멸 / 인수 판정표</h2>
+          <span class="hint">기준일 이전 = 인수<br>기준일 이후 = 소멸</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>권리 종류</th><th>권리자</th><th>설정일</th><th>채권액</th><th>신청·요구</th><th>판정</th><th>배당액</th><th>인수액</th></tr></thead>
+              <tbody id="rightBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="rightSum"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>임차인 대항력 · 배당 · 인수보증금 표</h2>
+          <span class="hint">전입신고 익일 0시<br>vs 말소기준권리일</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>임차인</th><th>보증금</th><th>전입신고일</th><th>확정일자</th><th>최우선변제</th><th>배당액</th><th>인수보증금</th><th>판정</th></tr></thead>
+              <tbody id="tenantBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="tenantSum"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>배당표 시뮬레이션</h2>
+          <span class="hint">낙찰가 → 경매비용 → 최우선<br>→ 당해세 → 날짜순 배당</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <p class="checkline" id="distHead" style="margin:0 0 6px"></p>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>순위</th><th>채권자</th><th>구분</th><th>기준일</th><th>청구액</th><th>배당액</th><th>미배당</th></tr></thead>
+              <tbody id="distBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="distSum"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>실투자금 요약</h2>
+          <span class="hint">낙찰가 + 인수 + 비용 − 대출<br>= 실투자금</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="cost-table">
+              <thead><tr><th>항목</th><th>금액</th><th>설명</th></tr></thead>
+              <tbody id="costBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">금액이 걸린 지적은<br>근거까지 적었습니다</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>입찰 전 체크리스트</h2>
+          <span class="hint">그대로 넘기면 됩니다</span>
+        </div>
+        <div class="panel-body">
+          <ul class="cl-list" id="checklist"></ul>
+          <div class="actions print-hide">
+            <button class="btn btn-sm" id="btnCopyChecklist" type="button">체크리스트 복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>내보내기</h2>
+          <span class="hint">분석 결과를<br>그대로 첨부</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSummary" type="button">요약 복사</button>
+            <button class="btn" id="btnJson" type="button">JSON 저장</button>
+            <button class="btn" id="btnLoadJson" type="button">JSON 불러오기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <input class="filebox" type="file" id="fileJson" accept="application/json,.json">
+          <p class="foot-note"><b>기준</b> 민사집행법 제91조(매각으로 소멸하는 권리)·제102조(배당순위)·제148조(배당요구), 주택임대차보호법 제3조(대항력)·제3조의2(우선변제권)·제8조(소액임차인 최우선변제), 같은 법 시행령 제10조·제11조(2023.2.21 시행, 2026.7.1 개정 유지 — 서울 1억 6,500만 원 이하 5,500만 원, 과밀억제권역·세종·용인·화성·김포 1억 4,500만 원 이하 4,800만 원, 광역시·안산·광주·파주·이천·평택 8,500만 원 이하 2,800만 원, 그 밖 7,500만 원 이하 2,500만 원), 지방세법 제11조(주택 1~3% 누진·다주택 8%·12% 중과·상가 4% + 지방교육세·농어촌특별세), 농어촌특별세법(전용 85㎡ 초과 0.2%, 중과 0.6%·1.0%)<br><b>주의</b> 이 계산기는 위 법령의 일반 기준을 참고한 <b>참고용 시뮬레이션</b>이며 법률·세무 자문이 아닙니다. 배당순위·소액임차인 적용 기준일(담보권 설정 시점)·상가건물임대차보호법 최우선변제·대항력 취득 시각은 개별 사안에 따라 달라질 수 있으니 최종 판단은 등기부·매각물건명세서와 경매 전문 변호사·법무사 검토로 확인하세요</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 민사집행법 제91조·제102조·제148조, 주택임대차보호법 제3조·제3조의2·제8조 및 시행령 제10조·제11조, 지방세법 제11조를 참고한 참고용 시뮬레이션이며 법률·세무 자문이 아닙니다. 최종 판단은 등기부·매각물건명세서와 전문가 검토로 확인하세요 · AuctionRight Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        입력값은 브라우저 밖으로 나가지 않습니다. 저장한 JSON에는 물건명·권리·임차인 금액만 들어가고 개인 식별 정보는 담기지 않습니다
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 33종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 33종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var A = window.ARG;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var S = { preset: 'safe-house', res: null, judge: null, input: null, domRights: [], domTenants: [] };
+  var TODAY = A.todayISO();
+
+  function nf(v) { return A.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  function optHtml(map) {
+    return Object.keys(map).map(function (k) {
+      return '<option value="' + k + '">' + esc(map[k].label) + '</option>';
+    }).join('');
+  }
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-type').innerHTML = optHtml(A.PROPERTY_TYPES);
+    $('#in-region').innerHTML = optHtml(A.REGIONS);
+    $('#in-houseCount').innerHTML = A.HOUSE_COUNTS.map(function (h) {
+      return '<option value="' + h.id + '">' + esc(h.label) + '</option>';
+    }).join('');
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = A.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = A.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(A.presetInput(id, TODAY));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 권리 행 ── */
+  function rightRow(r) {
+    var row = document.createElement('div');
+    row.className = 'right-row';
+    row.innerHTML =
+      '<label class="field r-type"><span>권리 유형</span><select data-f="type" aria-label="권리 유형">' + optHtml(A.RIGHT_TYPES) + '</select></label>' +
+      '<label class="field r-date"><span>설정일</span><input type="date" data-f="date" value="' + esc(r.date || '') + '" aria-label="설정일"></label>' +
+      '<label class="field r-amount"><span>채권최고액·청구액</span><input type="number" data-f="amount" min="0" step="1000000" inputmode="numeric" value="' + (r.amount || 0) + '" aria-label="채권최고액 또는 청구금액"></label>' +
+      '<button class="tdel r-del" type="button" aria-label="권리 삭제" title="삭제">×</button>' +
+      '<label class="field r-owner"><span>권리자 메모</span><input type="text" data-f="owner" value="' + esc(r.owner || '') + '" placeholder="예: ○○은행" aria-label="권리자 메모"></label>' +
+      '<div class="checks r-chk">' +
+        '<label class="chk"><input type="checkbox" data-f="auctionApply"' + (r.auctionApply ? ' checked' : '') + '>경매신청</label>' +
+        '<label class="chk"><input type="checkbox" data-f="demand"' + (r.demand ? ' checked' : '') + '>배당요구</label>' +
+      '</div>' +
+      '<div class="r-sum"><span class="chip mut">—</span></div>';
+    row.querySelector('[data-f=type]').value = r.type || 'mortgage';
+    row.querySelector('.tdel').addEventListener('click', function () { row.remove(); render(); });
+    return row;
+  }
+
+  /* ── 임차인 행 ── */
+  function tenantRow(t) {
+    var row = document.createElement('div');
+    row.className = 'ten-row';
+    row.innerHTML =
+      '<label class="field t-name"><span>임차인</span><input type="text" data-f="name" value="' + esc(t.name || '') + '" placeholder="예: 김○ (302호)" aria-label="임차인 이름"></label>' +
+      '<label class="field t-dep"><span>보증금</span><input type="number" data-f="deposit" min="0" step="1000000" inputmode="numeric" value="' + (t.deposit || 0) + '" aria-label="보증금"></label>' +
+      '<label class="field t-move"><span>전입신고일</span><input type="date" data-f="moveIn" value="' + esc(t.moveIn || '') + '" aria-label="전입신고일"></label>' +
+      '<button class="tdel t-del" type="button" aria-label="임차인 삭제" title="삭제">×</button>' +
+      '<label class="field t-conf"><span>확정일자 (없으면 비움)</span><input type="date" data-f="confirm" value="' + esc(t.confirmDate || '') + '" aria-label="확정일자"></label>' +
+      '<div class="checks t-chk">' +
+        '<label class="chk"><input type="checkbox" data-f="occupy"' + (t.occupy === false ? '' : ' checked') + '>점유(인도)</label>' +
+        '<label class="chk"><input type="checkbox" data-f="demand"' + (t.demand ? ' checked' : '') + '>배당요구</label>' +
+      '</div>' +
+      '<div class="t-sum"><span class="chip mut">—</span></div>';
+    row.querySelector('.tdel').addEventListener('click', function () { row.remove(); render(); });
+    return row;
+  }
+
+  /* ── 입력 쓰기 ── */
+  function writeInput(d) {
+    var p = d.property || {}, ln = p.loan || {};
+    $('#in-name').value = p.name || '';
+    $('#in-type').value = p.type === 'commercial' ? 'commercial' : 'house';
+    $('#in-region').value = A.REGIONS[p.region] ? p.region : 'other';
+    $('#in-appraisal').value = p.appraisal || 0;
+    $('#in-minPrice').value = p.minPrice || 0;
+    $('#in-bidPrice').value = p.bidPrice || 0;
+    $('#in-marketPrice').value = p.marketPrice || 0;
+    $('#in-houseCount').value = String(p.houseCount == null ? 0 : p.houseCount);
+    $('#in-adjusted').checked = !!p.adjusted;
+    $('#in-over85').checked = !!p.over85;
+    $('#in-seizure').checked = !!p.seizure;
+    $('#in-taxManual').value = p.taxManual == null ? '' : p.taxManual;
+    $('#in-auctionFee').value = p.auctionFee || 0;
+    $('#in-taxDue').value = p.taxDue || 0;
+    $('#in-eviction').value = p.evictionCost || 0;
+    $('#in-repair').value = p.repairCost || 0;
+    $('#in-loan').value = ln.principal || 0;
+    $('#in-rate').value = ln.rate || 0;
+    $('#in-months').value = ln.months || 0;
+    var host = $('#rightRows'); host.innerHTML = '';
+    (d.rights || []).forEach(function (r) { host.appendChild(rightRow(r)); });
+    var th = $('#tenantRows'); th.innerHTML = '';
+    (d.tenants || []).forEach(function (t) { th.appendChild(tenantRow(t)); });
+  }
+
+  /* ── 입력 읽기 ── */
+  function readInput() {
+    var rights = [], domR = [];
+    $$('#rightRows .right-row').forEach(function (row) {
+      var type = row.querySelector('[data-f=type]').value;
+      var date = row.querySelector('[data-f=date]').value;
+      var amount = A.num(row.querySelector('[data-f=amount]').value);
+      var owner = row.querySelector('[data-f=owner]').value;
+      var aa = row.querySelector('[data-f=auctionApply]').checked;
+      var dm = row.querySelector('[data-f=demand]').checked;
+      if (!date && amount === 0 && !String(owner).trim() && !aa && !dm) return;
+      rights.push({ type: type, date: date, amount: amount, owner: owner, auctionApply: aa, demand: dm });
+      domR.push(row);
+    });
+    S.domRights = domR;
+
+    var tenants = [], domT = [];
+    $$('#tenantRows .ten-row').forEach(function (row) {
+      var name = row.querySelector('[data-f=name]').value;
+      var deposit = A.num(row.querySelector('[data-f=deposit]').value);
+      var moveIn = row.querySelector('[data-f=moveIn]').value;
+      var confirm = row.querySelector('[data-f=confirm]').value;
+      var occupy = row.querySelector('[data-f=occupy]').checked;
+      var demand = row.querySelector('[data-f=demand]').checked;
+      if (deposit === 0 && !String(name).trim() && !moveIn && !confirm) return;
+      tenants.push({ name: name, deposit: deposit, moveIn: moveIn, confirmDate: confirm, occupy: occupy, demand: demand });
+      domT.push(row);
+    });
+    S.domTenants = domT;
+
+    return {
+      preset: S.preset, today: TODAY,
+      property: {
+        name: $('#in-name').value,
+        type: $('#in-type').value,
+        region: $('#in-region').value,
+        appraisal: A.num($('#in-appraisal').value),
+        minPrice: A.num($('#in-minPrice').value),
+        bidPrice: A.num($('#in-bidPrice').value),
+        marketPrice: A.num($('#in-marketPrice').value),
+        houseCount: A.num($('#in-houseCount').value),
+        adjusted: $('#in-adjusted').checked,
+        over85: $('#in-over85').checked,
+        seizure: $('#in-seizure').checked,
+        taxManual: String($('#in-taxManual').value).trim() === '' ? null : A.num($('#in-taxManual').value),
+        auctionFee: A.num($('#in-auctionFee').value),
+        taxDue: A.num($('#in-taxDue').value),
+        evictionCost: A.num($('#in-eviction').value),
+        repairCost: A.num($('#in-repair').value),
+        loan: {
+          principal: A.num($('#in-loan').value),
+          rate: A.num($('#in-rate').value),
+          months: A.num($('#in-months').value)
+        }
+      },
+      rights: rights,
+      tenants: tenants
+    };
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = A.compute(input);
+    var j = A.judge(res);
+    S.input = input; S.res = res; S.judge = j;
+    var t = res.totals, d = res.distribution, a = res.assume, b = res.basis, prop = res.property;
+
+    /* 행별 미리보기 칩 초기화 */
+    $$('#rightRows .r-sum .chip, #tenantRows .t-sum .chip').forEach(function (ch) { ch.className = 'chip mut'; ch.textContent = '—'; });
+    S.domRights.forEach(function (row, i) {
+      var rr = res.rights[i]; if (!rr) return;
+      var ch = row.querySelector('.r-sum .chip');
+      if (rr.status === 'assume') { ch.className = 'chip bad'; ch.textContent = '인수 ' + nf(rr.amount) + '원'; }
+      else if (rr.isBasis) { ch.className = 'chip ok'; ch.textContent = '기준·소멸'; }
+      else if (rr.status === 'extinguish') { ch.className = 'chip ok'; ch.textContent = '소멸' + (rr.dividend > 0 ? ' · 배당 ' + nf(rr.dividend) + '원' : ''); }
+      else if (rr.status === 'note') { ch.className = 'chip mut'; ch.textContent = '임차권'; }
+      else { ch.className = 'chip mut'; ch.textContent = '날짜 없음'; }
+    });
+    S.domTenants.forEach(function (row, i) {
+      var x = res.tenants[i]; if (!x) return;
+      var ch = row.querySelector('.t-sum .chip');
+      if (x.assumed > 0) { ch.className = 'chip bad'; ch.textContent = '대항력 · 인수 ' + nf(x.assumed) + '원'; }
+      else if (x.hasOpposition) { ch.className = 'chip warn'; ch.textContent = '대항력 · 배당완제'; }
+      else if (x.smallAmount > 0) { ch.className = 'chip ok'; ch.textContent = '소멸 · 최우선 ' + nf(x.smallAmount) + '원'; }
+      else { ch.className = 'chip ok'; ch.textContent = '소멸'; }
+    });
+
+    /* hero */
+    $('#h-equity').innerHTML = nf(t.equity) + '<i>원</i>';
+    $('#h-assume').innerHTML = nf(a.total) + '<i>원</i>';
+    $('#h-margin').innerHTML = nf(t.margin) + '<i>원</i>';
+    $('#h-level').textContent = j.label;
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + j.level;
+    $('#vbadgeText').textContent = j.label;
+    $('#vtitle').textContent = j.title;
+    $('#vsub').textContent = j.sub;
+    $('#v-equity').textContent = nf(t.equity);
+    $('#v-assume').textContent = nf(a.total);
+    $('#v-margin').textContent = nf(t.margin);
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = prop.name || '직접 입력';
+    $('#p-verdict').textContent = j.label;
+    $('#p-summary').textContent = '감정가 ' + nf(prop.appraisal) + '원 · 입찰가 ' + nf(prop.bidPrice) + '원 · 말소기준 ' + (b.date || '없음') + ' · 인수부담 ' + nf(a.total) + '원 · 실투자금 ' + nf(t.equity) + '원 · 안전마진 ' + nf(t.margin) + '원 · ROI ' + A.pct(t.roi);
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-equity').textContent = nf(t.equity);
+    $('#k-equity-s').textContent = '실매입원가 ' + nf(t.totalCost) + ' − 대출 ' + nf(t.loanPrincipal);
+    $('#k-total').textContent = nf(t.totalCost);
+    $('#k-total-s').textContent = '취득세 ' + nf(t.taxTotal) + ' · 명도·수리 ' + nf(prop.evictionCost + prop.repairCost) + ' · 이자 ' + nf(t.interest);
+    $('#k-margin').textContent = nf(t.margin);
+    $('#k-margin-s').textContent = prop.marketPrice > 0 ? ('예상 시세 대비 ' + A.pct(t.marginRate)) : '예상 시세 미입력';
+    $('#k-roi').textContent = t.roi == null ? '—' : A.pct(t.roi).replace('%', '');
+    $('#k-roi-s').textContent = prop.marketPrice > 0 ? '안전마진 ÷ 실투자금' : '시세를 넣으면 계산됩니다';
+    $('#k-assumedep').textContent = nf(a.tenantDeposit);
+    $('#k-assumedep-s').textContent = a.tenantDeposit > 0 ? '대항력 임차인 미배당 인수' : '인수보증금 없음';
+    $('#k-assumeright').textContent = nf(a.rights);
+    $('#k-assumeright-s').textContent = a.rights > 0 ? '말소기준권리보다 선순위 권리' : '선순위 권리 없음';
+    $('#k-tax').textContent = nf(t.taxTotal);
+    $('#k-tax-s').textContent = res.tax.manual ? '수동 입력 (자동 ' + nf(res.tax.autoTotal) + ')' : (res.tax.bracket || '—');
+    $('#k-interest').textContent = nf(t.interest);
+    $('#k-interest-s').textContent = prop.loan.principal > 0 ? (nf(prop.loan.principal) + '원 × ' + prop.loan.rate + '% × ' + prop.loan.months + '개월') : '대출 없음';
+    $('#kpi-equity').className = 'kpi hl';
+    $('#kpi-margin').className = 'kpi' + (t.margin < 0 ? ' bad' : (prop.marketPrice > 0 && t.marginRate < 0.10 ? ' warn' : ''));
+    $('#kpi-roi').className = 'kpi' + (t.roi != null && t.roi < 0 ? ' bad' : '');
+    $('#kpi-assumedep').className = 'kpi' + (a.tenantDeposit > 0 ? ' bad' : '');
+    $('#kpi-assumeright').className = 'kpi' + (a.rights > 0 ? ' bad' : '');
+    $('#kpi-tax').className = 'kpi' + (res.tax.rate >= 0.08 - 1e-9 ? ' warn' : '');
+
+    /* 취득세·이자 파생 표시 */
+    $('#taxDerived').textContent = res.tax.manual
+      ? ('취득세 수동 입력 적용 중 — 자동 계산 ' + nf(res.tax.autoTotal) + '원')
+      : ('취득세 자동 계산 — ' + (res.tax.bracket || '낙찰가 없음'));
+    $('#taxDerivedVal').textContent = nf(t.taxTotal) + '원';
+    $('#loanDerived').textContent = nf(t.interest) + '원';
+
+    /* 말소기준권리 패널 */
+    $('#basisName').textContent = b.typeLabel === '없음' ? '없음 (기준 등기 필요)' : (b.typeLabel + (b.owner && b.owner !== '—' ? ' · ' + b.owner : ''));
+    $('#basisDate').textContent = b.date || '—';
+    $('#basisAmount').textContent = b.date ? (nf(b.amount) + '원') : '—';
+    $('#basisReason').textContent = b.reason;
+    $('#basisOppose').textContent = b.opposeRule;
+    $('#basisSmall').textContent = b.smallRule;
+
+    /* 등기 권리 표 */
+    $('#rightBody').innerHTML = res.rights.map(function (rr) {
+      var chipCls = rr.status === 'assume' ? 'bad' : (rr.status === 'extinguish' ? 'ok' : 'mut');
+      var flags = [];
+      if (rr.auctionApply) flags.push('경매신청');
+      if (rr.demand) flags.push('배당요구');
+      return '<tr>' +
+        '<td><b>' + esc(rr.typeLabel) + '</b>' + (rr.isBasis ? ' <span class="chip warn">기준</span>' : '') + (rr.note ? '<span class="note">' + esc(rr.note) + '</span>' : '') + '</td>' +
+        '<td>' + esc(rr.owner) + '</td>' +
+        '<td>' + (rr.date || '<span class="dim">—</span>') + '</td>' +
+        '<td>' + nf(rr.amount) + '</td>' +
+        '<td>' + (flags.length ? esc(flags.join(' · ')) : '<span class="dim">—</span>') + '</td>' +
+        '<td><span class="chip ' + chipCls + '">' + esc(rr.statusLabel) + '</span></td>' +
+        '<td>' + (rr.dividend > 0 ? '<b>' + nf(rr.dividend) + '</b>' : '<span class="dim">0</span>') + '</td>' +
+        '<td class="' + (rr.assumed > 0 ? 'pos' : 'dim') + '">' + (rr.assumed > 0 ? '<b>' + nf(rr.assumed) + '</b>' : (rr.status === 'note' ? '—' : '0')) + '</td>' +
+        '</tr>';
+    }).join('') || '<tr><td>등기 권리가 없습니다</td><td class="dim">—</td><td class="dim">—</td><td>0</td><td class="dim">—</td><td><span class="chip mut">—</span></td><td>0</td><td>0</td></tr>';
+    var assR = res.rights.filter(function (x) { return x.status === 'assume' && x.type !== 'jeonse_reg'; });
+    $('#rightSum').innerHTML = '권리 ' + res.rights.length + '건 · 소멸 ' + res.rights.filter(function (x) { return x.status === 'extinguish'; }).length +
+      '건 · 인수 ' + assR.length + '건 <b>' + nf(a.rights) + '</b>원' +
+      (a.rights > 0 ? ' <span class="pos">— 선순위 권리를 매수인이 인수합니다</span>' : ' <span class="good">— 인수 권리 없음</span>');
+
+    /* 임차인 표 */
+    $('#tenantBody').innerHTML = res.tenants.map(function (x) {
+      var oppTxt = x.opposeDate ? (x.hasOpposition ? ('대항력 ' + x.opposeDate + ' 0시 O') : ('대항력 ' + x.opposeDate + ' 0시 X')) : '대항력 없음(점유·전입 미비)';
+      return '<tr>' +
+        '<td><b>' + esc(x.name) + '</b>' + (x.smallBlock ? '<span class="note">' + esc(x.smallBlock) + '</span>' : '') + '</td>' +
+        '<td>' + nf(x.deposit) + '</td>' +
+        '<td>' + (x.moveIn || '<span class="dim">—</span>') + '<span class="note">' + esc(oppTxt) + '</span></td>' +
+        '<td>' + (x.confirmDate || '<span class="dim">—</span>') + '</td>' +
+        '<td>' + (x.smallAmount > 0 ? '<span class="chip ok">' + nf(x.smallAmount) + '</span>' : '<span class="dim">—</span>') + '</td>' +
+        '<td><b>' + nf(x.dividend) + '</b></td>' +
+        '<td class="' + (x.assumed > 0 ? 'pos' : 'dim') + '">' + (x.assumed > 0 ? '<b>' + nf(x.assumed) + '</b>' : '0') + '</td>' +
+        '<td><span class="chip ' + (x.assumed > 0 ? 'bad' : (x.hasOpposition ? 'warn' : 'ok')) + '">' + esc(x.statusLabel) + '</span></td>' +
+        '</tr>';
+    }).join('') || '<tr><td>임차인이 없습니다</td><td>0</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td><td>0</td><td>0</td><td><span class="chip ok">소멸</span></td></tr>';
+    var oppN = res.tenants.filter(function (x) { return x.hasOpposition; }).length;
+    var smallN = res.tenants.filter(function (x) { return x.smallAmount > 0; }).length;
+    $('#tenantSum').innerHTML = '임차인 ' + res.tenants.length + '명 · 대항력 있음 ' + oppN + '명 · 소액임차인 최우선변제 ' + smallN + '명 <b>' + nf(d.smallTotal) + '</b>원 · 인수보증금 합계 <b>' + nf(a.tenantDeposit) + '</b>원' +
+      (a.tenantDeposit > 0 ? ' <span class="pos">— 대항력 임차인 미배당분을 매수인이 인수합니다</span>' : ' <span class="good">— 인수보증금 없음</span>');
+
+    /* 배당표 */
+    $('#distHead').innerHTML = '낙찰가 <b>' + nf(d.bidPrice) + '</b>원 − 경매비용 <b>' + nf(d.auctionFee) + '</b>원 = 배당재원 <b>' + nf(d.distributable) + '</b>원 · 소액임차인 최우선변제 <b>' + nf(d.smallTotal) + '</b>원 · 당해세 <b>' + nf(d.taxTotal) + '</b>원 · 배당 합계 <b>' + nf(d.paidTotal) + '</b>원 · 잔여 <b>' + nf(d.remainder) + '</b>원';
+    $('#distBody').innerHTML = d.rows.map(function (r) {
+      return '<tr>' +
+        '<td><b>' + esc(String(r.rank)) + '</b></td>' +
+        '<td>' + esc(r.name) + '</td>' +
+        '<td>' + esc(r.label) + '</td>' +
+        '<td>' + (r.date || '<span class="dim">—</span>') + '</td>' +
+        '<td>' + nf(r.claim) + '</td>' +
+        '<td><b>' + nf(r.dividend) + '</b></td>' +
+        '<td class="' + (r.shortfall > 0 ? 'pos' : 'dim') + '">' + (r.shortfall > 0 ? nf(r.shortfall) : '0') + '</td>' +
+        '</tr>';
+    }).join('') + '<tr class="totalrow"><td>합계</td><td>배당재원 ' + nf(d.distributable) + '원</td><td>낙찰가 − 경매비용</td><td>—</td><td>' + nf(d.claimTotal) + '</td><td>' + nf(d.paidTotal) + '</td><td>' + nf(d.shortfallTotal) + '</td></tr>';
+    var rankPaid = d.paidTotal - d.smallTotal - d.taxTotal;
+    $('#distSum').innerHTML = '배당 합계 <b>' + nf(d.paidTotal) + '</b>원 = 최우선변제 <b>' + nf(d.smallTotal) + '</b> + 당해세 <b>' + nf(d.taxTotal) + '</b> + 순위배당 <b>' + nf(rankPaid) + '</b>' +
+      (d.remainder > 0 ? ' · <span class="good">잔여 ' + nf(d.remainder) + '원은 채무자 귀속</span>' : '') +
+      (d.shortfallTotal > 0 ? ' · <span class="pos">미배당 ' + nf(d.shortfallTotal) + '원은 채권자 손실</span>' : '');
+
+    /* 실투자금 요약 */
+    var costRows = [
+      ['낙찰가 (입찰가)', t.bidPrice, '감정가의 ' + A.pct(t.bidRatio) + (prop.minPrice > 0 ? ' · 최저매각가의 ' + A.pct(t.minRatio) : ''), ''],
+      ['+ 인수보증금', a.tenantDeposit, '대항력 임차인 미배당 보증금', a.tenantDeposit > 0 ? 'pos' : 'dim'],
+      ['+ 인수권리', a.rights, '말소기준권리보다 선순위 등기', a.rights > 0 ? 'pos' : 'dim'],
+      ['+ 취득세', t.taxTotal, res.tax.manual ? '수동 입력 (자동 ' + nf(res.tax.autoTotal) + '원)' : (res.tax.bracket || '—'), ''],
+      ['+ 명도비', prop.evictionCost, '점유자 명도·이사 지원', ''],
+      ['+ 수리비', prop.repairCost, '수리·청소 견적', ''],
+      ['+ 대출이자', t.interest, nf(prop.loan.principal) + '원 × ' + prop.loan.rate + '% × ' + prop.loan.months + '개월', ''],
+      ['= 실매입원가', t.totalCost, '낙찰가 + 인수 + 취득세 + 명도·수리 + 대출이자', 'total'],
+      ['− 대출원금', prop.loan.principal, '낙찰 후 실행하는 대출', ''],
+      ['= 실투자금 (자기자본)', t.equity, '실매입원가 − 대출원금', 'total'],
+      ['예상 시세', t.marketPrice, '전매·보유 기준', ''],
+      ['= 안전마진', t.margin, prop.marketPrice > 0 ? ('예상 시세 대비 ' + A.pct(t.marginRate)) : '예상 시세 미입력', t.margin < 0 ? 'pos total' : 'total'],
+      ['= ROI', null, '안전마진 ÷ 실투자금', '']
+    ];
+    $('#costBody').innerHTML = costRows.map(function (r) {
+      var isRoi = r[1] == null;
+      var valCell = isRoi ? (t.roi == null ? '<span class="dim">—</span>' : '<b>' + A.pct(t.roi) + '</b>') : ('<b>' + nf(r[1]) + '</b>');
+      var cls = r[3] || '';
+      if (cls.indexOf('total') >= 0) {
+        return '<tr class="totalrow"><td>' + esc(r[0]) + '</td><td class="' + (cls.indexOf('pos') >= 0 ? 'pos' : '') + '">' + valCell + (isRoi ? '' : '원') + '</td><td class="dim" style="white-space:normal;font-size:11px">' + esc(r[2]) + '</td></tr>';
+      }
+      return '<tr><td>' + esc(r[0]) + '</td><td class="' + cls + '">' + valCell + (isRoi ? '' : '원') + '</td><td class="dim" style="white-space:normal;font-size:11px">' + esc(r[2]) + '</td></tr>';
+    }).join('');
+
+    /* 진단 */
+    var okOrder = ['basis', 'margin', 'bid-ratio', 'tax', 'interest', 'surplus', 'shortfall'];
+    function findRank(f) {
+      if (f.level === 'bad') return 0;
+      if (f.level === 'warn') return 1;
+      var i = okOrder.indexOf(f.key);
+      return i >= 0 ? 2 + i * 0.01 : 5;
+    }
+    var findList = j.findings.slice().sort(function (a, b) { return findRank(a) - findRank(b); });
+    var nonOk = 0, okN = 0, hiddenN = 0;
+    $('#finds').innerHTML = findList.map(function (f) {
+      var hide = false;
+      if (f.level !== 'ok') { nonOk++; if (nonOk > 3) { hide = true; hiddenN++; } }
+      else { okN++; if (okN > 2) { hide = true; hiddenN++; } }
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amount ? '<span class="amt">' + nf(f.amount) + '원</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 지적 상위 3건·안전 신호 2건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·JSON에 남아 있습니다') : '';
+
+    /* 체크리스트 */
+    var cl = A.checklist(res);
+    var html = '', last = '';
+    cl.forEach(function (c) {
+      if (c.group !== last) { html += '<li class="cl-head"><b>' + esc(c.group) + '</b></li>'; last = c.group; }
+      html += '<li class="cl-item"><span class="cl-box" aria-hidden="true"></span><p>' + esc(c.text) + '</p></li>';
+    });
+    $('#checklist').innerHTML = html;
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 이벤트 ── */
+  $('#addRight').addEventListener('click', function () {
+    $('#rightRows').appendChild(rightRow({ type: 'mortgage', date: '', amount: 0, owner: '', auctionApply: false, demand: false }));
+    render();
+    toast('권리를 추가했습니다');
+  });
+  $('#addTenant').addEventListener('click', function () {
+    $('#tenantRows').appendChild(tenantRow({ name: '', deposit: 0, moveIn: '', confirmDate: '', occupy: true, demand: false }));
+    render();
+    toast('임차인을 추가했습니다');
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'safe-house');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+
+  $('#btnCopyChecklist').addEventListener('click', function () {
+    copyText(A.checklistText(S.res), '체크리스트를 복사했습니다');
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(A.summaryText(S.input, S.res, S.judge), '경매 권리분석 요약을 복사했습니다');
+  });
+  $('#btnJson').addEventListener('click', function () {
+    var payload = { app: 'auction-right-guard', version: 1, savedAt: new Date().toISOString(), preset: S.preset, input: S.input };
+    download('auction-right-guard_' + TODAY + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    toast('JSON으로 저장했습니다');
+  });
+  $('#btnLoadJson').addEventListener('click', function () { $('#fileJson').click(); });
+  $('#fileJson').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var d = JSON.parse(String(rd.result));
+        if (!d || !d.input) throw new Error('형식');
+        S.preset = d.preset || null;
+        writeInput(d.input);
+        markPill(S.preset);
+        $('#presetNote').innerHTML = '<b>불러온 조건</b> — 저장했던 입력값으로 계산합니다';
+        render();
+        toast('불러왔습니다');
+      } catch (err) { toast('불러올 수 없는 파일입니다'); }
+    };
+    rd.readAsText(f);
+    e.target.value = '';
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.type === 'file') return;
+    if (e.target && e.target.closest && e.target.closest('.panel-head .presets')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.type === 'file') return;
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  fillPresets();
+  applyPreset('safe-house');
+})();
+</script>
+</body>
+</html>
