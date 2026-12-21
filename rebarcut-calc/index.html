@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RebarCut Calc — 철근 1D 절단 최적화 &amp; 레미콘 m³·할증·견적 검증기</title>
+<meta name="description" content="정척 길이(8m·10m·12m)와 부재별 길이·수량만 넣으면 FFD·BFD 절단 배치, 필요 정척 본수, 자투리, 절단 로스율, 총 투입 중량, 철근 자재비와 정척 길이별 최저가를 계산합니다. 레미콘은 타설 부위별 순 체적·할증 반영 발주 체적·믹서트럭 대수·펌프카·야간/주말 할증을 더해 예상 원가를 뽑고, 업체 견적서 금액을 넣으면 적정·주의·과다청구 의심을 판정합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#151a20; --ink2:#33414f; --mut:#6b7a88; --line:#dde2e6; --line2:#eef1f3;
+  --paper:#f4f2ee; --white:#fff;
+  --navy:#0f151d; --navy2:#19222d;
+  --accent:#1c4f8b; --accent2:#123a6a; --accent-soft:#eaf1f9; --accent-bright:#7fb6ff;
+  --brass:#9a6a24; --brass-soft:#fbf3e4;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(15,21,29,.08); --shadow-sm:0 2px 10px rgba(15,21,29,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2cdd6;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#3d7cc9,#123a6a);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(28,79,139,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8b9aa6;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#b9d3f5;background:rgba(28,79,139,.28);border:1px solid rgba(80,140,220,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#7fb6ff;box-shadow:0 0 0 3px rgba(127,182,255,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#10161f;background:#dfb877;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#141c25 60%,#1c2732 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(28,79,139,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#b9d3f5;border:1px solid rgba(185,211,245,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(127,182,255,.16)}
+.hero p{margin:0;color:#9aa9b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-side span{font-size:11.5px;color:#8794a1;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#b9d3f5;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b8cbe4;background:#f6f9fd}
+.pill.on{background:var(--accent-soft);border-color:#a9c4e6;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f7f4;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+ .row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2,.row2+.row1,.row3+.row1,.checks+.row2,.row2+.checks,.derived+.row2,.checks+.checks{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input:disabled{background:#f1f3f5;color:var(--mut)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #c3d8f0;outline-offset:1px;border-color:#8fb4dc}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236b7a88' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink2);min-height:32px;cursor:pointer;white-space:nowrap}
+.chk input{width:19px;height:19px;min-height:0;margin:0;accent-color:var(--accent);flex:none}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#f3f7fc;border:1px solid #dce8f5;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f6f9fd;border-color:#b8cbe4}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.btn-sm{padding:8px 11px;min-height:38px;font-size:12px}
+
+/* rows */
+.mem-row{display:grid;grid-template-columns:minmax(0,1.5fr) 116px 78px 40px;gap:6px;align-items:end;padding:7px 0;border-bottom:1px dashed var(--line2)}
+.mem-row:first-child,.sec-row:first-child{padding-top:2px}
+.sec-row{display:grid;grid-template-columns:minmax(0,1.35fr) 64px 64px 70px 54px 40px;gap:6px;align-items:end;padding:7px 0;border-bottom:1px dashed var(--line2)}
+.m-row-head{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 3px;font-size:10.5px;color:var(--mut);font-weight:700}
+.m-row-head .del-sp{width:44px}
+.mem-row input,.sec-row input{min-height:40px;padding:6px 7px}
+.tdel{border:1px solid var(--line);background:#fff;border-radius:8px;width:40px;min-height:40px;height:100%;max-height:42px;color:var(--mut);font-size:14px;display:grid;place-items:center;padding:0;align-self:end;margin-top:0}
+.tdel:hover{color:var(--bad);border-color:#e9bdb9}
+.row-add{margin-top:6px;border:1px dashed #a9c4e6;background:#f6f9fd;color:var(--accent2);border-radius:9px;padding:9px 11px;font-size:12px;font-weight:700;width:100%;min-height:40px}
+.row-add:hover{background:var(--accent-soft)}
+.row-empty{font-size:11.5px;color:var(--mut);padding:8px 2px 4px}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict.none .vbadge{background:linear-gradient(150deg,#8794a1,#4b5560)}
+.verdict.none b{color:var(--ink2)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:16px;flex:none;text-align:right}
+.vstat div b{font-size:15px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#f4f8fd,#e9f1fa);border-color:#c3d8f0}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfcfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfcfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:110px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f7f9fc;font-weight:800;border-top:1px solid var(--line)}
+tr.warnrow td{background:#fffaf2}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+.pos{color:var(--bad)}
+.neg{color:var(--ok)}
+.dim{color:var(--mut)}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.checkline .good{color:var(--ok);font-weight:800}
+
+/* cut bar chart */
+.bars{display:grid;gap:7px}
+.cut-row{border:1px solid var(--line2);border-radius:10px;padding:7px 9px 6px;background:#fbfcfc;min-width:0}
+.cut-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--mut);margin-bottom:4px;line-height:1.35}
+.cut-head b{font-size:11.5px;color:var(--ink2);letter-spacing:-.01em;white-space:nowrap}
+.cut-head span{font-variant-numeric:tabular-nums;text-align:right}
+.cut-bar{display:flex;width:100%;height:22px;border-radius:6px;overflow:hidden;background:#e7ebee}
+.cut-bar .seg{display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;min-width:0;border-right:1px solid rgba(255,255,255,.4);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cut-bar .seg:last-child{border-right:0}
+.cut-bar .seg.scrap{background:repeating-linear-gradient(135deg,#d7dde2 0 5px,#eef1f3 5px 10px);color:#5f6c78;font-weight:700}
+.cut-meta{margin-top:4px;font-size:10.5px;color:var(--mut);line-height:1.45;overflow-wrap:anywhere}
+.bar-legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin:9px 0 0;font-size:10.5px;color:var(--mut)}
+.bar-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.bar-legend .lg i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.bar-legend .lg i.scrap{background:repeating-linear-gradient(135deg,#d7dde2 0 3px,#eef1f3 3px 6px);border:1px solid #cfd6db}
+.bar-legend .lg b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;line-height:1.45}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--bad)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.ok .amt{color:var(--ok)}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+.finds li.warn .amt{color:var(--warn)}
+
+/* quote bar */
+.qbar{position:relative;height:14px;border-radius:999px;background:#eef2f4;overflow:hidden;margin:2px 0 5px}
+.qz{position:absolute;top:0;bottom:0}
+.qz.low{background:#f6dfae}.qz.ok{background:#bfe6d6}.qz.warn{background:#f0cf8f}.qz.bad{background:#f3c3bd}
+.qmark{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:#0f151d;display:none}
+.qmark.on{display:block}
+.qbar-legend{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--mut);margin-bottom:8px}
+.qbar-legend b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* slots */
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0f151d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0f151d;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(15,21,29,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#8794a1;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2cdd6;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#dfb877;color:#10161f}
+.cta-bar a.main:hover{background:#e8c78d}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.9}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.qbar,.qbar-legend,.print-hide-print,.bar-legend,.slot-list,.tdel,.row-add,.row-empty,.print-hide-print{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #0f151d}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .basis-cell{padding:2px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.6px}
+  th,td{padding:0.8px 3px}
+  th{font-size:7px}
+  td .note{display:none}
+  .checkline{font-size:7.8px;margin-top:2px}
+  .chip{font-size:7.4px;padding:1px 4px}
+  .bars{display:block;column-count:2;column-gap:8px}
+  .cut-row{padding:1.5px 5px;border-radius:5px;margin-bottom:1.5px;break-inside:avoid}
+  .cut-head{font-size:6.6px;margin-bottom:1px}
+  .cut-head b{font-size:6.8px}
+  .cut-bar{height:8px;border-radius:3px}
+  .cut-bar .seg{font-size:5.6px;border-right-width:0}
+  .cut-meta{display:none}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px;line-height:1.25}
+  .finds li .amt{font-size:7.8px}
+  .sub{font-size:7.6px;margin-top:2px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#6b7a88}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand{min-height:44px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .mem-row{grid-template-columns:minmax(0,1fr) 92px 60px 44px;gap:5px}
+  .sec-row{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"sname sname sname sdel" "sw sl sh scnt";gap:5px 6px}
+  .sec-row .s-name{grid-area:sname}.sec-row .s-w{grid-area:sw}.sec-row .s-l{grid-area:sl}.sec-row .s-h{grid-area:sh}.sec-row .s-count{grid-area:scnt}.sec-row .s-del{grid-area:sdel}
+  .mem-row input,.sec-row input{min-height:46px;font-size:16px}
+  .tdel{width:44px;min-width:44px;min-height:46px;max-height:none;height:auto}
+  .row-add{min-height:46px}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px;font-size:16px}
+  .chk{min-height:44px}
+  .chk input{width:22px;height:22px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  .cut-bar{height:24px}
+  .cut-bar .seg{font-size:9px}
+  table{min-width:620px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+  .slot-btn{min-height:44px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><path d="M7 3v18M17 3v18"/></svg></span>
+      <span><b>RebarCut Calc</b><span class="brandsub">철근 1D 절단 최적화 · 레미콘 m³·할증·견적 검증기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">철근 1D 절단 최적화(FFD·BFD) · 정척 8m·10m·12m 비교 · 레미콘 할증·견적 검증</span>
+      <h1>정척·부재 길이만 넣으면<br><em>철근 로스율·레미콘 견적</em> 3초 검증</h1>
+      <p>부재명·길이(mm)·수량을 넣으면 8m·10m·12m 정척별 절단 배치(FFD·BFD), 필요 정척 본수, 남는 자투리, 절단 로스율, 총 투입 중량, 철근 자재비를 계산하고 가장 싼 정척 길이를 추천합니다. 레미콘은 타설 부위별 순 체적에 할증률(기본 3%)을 더해 발주 체적과 믹서트럭 대수를 구하고 펌프카·야간/주말 할증까지 더한 예상 원가로 업체 견적서를 적정·주의·과다청구 의심으로 판정합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-loss">—</b><span>철근 절단 로스율</span></div>
+      <div><b id="h-bars">—</b><span>필요 정척 본수</span></div>
+      <div><b id="h-vol">—</b><span>레미콘 발주 체적</span></div>
+      <div><b id="h-level">—</b><span>종합 판정</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>프리셋 · 철근 절단 조건</h2>
+          <span class="hint">규격·정척·kerf·단가가<br>로스율과 자재비를 가릅니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋을 고르면 철근 부재·레미콘 부위·견적이 한 번에 채워집니다</p>
+          <div class="row2">
+            <label class="field"><span>강종·규격 (단위중량)</span><select id="in-barSize" aria-label="철근 규격"></select></label>
+            <label class="field"><span>정척 길이</span><select id="in-stockMode" aria-label="정척 길이"></select></label>
+          </div>
+          <div class="row3" style="margin-top:9px">
+            <label class="field"><span>정척 직접 입력 (mm)</span><input type="number" id="in-stockCustom" min="1" step="100" inputmode="numeric" placeholder="예: 9000" aria-label="정척 직접 입력 mm" disabled></label>
+            <label class="field"><span>절단날 손실 kerf (mm)</span><input type="number" id="in-kerf" min="0" max="50" step="1" inputmode="numeric" value="3" aria-label="절단날 손실 kerf mm"></label>
+            <label class="field"><span>철근 단가 (원/ton)</span><input type="number" id="in-price" min="0" step="10000" inputmode="numeric" value="1050000" aria-label="철근 단가 원 per ton"></label>
+          </div>
+          <div class="derived">
+            <span id="rebarDerived">D13 · 0.995 kg/m · 정척 8,000mm · 절단날 손실 3mm</span>
+            <span>단가 <b id="rebarPrice">1,050,000원/ton</b></span>
+          </div>
+          <p class="sub">정척은 8m(8,000mm)·10m(10,000mm)·12m(12,000mm) 또는 직접 입력(mm)입니다. 절단날 손실(kerf)은 조각 하나를 배치할 때마다 길이에 더해 계산하는 <b>보수적 모델</b>이고, 정척 본수는 First-Fit Decreasing(FFD)과 Best-Fit Decreasing(BFD)을 모두 돌려 적은 쪽을 채택합니다. 단가는 ton당 원 단가로 철근 자재비에만 적용합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>부재 목록 · 절단 길이</h2>
+          <span class="hint">길이(mm)와 수량을 넣으면<br>정척 배치가 바뀝니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="derived" style="margin-top:0">
+            <span id="memDerived">부재 목록을 입력하세요</span>
+            <span>총 요구 길이 <b id="memTotal">0</b>mm</span>
+          </div>
+          <div class="m-row-head" style="margin-top:8px"><span style="flex:1">부재명 · 길이(mm) · 수량</span><span class="del-sp">삭제</span></div>
+          <div id="memberBody"></div>
+          <button class="row-add" id="addMember" type="button">+ 부재 추가</button>
+          <p class="sub">부재 길이는 mm 단위입니다(예: 3,950mm). 정척보다 길거나 정척에 절단날 손실을 더하면 넘는 부재는 <b>절단 불가 경고</b>로 남기고 계산에서 제외합니다. 길이·수량이 0 이하인 행도 경고 후 제외합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>레미콘 타설 부위</h2>
+          <span class="hint">가로×세로×두께×개수<br>단위는 m(미터)입니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="derived" style="margin-top:0">
+            <span id="netDerived">타설 부위를 입력하세요</span>
+            <span>순 체적 <b id="netTotal">0</b>m³</span>
+          </div>
+          <div class="m-row-head" style="margin-top:8px"><span style="flex:1">부위명 · 가로(m) · 세로(m) · 두께/높이(m) · 개수</span><span class="del-sp">삭제</span></div>
+          <div id="sectionBody"></div>
+          <button class="row-add" id="addSection" type="button">+ 타설 부위 추가</button>
+          <p class="sub">부위별 체적 = 가로 × 세로 × 두께(높이) × 개수입니다. 예: 바닥 슬래브 6m × 4m × 0.15m × 1개 = 3.6m³. 가로·세로·두께·개수가 모두 양수여야 계산하고, 아니면 경고 후 제외합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">4</span>레미콘 조건 · 업체 견적</h2>
+          <span class="hint">할증·단가·펌프카·야간/주말<br>할증이 예상 원가를 만듭니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>배합 규격 (참고 단가 원/m³)</span><select id="in-mix" aria-label="레미콘 배합 규격"></select></label>
+            <label class="field"><span>레미콘 단가 (원/m³)</span><input type="number" id="in-unitPrice" min="0" step="1000" inputmode="numeric" aria-label="레미콘 단가 원 per m3"></label>
+          </div>
+          <div class="row3" style="margin-top:9px">
+            <label class="field"><span>물량 할증률 (0~15%)</span><input type="number" id="in-allowance" min="0" max="15" step="0.5" inputmode="decimal" value="3" aria-label="물량 할증률 퍼센트"></label>
+            <label class="field"><span>믹서트럭 용량 (m³)</span><input type="number" id="in-truckCap" min="0.1" step="0.5" inputmode="decimal" value="6" aria-label="믹서트럭 용량 m3"></label>
+            <label class="field"><span>펌프카 비용 (원)</span><input type="number" id="in-pump" min="0" step="10000" inputmode="numeric" value="450000" aria-label="펌프카 비용 원"></label>
+          </div>
+          <div class="checks" style="margin-top:8px">
+            <label class="chk"><input type="checkbox" id="in-night">야간 할증 (+10%)</label>
+            <label class="chk"><input type="checkbox" id="in-weekend">주말·공휴일 할증 (+15%)</label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>업체 견적서 청구 금액 (원 · 선택)</span><input type="number" id="in-quote" min="0" step="10000" inputmode="numeric" placeholder="미입력 시 판정 전" aria-label="업체 견적서 청구 금액"></label>
+            <div class="field"><span>예상 원가 자동 계산</span><div class="derived" style="margin-top:0;min-height:42px"><span>총 예상 원가</span><b id="expectedQuick">0원</b></div></div>
+          </div>
+          <div class="derived">
+            <span id="concDerived">발주 체적 · 믹서트럭 · 예상 원가</span>
+            <span>발주 <b id="concOrder">0</b>m³</span>
+          </div>
+          <p class="sub">할증률은 손실·레벨 차이를 보정하는 여유분으로 기본 <b>3%</b>, 범위 0~15%입니다. 발주 체적 = 순 체적 × (1 + 할증률), 믹서트럭 대수 = 올림(발주 체적 ÷ 용량)입니다. 야간·주말 할증은 <b>레미콘 자재비에만</b> 더하고(야간 +10% · 주말·공휴일 +15% 합산), 펌프카 비용은 입력값 그대로 더합니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">입력 대기</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-expected">0</b><span>예상 원가</span></div>
+          <div><b id="v-quote">0</b><span>업체 견적</span></div>
+          <div><b id="v-diff">0</b><span>차이</span></div>
+        </div>
+      </div>
+
+      <div class="print-head">
+        <h1>철근 절단·레미콘 견적 검증 리포트 — <span id="p-title">—</span></h1>
+        <p>종합 판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi" id="kpi-loss"><span>철근 절단 로스율</span><b><span id="k-loss">0</span><i>%</i></b><em id="k-loss-s">—</em></div>
+        <div class="kpi" id="kpi-bars"><span>필요 정척 본수</span><b><span id="k-bars">0</span><i>본</i></b><em id="k-bars-s">—</em></div>
+        <div class="kpi" id="kpi-weight"><span>총 투입 중량</span><b><span id="k-weight">0</span><i>kg</i></b><em id="k-weight-s">—</em></div>
+        <div class="kpi" id="kpi-mat"><span>철근 자재비</span><b><span id="k-mat">0</span><i>원</i></b><em id="k-mat-s">—</em></div>
+        <div class="kpi" id="kpi-net"><span>레미콘 순 체적</span><b><span id="k-net">0</span><i>m³</i></b><em id="k-net-s">—</em></div>
+        <div class="kpi" id="kpi-order"><span>할증 반영 발주 체적</span><b><span id="k-order">0</span><i>m³</i></b><em id="k-order-s">—</em></div>
+        <div class="kpi" id="kpi-trucks"><span>믹서트럭</span><b><span id="k-trucks">0</span><i>대</i></b><em id="k-trucks-s">—</em></div>
+        <div class="kpi hl" id="kpi-total"><span>총 예상 원가</span><b><span id="k-total">0</span><i>원</i></b><em id="k-total-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>철근 절단 요약</h2>
+          <span class="hint">정척 본수·로스율·중량·자재비<br>FFD·BFD 비교</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>필요 정척 본수</span><b id="b-bars">—</b></div>
+            <div class="basis-cell"><span>절단 로스율</span><b id="b-loss">—</b></div>
+            <div class="basis-cell"><span>총 투입 중량</span><b id="b-weight">—</b></div>
+            <div class="basis-cell"><span>철근 자재비</span><b id="b-mat">—</b></div>
+            <div class="basis-cell"><span>FFD · BFD 비교</span><b id="b-algo">—</b></div>
+            <div class="basis-cell"><span>요구 길이 · 투입 길이</span><b id="b-len">—</b></div>
+          </div>
+          <p class="basis-reason" id="b-note">—</p>
+          <p class="basis-rule" id="b-rule">—</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>정척별 절단 배치 바 차트</h2>
+          <span class="hint">막대 = 정척 1본<br>색 = 부재 · 점선 = 자투리</span>
+        </div>
+        <div class="panel-body">
+          <div class="bars" id="barChart"></div>
+          <div class="bar-legend" id="barLegend"></div>
+          <p class="checkline" id="barNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>정척 길이별 비교 · 추천</h2>
+          <span class="hint">8m·10m·12m를 각각 절단해<br>자재비가 가장 낮은 길이 추천</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table id="cmpTable">
+              <thead><tr><th>정척 길이</th><th>필요 본수</th><th>총 투입 길이</th><th>로스율</th><th>투입 중량</th><th>자재비</th><th>비고</th></tr></thead>
+              <tbody id="cmpBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="cmpNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>레미콘 물량 · 원가 산출</h2>
+          <span class="hint">순 체적 → 할증 발주 →<br>자재비 + 펌프카 + 시간 할증</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table id="secTable">
+              <thead><tr><th>타설 부위</th><th>가로 × 세로 × 두께 (m)</th><th>개수</th><th>체적 (m³)</th></tr></thead>
+              <tbody id="secBody"></tbody>
+            </table>
+          </div>
+          <div class="tbl-wrap" style="margin-top:8px">
+            <table class="cost-table">
+              <thead><tr><th>항목</th><th>금액 (원)</th><th>산출 근거</th></tr></thead>
+              <tbody id="costBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="concSum"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>업체 견적 비교</h2>
+          <span class="hint">예상 원가 −5%~+8% 적정<br>+15% 초과 과다청구 의심</span>
+        </div>
+        <div class="panel-body">
+          <div class="qbar" id="qbar" aria-hidden="true">
+            <span class="qz low" id="qzLow"></span><span class="qz ok" id="qzOk"></span><span class="qz warn" id="qzWarn"></span><span class="qz bad" id="qzBad"></span>
+            <span class="qmark" id="qmark"></span>
+          </div>
+          <div class="qbar-legend"><span>하한 <b id="qLowLbl">0</b></span><span>상한 <b id="qHighLbl">0</b></span><span>과다 기준 <b id="qWarnLbl">0</b></span></div>
+          <div class="tbl-wrap">
+            <table class="cost-table">
+              <thead><tr><th>구분</th><th>금액 (원)</th><th>판정·설명</th></tr></thead>
+              <tbody id="quoteBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="quoteNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">금액·절단이 걸린 지적은<br>근거까지 적었습니다</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 조건 저장</button>
+            <button class="btn" id="btnSummary" type="button">견적 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 조건은 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 조건으로 바로 계산합니다</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 KSD 3504 이형철근 공칭 단위중량, 1D Cutting Stock(FFD·BFD) 휴리스틱, 2026년 참고 레미콘 배합 단가·물량 할증 3%·야간/주말 할증을 참고한 참고용 시뮬레이션이며 법률·세무·구조 자문이 아닙니다. 실제 철근 발주는 구조 도면·이음·정착 길이와 현장 손실을, 레미콘은 배합·운송 거리·현장 조건을 반영해 결정하세요 · RebarCut Calc</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 조건 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 이 계산기는 KSD 3504 단위중량과 2026년 참고 단가를 쓰는 참고용 시뮬레이션이며 실제 발주는 현장 실측·시점 단가·운송 조건에 따라 달라집니다
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 35종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 35종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.RCC;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'rebarcut-calc.slots.v1';
+  var S = { preset: 'slab-ok', input: null, res: null, slots: [] };
+  var TODAY = M.todayISO();
+  var PALETTE = ['#1c4f8b', '#2f7d5b', '#9a6a24', '#7a4d9e', '#b04a3c', '#2f7f8f', '#5b6b7c', '#8a7a1f'];
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  function optHtml(list) {
+    return list.map(function (x) { return '<option value="' + x.id + '">' + esc(x.label) + (x.desc ? ' — ' + esc(x.desc) : '') + '</option>'; }).join('');
+  }
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-barSize').innerHTML = M.BAR_SIZES.map(function (b) {
+      return '<option value="' + b.id + '">' + esc(b.label) + ' (' + b.weight.toFixed(3) + ' kg/m)</option>';
+    }).join('');
+    $('#in-stockMode').innerHTML = M.STOCK_OPTIONS.map(function (s) {
+      return '<option value="' + s.id + '">' + esc(s.label) + '</option>';
+    }).join('');
+    $('#in-mix').innerHTML = M.MIXES.map(function (m) {
+      return '<option value="' + m.id + '">' + esc(m.label) + (m.price ? ' (' + nf(m.price) + '원/m³)' : '') + '</option>';
+    }).join('');
+  }
+
+  /* ── 행 HTML ── */
+  function memberRowHtml(m) {
+    m = m || {};
+    return '<div class="mem-row" data-row="mem">' +
+      '<label class="field"><span>부재명</span><input type="text" data-f="name" value="' + esc(m.name || '') + '" placeholder="예: 기초 주근" aria-label="부재명"></label>' +
+      '<label class="field"><span>길이 (mm)</span><input type="number" data-f="length" min="0" step="10" inputmode="numeric" value="' + (m.lengthMm ? m.lengthMm : '') + '" aria-label="부재 길이 mm"></label>' +
+      '<label class="field"><span>수량</span><input type="number" data-f="qty" min="0" step="1" inputmode="numeric" value="' + (m.qty ? m.qty : '') + '" aria-label="부재 수량"></label>' +
+      '<button class="tdel" type="button" data-del="mem" aria-label="부재 행 삭제">✕</button>' +
+      '</div>';
+  }
+  function sectionRowHtml(s) {
+    s = s || {};
+    return '<div class="sec-row" data-row="sec">' +
+      '<label class="field s-name"><span>부위명</span><input type="text" data-f="name" value="' + esc(s.name || '') + '" placeholder="예: 바닥 슬래브" aria-label="타설 부위명"></label>' +
+      '<label class="field s-w"><span>가로 (m)</span><input type="number" data-f="w" min="0" step="0.1" inputmode="decimal" value="' + (s.w ? s.w : '') + '" aria-label="가로 m"></label>' +
+      '<label class="field s-l"><span>세로 (m)</span><input type="number" data-f="l" min="0" step="0.1" inputmode="decimal" value="' + (s.l ? s.l : '') + '" aria-label="세로 m"></label>' +
+      '<label class="field s-h"><span>두께/높이 (m)</span><input type="number" data-f="h" min="0" step="0.05" inputmode="decimal" value="' + (s.h ? s.h : '') + '" aria-label="두께 높이 m"></label>' +
+      '<label class="field s-count"><span>개수</span><input type="number" data-f="count" min="0" step="1" inputmode="numeric" value="' + (s.count ? s.count : '') + '" aria-label="개수"></label>' +
+      '<button class="tdel s-del" type="button" data-del="sec" aria-label="타설 부위 행 삭제">✕</button>' +
+      '</div>';
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    var r = inp.rebar, c = inp.concrete;
+    $('#in-barSize').value = r.barSize;
+    $('#in-stockMode').value = r.stockMode;
+    $('#in-stockCustom').value = r.stockMode === 'custom' ? r.stockCustomMm : '';
+    $('#in-stockCustom').disabled = r.stockMode !== 'custom';
+    $('#in-kerf').value = r.kerfMm;
+    $('#in-price').value = r.pricePerTon;
+    $('#memberBody').innerHTML = r.members.map(memberRowHtml).join('');
+    $('#in-mix').value = c.mixId;
+    $('#in-unitPrice').value = c.unitPrice;
+    $('#in-allowance').value = c.allowancePct;
+    $('#in-truckCap').value = c.truckCapacity;
+    $('#in-pump').value = c.pumpCost;
+    $('#in-night').checked = c.night;
+    $('#in-weekend').checked = c.weekend;
+    $('#in-quote').value = c.quote > 0 ? c.quote : '';
+    $('#sectionBody').innerHTML = c.sections.map(sectionRowHtml).join('');
+  }
+
+  function readInput() {
+    var members = [];
+    $$('#memberBody .mem-row').forEach(function (row) {
+      var name = row.querySelector('[data-f=name]').value.trim();
+      var lenRaw = row.querySelector('[data-f=length]').value;
+      var qtyRaw = row.querySelector('[data-f=qty]').value;
+      if (name === '' && lenRaw === '' && qtyRaw === '') return;
+      members.push({ name: name, lengthMm: M.num(lenRaw), qty: M.num(qtyRaw) });
+    });
+    var sections = [];
+    $$('#sectionBody .sec-row').forEach(function (row) {
+      var name = row.querySelector('[data-f=name]').value.trim();
+      var w = row.querySelector('[data-f=w]').value;
+      var l = row.querySelector('[data-f=l]').value;
+      var h = row.querySelector('[data-f=h]').value;
+      var cnt = row.querySelector('[data-f=count]').value;
+      if (name === '' && w === '' && l === '' && h === '' && cnt === '') return;
+      sections.push({ name: name, w: M.num(w), l: M.num(l), h: M.num(h), count: M.num(cnt) });
+    });
+    var stockMode = $('#in-stockMode').value;
+    var mixId = $('#in-mix').value;
+    var upRaw = $('#in-unitPrice').value;
+    var unitPrice = upRaw === '' ? (mixId === 'custom' ? 0 : M.MIX_MAP[mixId].price) : M.num(upRaw);
+    return {
+      preset: S.preset, today: TODAY,
+      rebar: {
+        barSize: $('#in-barSize').value,
+        stockMode: stockMode,
+        stockCustomMm: stockMode === 'custom' ? M.num($('#in-stockCustom').value) : 0,
+        kerfMm: $('#in-kerf').value === '' ? M.DEFAULT_KERF_MM : M.num($('#in-kerf').value),
+        pricePerTon: $('#in-price').value === '' ? M.DEFAULT_PRICE_PER_TON : M.num($('#in-price').value),
+        members: members
+      },
+      concrete: {
+        sections: sections,
+        mixId: mixId,
+        unitPrice: unitPrice,
+        allowancePct: $('#in-allowance').value === '' ? M.DEFAULT_ALLOWANCE_PCT : M.num($('#in-allowance').value),
+        truckCapacity: $('#in-truckCap').value === '' ? M.DEFAULT_TRUCK_CAPACITY : M.num($('#in-truckCap').value),
+        pumpCost: $('#in-pump').value === '' ? 0 : M.num($('#in-pump').value),
+        night: $('#in-night').checked,
+        weekend: $('#in-weekend').checked,
+        quote: M.num($('#in-quote').value)
+      }
+    };
+  }
+
+  function syncEmpty(host) {
+    var rows = host.querySelectorAll('[data-row]');
+    var ph = host.querySelector('.row-empty');
+    if (!rows.length && !ph) {
+      var d = document.createElement('div');
+      d.className = 'row-empty';
+      d.textContent = '행이 없습니다 — 아래 추가 버튼을 누르세요';
+      host.appendChild(d);
+    } else if (rows.length && ph) {
+      ph.remove();
+    }
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    S.input = input; S.res = res;
+    var r = res.rebar, c = res.concrete, v = res.verdict;
+    var q = c.quote;
+
+    syncEmpty($('#memberBody'));
+    syncEmpty($('#sectionBody'));
+
+    /* 파생 표시 */
+    $('#rebarDerived').textContent = r.barLabel + ' · ' + r.unitWeight.toFixed(3) + ' kg/m · 정척 ' + (r.stockLengthMm > 0 ? M.fmt(r.stockLengthMm) + 'mm' : '—') + ' · 절단날 손실 ' + M.fmtDec(r.kerfMm, 1) + 'mm';
+    $('#rebarPrice').textContent = nf(r.pricePerTon) + '원/ton';
+    $('#memDerived').textContent = r.piecesCount > 0
+      ? ('부재 ' + r.members.length + '종 · ' + r.piecesCount + '개 → 정척 ' + r.barCount + '본 (로스율 ' + M.pct(r.lossRate) + ')')
+      : (r.flags.hasImpossible ? ('절단 불가 부재 ' + r.flags.impossibleCount + '건 — 정척 연장·부재 분할 필요') : '부재 목록을 입력하세요');
+    $('#memTotal').textContent = nf(r.totalPieceMm);
+    $('#netDerived').textContent = c.netVolume > 0
+      ? ('타설 부위 ' + c.sections.filter(function (s) { return s.valid; }).length + '개 · 순 체적 ' + M.fmtDec(c.netVolume, 3) + 'm³ → 발주 ' + M.fmtDec(c.orderVolume, 3) + 'm³')
+      : '타설 부위를 입력하세요';
+    $('#netTotal').textContent = M.fmtDec(c.netVolume, 3);
+    $('#expectedQuick').textContent = nf(c.expected) + '원';
+    $('#concDerived').textContent = c.netVolume > 0
+      ? ('발주 ' + M.fmtDec(c.orderVolume, 3) + 'm³ · 믹서트럭 ' + c.truckCount + '대 · 예상 원가 ' + nf(c.expected) + '원')
+      : '발주 체적 · 믹서트럭 · 예상 원가';
+    $('#concOrder').textContent = M.fmtDec(c.orderVolume, 3);
+
+    /* hero */
+    $('#h-loss').textContent = r.barCount > 0 ? M.pct(r.lossRate) : '—';
+    $('#h-bars').innerHTML = r.barCount + '<i>본</i>';
+    $('#h-vol').innerHTML = M.fmtDec(c.orderVolume, 3) + '<i>m³</i>';
+    $('#h-level').textContent = v.label;
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + v.level;
+    $('#vbadgeText').textContent = v.label;
+    $('#vtitle').textContent = v.title;
+    $('#vsub').textContent = v.sub;
+    $('#v-expected').textContent = nf(c.expected);
+    $('#v-quote').textContent = q.entered ? nf(q.amount) : '—';
+    $('#v-diff').textContent = q.entered ? M.signed(q.diff) : '—';
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = '철근 ' + r.barLabel + ' ' + r.stockLabel + ' ' + r.barCount + '본 · 레미콘 ' + c.mixLabel + ' ' + M.fmtDec(c.orderVolume, 3) + 'm³';
+    $('#p-verdict').textContent = v.label;
+    $('#p-summary').textContent = '철근 로스율 ' + M.pct(r.lossRate) + ' · 자재비 ' + nf(r.materialCost) + '원 · 레미콘 순 ' + M.fmtDec(c.netVolume, 3) + 'm³ → 발주 ' + M.fmtDec(c.orderVolume, 3) + 'm³ · 예상 원가 ' + nf(c.expected) + '원 · 업체 견적 ' + (q.entered ? nf(q.amount) + '원' : '미입력') + ' (' + q.label + ')';
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-loss').textContent = r.barCount > 0 ? (r.lossRate * 100).toFixed(1) : '0';
+    $('#k-loss-s').textContent = r.barCount > 0 ? ('자투리 ' + nf(r.leftoverTotalMm) + ' + 절단손실 ' + nf(r.kerfTotalMm) + 'mm') : '부재를 입력하세요';
+    $('#k-bars').textContent = r.barCount;
+    $('#k-bars-s').textContent = r.barCount > 0 ? ('FFD ' + r.ffdBars + ' · BFD ' + r.bfdBars + ' · 정척 ' + r.stockLabel) : '—';
+    $('#k-weight').textContent = M.fmtDec(r.inputWeightKg, 1);
+    $('#k-weight-s').textContent = r.barCount > 0 ? (M.fmtDec(r.inputWeightTon, 3) + ' t · ' + r.barLabel + ' ' + r.unitWeight.toFixed(3) + 'kg/m') : '—';
+    $('#k-mat').textContent = nf(r.materialCost);
+    $('#k-mat-s').textContent = '단가 ' + nf(r.pricePerTon) + '원/ton';
+    $('#k-net').textContent = M.fmtDec(c.netVolume, 3);
+    $('#k-net-s').textContent = '타설 부위 ' + c.sections.filter(function (s) { return s.valid; }).length + '개';
+    $('#k-order').textContent = M.fmtDec(c.orderVolume, 3);
+    $('#k-order-s').textContent = '할증 ' + M.fmtDec(c.allowancePct, 1) + '% · 순 체적의 ' + M.fmtDec(1 + c.allowanceRate, 2) + '배';
+    $('#k-trucks').textContent = c.truckCount;
+    $('#k-trucks-s').textContent = c.truckCount > 0 ? (M.fmtDec(c.truckCapacity, 1) + 'm³ × ' + c.truckCount + '대 · 마지막 ' + M.fmtDec(c.lastTruckLoad, 3) + 'm³') : '—';
+    $('#k-total').textContent = nf(c.expected);
+    $('#k-total-s').textContent = '자재 ' + nf(c.materialCost) + ' + 펌프 ' + nf(c.pumpCost) + ' + 할증 ' + nf(c.timeSurcharge);
+    $('#kpi-loss').className = 'kpi' + (r.flags.lossWarn ? ' warn' : '');
+    $('#kpi-order').className = 'kpi' + (c.flags.allowanceHigh ? ' warn' : '');
+    $('#kpi-total').className = 'kpi ' + (v.level === 'bad' ? 'bad' : (v.level === 'warn' ? 'warn' : 'hl'));
+    $('#kpi-total').className = (v.level === 'bad' ? 'kpi bad' : (v.level === 'warn' ? 'kpi warn' : 'kpi hl'));
+
+    /* 철근 절단 요약 */
+    if (r.barCount > 0) {
+      $('#b-bars').textContent = r.barCount + '본 (' + r.method + ')';
+      $('#b-loss').textContent = M.pct(r.lossRate);
+      $('#b-weight').textContent = M.fmtDec(r.inputWeightKg, 1) + ' kg (' + M.fmtDec(r.inputWeightTon, 3) + ' t)';
+      $('#b-mat').textContent = nf(r.materialCost) + '원';
+      $('#b-algo').textContent = 'FFD ' + r.ffdBars + '본 · BFD ' + r.bfdBars + '본';
+      $('#b-len').textContent = nf(r.totalPieceMm) + ' / ' + nf(r.totalInputMm) + ' mm';
+      $('#b-note').textContent = r.barLabel + '(' + r.unitWeight.toFixed(3) + ' kg/m) · 정척 ' + M.fmt(r.stockLengthMm) + 'mm · 절단날 손실 ' + M.fmtDec(r.kerfMm, 1) + 'mm · ' + nf(r.pricePerTon) + '원/ton · 부재 ' + r.members.length + '종 ' + r.piecesCount + '개 · 총 손실 ' + nf(r.lossMm) + 'mm(자투리 ' + nf(r.leftoverTotalMm) + ' + 절단날 손실 ' + nf(r.kerfTotalMm) + ')' +
+        (r.rec.changeStock ? (' · 정척 ' + r.rec.recommendedLabel + ' 변경 시 ' + nf(r.rec.savingsWon) + '원(' + M.pct(r.rec.savingsPct) + ') 절감') : '');
+      $('#b-rule').innerHTML = '로스율 = (총 투입 ' + nf(r.totalInputMm) + 'mm − 총 부재 ' + nf(r.totalPieceMm) + 'mm) ÷ 총 투입 ' + nf(r.totalInputMm) + 'mm = <b>' + M.pct(r.lossRate) + '</b> · ' + (r.flags.lossWarn ? '권장 ' + M.pct(M.LOSS_WARN_RATE, 0) + ' 초과 — <b>로스율 높음</b>' : '권장 ' + M.pct(M.LOSS_WARN_RATE, 0) + ' 이하 — <b>양호</b>') + ' · 정척 비교 ' + r.comparison.map(function (x) { return x.label + ' ' + x.barCount + '본 ' + nf(x.materialCost) + '원'; }).join(' / ');
+    } else {
+      $('#b-bars').textContent = '—';
+      $('#b-loss').textContent = '—';
+      $('#b-weight').textContent = '—';
+      $('#b-mat').textContent = '—';
+      $('#b-algo').textContent = '—';
+      $('#b-len').textContent = '—';
+      $('#b-note').textContent = r.flags.hasImpossible ? ('절단 불가 부재 ' + r.flags.impossibleCount + '건 — 정척 ' + r.stockLabel + '(' + nf(r.stockLengthMm) + 'mm)를 늘리거나 부재를 분할하세요') : '부재 목록을 입력하면 절단 요약이 표시됩니다';
+      $('#b-rule').textContent = '부재 길이 + 절단날 손실 ≤ 정척 길이여야 절단 배치를 계산합니다';
+    }
+
+    renderBars(res);
+    renderComparison(res);
+    renderConcrete(res);
+    renderQuote(res);
+    renderFindings(res);
+  }
+
+  function renderBars(res) {
+    var r = res.rebar;
+    if (!r.bars.length) {
+      $('#barChart').innerHTML = '<div class="slot-empty">절단할 부재가 없습니다 — 부재 목록을 입력하세요</div>';
+      $('#barLegend').innerHTML = '';
+      $('#barNote').textContent = '부재를 입력하면 정척별 절단 배치를 막대로 표시합니다';
+      return;
+    }
+    var stock = r.stockLengthMm;
+    var colorOf = {}, order = [], counts = {};
+    r.members.forEach(function (m) {
+      if (!(m.name in colorOf)) { colorOf[m.name] = PALETTE[order.length % PALETTE.length]; order.push(m.name); }
+    });
+    r.bars.forEach(function (b) { b.items.forEach(function (it) { counts[it.name] = (counts[it.name] || 0) + 1; }); });
+    var html = r.bars.map(function (b) {
+      var segs = b.items.map(function (it) {
+        var w = it.lengthMm / stock * 100;
+        var col = colorOf[it.name] || '#5b6b7c';
+        return '<span class="seg" style="width:' + w.toFixed(3) + '%;background:' + col + '" title="' + esc(it.name + ' ' + nf(it.lengthMm) + 'mm') + '">' + (w >= 7 ? nf(it.lengthMm) : '') + '</span>';
+      }).join('');
+      var scrapPct = (b.leftoverMm + b.kerfMm) / stock * 100;
+      var scrapTitle = '자투리 ' + nf(b.leftoverMm) + 'mm + 절단날 손실 ' + nf(b.kerfMm) + 'mm';
+      segs += '<span class="seg scrap" style="width:' + Math.max(0, scrapPct).toFixed(3) + '%" title="' + esc(scrapTitle) + '">' + (scrapPct >= 7 ? ('자투리 ' + nf(b.leftoverMm)) : '') + '</span>';
+      var meta = b.items.map(function (it) { return esc(it.name) + ' ' + nf(it.lengthMm); }).join(' · ') + ' · 자투리 ' + nf(b.leftoverMm) + 'mm';
+      return '<div class="cut-row" data-bar-no="' + b.no + '">' +
+        '<div class="cut-head"><b>정척 ' + b.no + ' / ' + r.barCount + '</b><span>' + nf(stock) + 'mm · 사용율 ' + M.pct(b.usedPct) + ' · 남은 자투리 ' + nf(b.leftoverMm) + 'mm (절단날 손실 ' + nf(b.kerfMm) + 'mm)</span></div>' +
+        '<div class="cut-bar" role="img" aria-label="정척 ' + b.no + '번 배치: ' + esc(meta) + '">' + segs + '</div>' +
+        '<div class="cut-meta">' + meta + '</div>' +
+        '</div>';
+    }).join('');
+    $('#barChart').innerHTML = html;
+    $('#barLegend').innerHTML = order.map(function (nm) {
+      return '<span class="lg"><i style="background:' + colorOf[nm] + '"></i>' + esc(nm) + ' <b>' + (counts[nm] || 0) + '개</b></span>';
+    }).join('') + '<span class="lg"><i class="scrap"></i>자투리 + 절단날 손실</span>';
+    $('#barNote').textContent = '막대 너비는 정척 ' + nf(stock) + 'mm 대비 조각 길이 비율입니다 · 조각마다 절단날 손실 ' + M.fmtDec(r.kerfMm, 1) + 'mm를 더해 배치하고 남는 부분은 자투리로 표시합니다 · ' + r.method + ' 채택 (FFD ' + r.ffdBars + '본 / BFD ' + r.bfdBars + '본) · 각 막대의 합은 정척 100%입니다';
+  }
+
+  function renderComparison(res) {
+    var r = res.rebar;
+    if (!r.comparison.length) {
+      $('#cmpBody').innerHTML = '<tr><td colspan="7" class="dim">부재를 입력하면 8m·10m·12m 정척을 비교합니다</td></tr>';
+      $('#cmpNote').textContent = '';
+      return;
+    }
+    $('#cmpBody').innerHTML = r.comparison.map(function (x) {
+      var marks = '';
+      if (x.isCheapest) marks += ' <span class="chip ok">추천</span>';
+      if (x.isCurrent) marks += ' <span class="chip mut">현재</span>';
+      return '<tr' + (x.isCurrent ? ' class="totalrow"' : '') + '>' +
+        '<td><b>' + esc(x.label) + '</b> <span class="dim">(' + nf(x.stockLengthMm) + 'mm)</span></td>' +
+        '<td>' + x.barCount + '본</td>' +
+        '<td>' + nf(x.totalInputMm) + ' mm</td>' +
+        '<td>' + M.pct(x.lossRate) + '</td>' +
+        '<td>' + M.fmtDec(x.inputWeightKg, 1) + ' kg</td>' +
+        '<td><b>' + nf(x.materialCost) + '</b> 원</td>' +
+        '<td>FFD ' + x.ffdBars + ' · BFD ' + x.bfdBars + marks + '</td>' +
+        '</tr>';
+    }).join('');
+    if (r.rec.changeStock) {
+      var best = r.cheapest;
+      var cur = null;
+      r.comparison.forEach(function (x) { if (x.isCurrent) cur = x; });
+      $('#cmpNote').innerHTML = '추천 정척 <b>' + esc(r.rec.recommendedLabel) + '</b> — ' + (cur ? esc(cur.label) + ' ' + cur.barCount + '본 ' + nf(cur.materialCost) + '원(로스 ' + M.pct(cur.lossRate) + ') → ' : '') +
+        esc(best.label) + ' ' + best.barCount + '본 ' + nf(best.materialCost) + '원(로스 ' + M.pct(best.lossRate) + ') · <b>' + nf(r.rec.savingsWon) + '원(' + M.pct(r.rec.savingsPct) + ') 절감</b> · ' + nf(r.pricePerTon) + '원/ton 기준';
+    } else {
+      $('#cmpNote').innerHTML = '현재 정척 <b>' + esc(r.stockLabel) + '</b>가 비교 ' + r.comparison.length + '종 중 가장 저렴합니다 · ' + nf(r.pricePerTon) + '원/ton 기준 · 정척을 바꾸면 절단 배치가 다시 계산됩니다';
+    }
+  }
+
+  function renderConcrete(res) {
+    var c = res.concrete;
+    var secRows = c.sections.map(function (s) {
+      return '<tr' + (s.valid ? '' : ' class="warnrow"') + '>' +
+        '<td><b>' + esc(s.name) + '</b></td>' +
+        '<td>' + M.fmtDec(s.w, 2) + ' × ' + M.fmtDec(s.l, 2) + ' × ' + M.fmtDec(s.h, 2) + ' m</td>' +
+        '<td>' + nf(s.count) + '개</td>' +
+        '<td>' + (s.valid ? '<b>' + M.fmtDec(s.volumeR, 3) + '</b>' : '<span class="chip warn">입력 확인</span>') + '</td>' +
+        '</tr>';
+    }).join('');
+    if (!c.sections.length) secRows = '<tr><td colspan="4" class="dim">타설 부위가 없습니다 — 타설 부위를 추가하세요</td></tr>';
+    else secRows += '<tr class="totalrow"><td><b>합계 — 순 체적</b></td><td>할증 ' + M.fmtDec(c.allowancePct, 1) + '% 반영 → 발주 ' + M.fmtDec(c.orderVolume, 3) + 'm³</td><td>—</td><td><b>' + M.fmtDec(c.netVolume, 3) + '</b> m³</td></tr>';
+    $('#secBody').innerHTML = secRows;
+
+    var costRows = [
+      ['레미콘 자재비 — ' + c.mixLabel, c.materialCost, '발주 ' + M.fmtDec(c.orderVolume, 3) + 'm³ × ' + nf(c.unitPrice) + '원/m³' + (c.flags.unitHigh ? ' · 참고단가 ' + nf(c.refPrice) + '원 대비 ' + M.signed(c.unitPrice - c.refPrice) + '원(' + M.pct((c.unitPrice - c.refPrice) / c.refPrice) + ')' : '')],
+      ['펌프카', c.pumpCost, '1대·1회 기준 입력값(참고 450,000원)'],
+      ['야간·주말 할증', c.timeSurcharge, c.timeRate > 0
+        ? ((c.night ? '야간 +' + M.pct(M.TIME_SURCHARGE.night, 0) : '') + (c.weekend ? (c.night ? ' · ' : '') + '주말·공휴일 +' + M.pct(M.TIME_SURCHARGE.weekend, 0) : '') + ' = 자재비의 +' + M.pct(c.timeRate, 0))
+        : '적용 없음 (평일 주간)'],
+      ['= 총 예상 원가', c.expected, '순 체적 ' + M.fmtDec(c.netVolume, 3) + 'm³ → 할증 ' + M.fmtDec(c.allowancePct, 1) + '% → 발주 ' + M.fmtDec(c.orderVolume, 3) + 'm³ · 믹서트럭 ' + c.truckCount + '대']
+    ];
+    $('#costBody').innerHTML = costRows.map(function (r2) {
+      var isTotal = r2[0].indexOf('=') === 0;
+      return '<tr' + (isTotal ? ' class="totalrow"' : '') + '>' +
+        '<td>' + esc(r2[0]) + '</td>' +
+        '<td><b>' + nf(r2[1]) + '</b>원</td>' +
+        '<td class="dim" style="white-space:normal;font-size:11px">' + esc(r2[2]) + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#concSum').innerHTML = '순 체적 <b>' + M.fmtDec(c.netVolume, 3) + '</b>m³ × (1 + 할증 <b>' + M.fmtDec(c.allowancePct, 1) + '%</b>) = 발주 <b>' + M.fmtDec(c.orderVolume, 3) + '</b>m³ · 믹서트럭 <b>' + c.truckCount + '</b>대(' + M.fmtDec(c.truckCapacity, 1) + 'm³' + (c.truckCount > 0 ? ' · 마지막 차량 ' + M.fmtDec(c.lastTruckLoad, 3) + 'm³' : '') + ') · 자재비 <b>' + nf(c.materialCost) + '</b>원 + 펌프카 <b>' + nf(c.pumpCost) + '</b>원 + 할증 <b>' + nf(c.timeSurcharge) + '</b>원 = <b>' + nf(c.expected) + '</b>원';
+  }
+
+  function renderQuote(res) {
+    var c = res.concrete, q = c.quote;
+    var scaleMax = Math.max(q.range.warnHigh * 1.25, (q.entered ? q.amount : 0) * 1.08, q.range.high * 1.1, 1);
+    var pLowStart = Math.max(0, q.range.low * 0.7) / scaleMax * 100;
+    var pLowEnd = q.range.low / scaleMax * 100;
+    var pHighEnd = q.range.high / scaleMax * 100;
+    var pWarnEnd = q.range.warnHigh / scaleMax * 100;
+    $('#qzLow').style.left = '0%';
+    $('#qzLow').style.width = pLowStart.toFixed(2) + '%';
+    $('#qzOk').style.left = pLowStart.toFixed(2) + '%';
+    $('#qzOk').style.width = Math.max(0, pHighEnd - pLowStart).toFixed(2) + '%';
+    $('#qzWarn').style.left = pHighEnd.toFixed(2) + '%';
+    $('#qzWarn').style.width = Math.max(0, pWarnEnd - pHighEnd).toFixed(2) + '%';
+    $('#qzBad').style.left = pWarnEnd.toFixed(2) + '%';
+    $('#qzBad').style.width = Math.max(0, 100 - pWarnEnd).toFixed(2) + '%';
+    var mk = $('#qmark');
+    if (q.entered) {
+      mk.className = 'qmark on';
+      mk.style.left = Math.max(0, Math.min(100, q.amount / scaleMax * 100)).toFixed(2) + '%';
+    } else {
+      mk.className = 'qmark';
+      mk.style.left = '0%';
+    }
+    $('#qLowLbl').textContent = nf(q.range.low) + '원';
+    $('#qHighLbl').textContent = nf(q.range.high) + '원';
+    $('#qWarnLbl').textContent = nf(q.range.warnHigh) + '원';
+
+    var chipCls = q.level === 'ok' ? 'ok' : (q.level === 'warn' ? 'warn' : (q.level === 'bad' ? 'bad' : 'mut'));
+    var rows = [
+      ['예상 원가 (자재+펌프+할증)', c.expected, '순 체적 ' + M.fmtDec(c.netVolume, 3) + 'm³ → 발주 ' + M.fmtDec(c.orderVolume, 3) + 'm³ · 레미콘 자재비 ' + nf(c.materialCost) + ' + 펌프카 ' + nf(c.pumpCost) + ' + 할증 ' + nf(c.timeSurcharge), ''],
+      ['적정 하한 (−5%)', q.range.low, '이 금액 이상이면 적정 범위', ''],
+      ['적정 상한 (+8%)', q.range.high, '이 금액을 넘으면 추가금 협의 필요', ''],
+      ['과다청구 기준 (+15%)', q.range.warnHigh, '이 금액을 넘으면 과다청구 의심', ''],
+      ['업체 견적', q.entered ? q.amount : 0, q.entered ? ('<span class="chip ' + chipCls + '">' + esc(q.label) + '</span> ' + esc(q.title)) : '<span class="chip mut">견적 미입력</span> 견적서 청구 금액을 넣으면 판정합니다', q.entered ? q.level : 'none'],
+      ['예상 원가 대비 차이', q.entered ? q.diff : 0, q.entered ? (M.signed(q.diff) + '원 (' + M.pct(q.diffPct) + ') · 상한 대비 ' + M.signed(q.amount - q.range.high) + '원') : '—', q.entered ? (q.diff > 0 ? 'pos' : 'neg') : 'none']
+    ];
+    $('#quoteBody').innerHTML = rows.map(function (r2) {
+      var isNone = r2[3] === 'none';
+      var valTxt = (isNone && !q.entered) ? '<span class="dim">—</span>' : ('<b>' + nf(r2[1]) + '</b>원');
+      if (r2[0] === '예상 원가 대비 차이' && q.entered) {
+        valTxt = '<b class="' + (q.diff > 0 ? 'pos' : (q.diff < 0 ? 'neg' : '')) + '">' + M.signed(q.diff) + '</b>원';
+      }
+      return '<tr' + (r2[0] === '업체 견적' ? ' class="totalrow"' : '') + '>' +
+        '<td>' + esc(r2[0]) + '</td>' +
+        '<td>' + valTxt + '</td>' +
+        '<td class="dim" style="white-space:normal;font-size:11px">' + r2[2] + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#quoteNote').innerHTML = q.entered
+      ? ('예상 원가 <b>' + nf(c.expected) + '</b>원 대비 업체 견적 <b>' + nf(q.amount) + '</b>원 = <b>' + M.signed(q.diff) + '</b>원 (' + M.pct(q.diffPct) + ') · 판정 <b>' + esc(q.label) + '</b> — ' + esc(q.title))
+      : ('업체 견적 금액을 입력하면 예상 원가 기준 적정 범위(' + nf(q.range.low) + '~' + nf(q.range.high) + '원)와 비교해 적정·주의·과다청구 의심을 판정합니다');
+  }
+
+  function renderFindings(res) {
+    var rank = { bad: 0, warn: 1, ok: 2, info: 3 };
+    var list = res.findings.map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) {
+      return (rank[a.f.level] - rank[b.f.level]) || (a.i - b.i);
+    }).map(function (x) { return x.f; });
+    var nonOk = 0, okN = 0, hiddenN = 0;
+    $('#finds').innerHTML = list.map(function (f) {
+      var hide = false;
+      if (f.level !== 'ok') { nonOk++; if (nonOk > 4) { hide = true; hiddenN++; } }
+      else { okN++; if (okN > 2) { hide = true; hiddenN++; } }
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amountText ? '<span class="amt">' + esc(f.amountText) + '</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 지적 상위 4건·양호 신호 2건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 조건이 없습니다 — "현재 조건 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · 정척 ' + esc(s.bars) + '본 · 로스 ' + esc(s.lossPct) + ' · 예상 ' + nf(s.expected) + '원 · ' + esc(s.verdict) + '</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var preset = inp.preset ? M.presetById(inp.preset) : null;
+    var now = new Date();
+    var label = preset ? preset.label : '직접 입력';
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      bars: res.rebar.barCount, lossPct: M.pct(res.rebar.lossRate, 1), expected: res.concrete.expected,
+      verdict: res.verdict.label, input: inp
+    });
+    if (S.slots.length > 8) S.slots = S.slots.slice(0, 8);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 조건을 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  $('#addMember').addEventListener('click', function () {
+    var host = $('#memberBody');
+    var ph = host.querySelector('.row-empty');
+    if (ph) ph.remove();
+    host.insertAdjacentHTML('beforeend', memberRowHtml({ name: '', lengthMm: 0, qty: 0 }));
+    render();
+    var rows = host.querySelectorAll('.mem-row');
+    var last = rows[rows.length - 1];
+    if (last) last.querySelector('[data-f=name]').focus();
+  });
+  $('#addSection').addEventListener('click', function () {
+    var host = $('#sectionBody');
+    var ph = host.querySelector('.row-empty');
+    if (ph) ph.remove();
+    host.insertAdjacentHTML('beforeend', sectionRowHtml({ name: '', w: 0, l: 0, h: 0, count: 0 }));
+    render();
+    var rows = host.querySelectorAll('.sec-row');
+    var last = rows[rows.length - 1];
+    if (last) last.querySelector('[data-f=name]').focus();
+  });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-del]') : null;
+    if (!btn) return;
+    var row = btn.closest('.mem-row, .sec-row');
+    if (!row) return;
+    row.remove();
+    render();
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'slab-ok');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 조건</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 조건을 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 조건을 삭제했습니다');
+    }
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.res), '견적 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('rebarcut-calc_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.type === 'file') return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    if (t.id === 'in-stockMode') {
+      var custom = t.value === 'custom';
+      var inp = $('#in-stockCustom');
+      inp.disabled = !custom;
+      if (custom && inp.value === '') inp.value = 8000;
+    }
+    if (t.id === 'in-mix') {
+      var mix = M.MIX_MAP[t.value];
+      if (mix && t.value !== 'custom') $('#in-unitPrice').value = mix.price;
+    }
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  loadSlots();
+  renderSlots();
+  fillPresets();
+  applyPreset('slab-ok');
+})();
+</script>
+</body>
+</html>
