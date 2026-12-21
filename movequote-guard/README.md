@@ -45,7 +45,7 @@ python3 -m http.server 8080
 ```bash
 python3 test/run_tests.py              # QuickJS로 engine.js + test/engine.test.js 실행 (396개)
 python3 test/run_tests.py --playwright # 같은 테스트를 Chromium에서
-LD_LIBRARY_PATH=/workspace/.tmp-libs/root/usr/lib/x86_64-linux-gnu python3 test/e2e.py  # E2E 254개
+LD_LIBRARY_PATH=/workspace/.tmp-libs/root/usr/lib/x86_64-linux-gnu python3 test/e2e.py  # E2E 257개 (라이브 주소는 MQG_BASE를 주면 256개)
 ```
 
 `test/e2e.py`는 Playwright(Chromium)가 필요하다. 라이브 주소를 검사할 때는 `MQG_BASE=https://.../movequote-guard`를 준다
@@ -57,7 +57,7 @@ index.html            화면·판정표·견적 비교 바·체크리스트·특
 engine.js             품목 CBM·차량 판정·층수별 단가·거리/날짜 할증·특수품목·판정·CSV (UMD, 브라우저/QuickJS 공용)
 test/engine.test.js   단위 테스트 396개
 test/run_tests.py     QuickJS/Playwright 테스트 러너
-test/e2e.py           브라우저 E2E 254개
+test/e2e.py           브라우저 E2E 257개
 screenshots/          데스크톱 프리셋 3종·인쇄 화면과 PDF 1장·모바일 390px
 ```
 
