@@ -48,6 +48,13 @@ def wait_server():
     return False
 
 
+def http_status(url):
+    try:
+        return urllib.request.urlopen(url, timeout=15).status
+    except Exception:
+        return 0
+
+
 srv = None
 if not os.environ.get("MQG_BASE"):
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT,
@@ -68,6 +75,13 @@ try:
         page.goto(BASE + "/", wait_until="load")
         page.wait_for_selector("#vbadgeText")
         page.wait_for_timeout(300)
+
+        # 0. HTTP 200 · 1920px 가로 스크롤 없음
+        ok("HTTP 200 인덱스", http_status(BASE + "/") == 200, http_status(BASE + "/"))
+        ok("HTTP 200 엔진", http_status(BASE + "/engine.js") == 200, http_status(BASE + "/engine.js"))
+        ok("데스크톱 1920px 가로 스크롤 없음",
+           page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
+           page.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth"))
 
         # 1. 초기 상태 — 프리셋 1 원룸 1톤 자취이사
         ok("초기 판정 적정", page.inner_text("#vbadgeText").strip() == "적정", page.inner_text("#vbadgeText"))
