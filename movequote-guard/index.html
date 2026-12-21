@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoveQuote Guard — 이삿짐 CBM·사다리차 층수·추가금 방어 견적기</title>
+<meta name="description" content="가구·가전·박스 품목을 체크하면 표준 CBM으로 총 부피와 권장 차량(1톤·2.5톤·5톤), 적재율을 계산하고, 출발지·도착지의 사다리차 층수별 단가·엘리베이터 양중비·계단 할증, 이동 거리 할증, 손없는날·주말·월말 할증, 특수품목 추가금까지 더해 표준 견적 범위를 뽑습니다. 업체 견적서 금액을 넣으면 적정·주의·과다청구 의심을 판정하고 현장 바가지 방어 체크리스트와 계약서 특약 문구를 복사해 줍니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#151a20; --ink2:#33414f; --mut:#6b7a88; --line:#dde2e6; --line2:#eef1f3;
+  --paper:#f4f2ee; --white:#fff;
+  --navy:#0f151d; --navy2:#19222d;
+  --accent:#1c4f8b; --accent2:#123a6a; --accent-soft:#eaf1f9; --accent-bright:#7fb6ff;
+  --brass:#9a6a24; --brass-soft:#fbf3e4;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(15,21,29,.08); --shadow-sm:0 2px 10px rgba(15,21,29,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2cdd6;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#3d7cc9,#123a6a);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(28,79,139,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8b9aa6;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#b9d3f5;background:rgba(28,79,139,.28);border:1px solid rgba(80,140,220,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#7fb6ff;box-shadow:0 0 0 3px rgba(127,182,255,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#10161f;background:#dfb877;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#141c25 60%,#1c2732 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(28,79,139,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#b9d3f5;border:1px solid rgba(185,211,245,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(127,182,255,.16)}
+.hero p{margin:0;color:#9aa9b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero-side span{font-size:11.5px;color:#8794a1;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#b9d3f5;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b8cbe4;background:#f6f9fd}
+.pill.on{background:var(--accent-soft);border-color:#a9c4e6;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f7f4;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+ .row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #c3d8f0;outline-offset:1px;border-color:#8fb4dc}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236b7a88' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink2);min-height:32px;cursor:pointer;white-space:nowrap}
+.chk input{width:19px;height:19px;min-height:0;margin:0;accent-color:var(--accent);flex:none}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:6px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#f3f7fc;border:1px solid #dce8f5;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f6f9fd;border-color:#b8cbe4}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.btn-sm{padding:8px 11px;min-height:38px;font-size:12px}
+
+/* right & tenant rows */
+.right-row{display:grid;grid-template-columns:150px 130px 142px 34px;grid-template-areas:"rtype rdate ramount rdel" "rowner rowner rchk rchk" "rsum rsum rsum rsum";gap:6px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line2)}
+.right-row:first-child{padding-top:2px}
+.ten-row{display:grid;grid-template-columns:minmax(0,1.25fr) 124px 128px 34px;grid-template-areas:"tname tdep tmove tdel" "tconf tconf tchk tchk" "tsum tsum tsum tsum";gap:6px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line2)}
+.ten-row:first-child{padding-top:2px}
+.r-type{grid-area:rtype}.r-date{grid-area:rdate}.r-amount{grid-area:ramount}.r-owner{grid-area:rowner}.r-chk{grid-area:rchk}.r-del{grid-area:rdel}.r-sum{grid-area:rsum}
+.t-name{grid-area:tname}.t-dep{grid-area:tdep}.t-move{grid-area:tmove}.t-conf{grid-area:tconf}.t-chk{grid-area:tchk}.t-del{grid-area:tdel}.t-sum{grid-area:tsum}
+.right-row input,.right-row select,.ten-row input,.ten-row select{min-height:38px;padding:6px 7px;font-size:13.5px}
+.right-row select,.ten-row select{padding-right:20px}
+.tdel{border:1px solid var(--line);background:#fff;border-radius:7px;width:34px;min-height:38px;height:100%;color:var(--mut);font-size:14px;display:grid;place-items:center;padding:0;align-self:stretch}
+.tdel:hover{color:var(--bad);border-color:#e9bdb9}
+.r-sum,.t-sum{display:flex;justify-content:flex-start}
+.row-add{margin-top:4px;border:1px dashed #a9c4e6;background:#f6f9fd;color:var(--accent2);border-radius:9px;padding:9px 11px;font-size:12px;font-weight:700;width:100%;min-height:40px}
+.row-add:hover{background:var(--accent-soft)}
+.row-head{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:16px;flex:none;text-align:right}
+.vstat div b{font-size:15px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#f4f8fd,#e9f1fa);border-color:#c3d8f0}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfcfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfcfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:110px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f7f9fc;font-weight:800;border-top:1px solid var(--line)}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+.pos{color:var(--bad)}
+.neg{color:var(--ok)}
+.dim{color:var(--mut)}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.checkline .good{color:var(--ok);font-weight:800}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--bad)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+
+/* checklist */
+.cl-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cl-list li.cl-head{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--mut);padding:5px 0 0}
+.cl-list li.cl-head:first-child{padding-top:0}
+.cl-list li.cl-item{display:grid;grid-template-columns:13px minmax(0,1fr);gap:8px;align-items:start;padding:7px 9px;border:1px solid var(--line2);border-radius:9px;background:#fbfcfc}
+.cl-box{width:11px;height:11px;border:1.6px solid #9aacba;border-radius:3px;margin-top:4px;display:block}
+.cl-list li.cl-item p{margin:0;font-size:12px;line-height:1.5;color:var(--ink2)}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0f151d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+.filebox{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0f151d;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(15,21,29,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#8794a1;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2cdd6;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#dfb877;color:#10161f}
+.cta-bar a.main:hover{background:#e8c78d}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.93}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.checkline.print-hide,.print-hide-print{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #0f151d}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{gap:3px;margin-bottom:4px}
+  .basis-cell{padding:3px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.6px}
+  th,td{padding:0.8px 3px}
+  .cost-table{width:auto;min-width:52%}
+  .cost-table th:nth-child(3),.cost-table td:nth-child(3){display:none}
+  .cost-table td:first-child,.cost-table th:first-child{width:150px}
+  .cost-table td,.cost-table th{padding:0 14px 0 3px;font-size:6.9px;line-height:1.08}
+  th{font-size:7px}
+  td .note{display:none}
+  #tenantBody .note{display:block;font-size:6.4px;white-space:normal;line-height:1.2;margin-top:0}
+  .chip{font-size:7.4px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px}
+  .finds li .amt{font-size:7.8px}
+  .cl-list{display:block;column-count:2;column-gap:9px}
+  .cl-list li.cl-head{font-size:7.6px;padding:2px 0 0;break-after:avoid}
+  .cl-list li.cl-head:first-child{padding-top:0}
+  .cl-list li.cl-item{display:grid;padding:0.5px 4px;grid-template-columns:7px minmax(0,1fr);gap:3px;border-radius:4px;margin-bottom:0.5px;break-inside:avoid}
+  .cl-box{width:5.5px;height:5.5px;margin-top:1.3px;border-width:1px}
+  .cl-list li.cl-item p{font-size:6.7px;line-height:1.19}
+  .sub{font-size:7.6px;margin-top:2px}
+  .checkline{font-size:7.8px;margin-top:3px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#6b7a88}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .right-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"rtype rtype rdel" "rdate ramount rdel" "rowner rowner rowner" "rchk rchk rchk" "rsum rsum rsum";gap:5px}
+  .ten-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"tname tname tdel" "tdep tmove tdel" "tconf tconf tconf" "tchk tchk tchk" "tsum tsum tsum";gap:5px}
+  .right-row input,.right-row select,.ten-row input:not([type=checkbox]),.ten-row select{min-height:46px;font-size:16px}
+  .tdel{width:44px;min-height:44px}
+  .row-add{min-height:46px}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px}
+  .chk{min-height:44px}
+  .chk input{width:22px;height:22px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+}
+
+/* ── MoveQuote Guard 추가 ── */
+.verdict.none .vbadge{background:linear-gradient(150deg,#8794a1,#4b5560)}
+.verdict.none b{color:var(--ink2)}
+.cat-head{margin:10px 0 5px;font-size:11px;font-weight:800;letter-spacing:.03em;color:var(--mut)}
+.cat-head:first-child{margin-top:4px}
+.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+.item-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;border:1px solid var(--line2);border-radius:9px;background:#fbfcfc;min-width:0}
+.item-row.on{background:var(--accent-soft);border-color:#b9d0ea}
+.item-chk{flex:1 1 auto;min-width:0;min-height:34px;gap:6px;white-space:normal}
+.item-chk span.iname{font-size:11.5px;line-height:1.3;font-weight:600;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.item-chk em{display:block;font-style:normal;font-size:10px;color:var(--mut);font-weight:600}
+.item-chk input{width:17px;height:17px}
+.qty{display:flex;align-items:center;gap:2px;flex:none}
+.qbtn{width:30px;height:32px;min-height:32px;border:1px solid var(--line);background:#fff;border-radius:7px;font-size:15px;font-weight:800;color:var(--ink2);display:grid;place-items:center;padding:0}
+.qbtn:hover{background:#f1f6fc;border-color:#b8cbe4}
+.qty input{width:42px;height:32px;min-height:32px;padding:2px 4px;font-size:13px;text-align:center;border:1px solid var(--line);border-radius:7px}
+.cat-sum{font-size:11.5px;color:var(--mut);font-weight:700;white-space:nowrap}
+.cat-sum b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.spec-grid{display:grid;grid-template-columns:1fr;gap:2px}
+.sp-chk{white-space:normal;align-items:flex-start}
+.sp-chk em{font-style:normal;color:var(--accent2);font-weight:800;font-size:11px}
+.clause{white-space:pre-wrap;word-break:keep-all;font-family:inherit;font-size:12px;line-height:1.55;background:#fbfcfc;border:1px solid var(--line2);border-radius:10px;padding:11px 12px;margin:0;color:var(--ink2);overflow-wrap:anywhere}
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+.qbar{position:relative;height:14px;border-radius:999px;background:#eef2f4;overflow:hidden;margin:2px 0 5px}
+.qz{position:absolute;top:0;bottom:0}
+.qz.ok{background:#bfe6d6}.qz.warn{background:#f6dfae}.qz.bad{background:#f3c3bd}
+.qmark{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:#0f151d;display:none}
+.qmark.on{display:block}
+.qbar-legend{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--mut);margin-bottom:8px}
+.qbar-legend b{color:var(--ink2);font-variant-numeric:tabular-nums}
+@media print{
+  .qbar,.qbar-legend{display:none!important}
+  .clause{font-size:6.6px;line-height:1.3;padding:2px 5px;border-radius:4px}
+}
+@media(max-width:560px){
+  .item-grid{grid-template-columns:1fr}
+  .item-chk{min-height:44px}
+  .qbtn{width:44px;height:44px;min-height:44px;font-size:18px}
+  .qty input{width:50px;height:44px;min-height:44px;font-size:16px}
+  .slot-btn{min-height:44px}
+  .qbar-legend{font-size:10px}
+  .clause{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3.5 3.5V16H13z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>
+      <span><b>MoveQuote Guard</b><span class="brandsub">이삿짐 CBM·사다리차 층수·추가금 방어 견적기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">이사화물 표준약관 제8조 · 손없는날 음력 9·0일 · 표준 톤수·사다리차 단가</span>
+      <h1>짐 목록·층수만 넣으면<br><em>CBM 톤수·사다리차·추가금</em> 3초 방어</h1>
+      <p>가구·가전·박스 품목을 체크하면 표준 CBM으로 권장 차량(1톤·1톤×2·2.5톤·5톤·5톤+1톤)과 적재율을 계산하고, 출발지·도착지의 사다리차·엘리베이터·계단 층수 요금, 이동 거리 할증, 손없는날·주말·월말 할증, 특수품목 추가금까지 더해 표준 견적 범위를 뽑습니다. 업체 견적서 금액을 넣으면 적정·주의·과다청구 의심을 판정하고 현장 바가지 방어 체크리스트와 계약서 특약 문구를 복사해 줍니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-cbm">0<i>CBM</i></b><span>총 짐 부피</span></div>
+      <div><b id="h-truck">—</b><span>권장 차량</span></div>
+      <div><b id="h-est">0<i>원</i></b><span>표준 견적</span></div>
+      <div><b id="h-level">—</b><span>견적 판정</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>이사 조건 · 업체 견적</h2>
+          <span class="hint">이사 형태·날짜·거리가<br>표준 견적을 가릅니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋을 고르면 짐 목록·작업 조건·업체 견적이 한 번에 채워집니다</p>
+          <div class="row2">
+            <label class="field"><span>이사 형태</span><select id="in-moveType" aria-label="이사 형태"></select></label>
+            <label class="field"><span>이사 날짜</span><input type="date" id="in-date" aria-label="이사 날짜"></label>
+          </div>
+          <div class="checks" style="margin-top:8px">
+            <label class="chk"><input type="checkbox" id="in-sonlessManual">손없는 날 직접 지정</label>
+          </div>
+          <div class="derived">
+            <span id="dateDerived">날짜를 넣으면 손없는날·주말·월말 할증을 자동 판정합니다</span>
+            <span>날짜 할증 <b id="dateDerivedVal">0원</b></span>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>이동 거리 (km)</span><input type="number" id="in-distance" min="0" max="999" step="1" inputmode="numeric" aria-label="이동 거리 km"></label>
+            <label class="field"><span>업체 견적서 금액 (원)</span><input type="number" id="in-quote" min="0" step="10000" inputmode="numeric" placeholder="미입력 시 견적 비교 전" aria-label="업체 견적서 금액"></label>
+          </div>
+          <p class="sub">기본 운임은 <b>10km 이내 · 1층→1층 · 평일</b> 기준입니다. 10km 초과는 1km당 할증(1톤 3,000 · 2.5톤 4,000 · 5톤 5,000원), 손없는날 +20%·주말 +10%·월말(25일 이후) +5%가 기본 운임과 거리 할증에 붙습니다. 업체 견적서 금액을 넣으면 표준 범위(−10%~+15%)와 비교해 적정·주의·과다청구 의심을 판정합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>짐 목록 · 표준 CBM</h2>
+          <span class="hint">체크하고 수량을 조절하면<br>총 CBM·차량이 바뀝니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="derived" style="margin-top:0">
+            <span id="cbmDerived">총 짐 부피 — 품목을 체크하세요</span>
+            <span>총 CBM <b id="cbmTotal">0</b></span>
+          </div>
+          <div id="itemList"></div>
+          <div class="checks" style="margin-top:7px">
+            <span class="cat-sum">침실·거실 <b id="cat-furn">0</b> CBM</span>
+            <span class="cat-sum">가전 <b id="cat-appl">0</b> CBM</span>
+            <span class="cat-sum">박스·생활 <b id="cat-box">0</b> CBM</span>
+          </div>
+          <p class="sub">표준 사이즈 기준 CBM입니다(양문형 냉장고 1.5 · 퀸 침대 2.2 · 이사 박스 0.165 · 옷걸이 박스 0.2). 실측과 ±10% 차이가 있을 수 있고, 포장재 여유분을 반영한 1톤 6 · 1톤×2 12 · 2.5톤 14 · 5톤 27 · 5톤+1톤 33 CBM을 기준으로 차량을 고릅니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>출발지 · 도착지 작업 조건</h2>
+          <span class="hint">1층은 비용 없음<br>사다리차는 각 1회 기준</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>출발지 작업 방식</span><select id="in-originMethod" aria-label="출발지 작업 방식"></select></label>
+            <label class="field"><span>출발지 층수 (1~60)</span><input type="number" id="in-originFloor" min="1" max="60" step="1" inputmode="numeric" aria-label="출발지 층수"></label>
+          </div>
+          <div class="derived">
+            <span id="originDerived">출발지 조건</span>
+            <span>출발지 <b id="originFee">0원</b></span>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>도착지 작업 방식</span><select id="in-destMethod" aria-label="도착지 작업 방식"></select></label>
+            <label class="field"><span>도착지 층수 (1~60)</span><input type="number" id="in-destFloor" min="1" max="60" step="1" inputmode="numeric" aria-label="도착지 층수"></label>
+          </div>
+          <div class="derived">
+            <span id="destDerived">도착지 조건</span>
+            <span>도착지 <b id="destFee">0원</b></span>
+          </div>
+          <p class="sub"><b>사다리차</b>는 5톤 기준 1회 표준단가(2~5층 150,000원 → 24층 400,000원, 25층 500,000원·26층 600,000원·27층 이상 협의)이고, <b>엘리베이터</b>는 관리사무소 사용료 + 6층 이상 고층 양중비, <b>계단</b>은 2층부터 1개 층당 30,000원입니다. 5층 이상 계단 작업은 사다리차·엘리베이터를 권장합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">4</span>특수품목 추가금</h2>
+          <span class="hint">해당 품목만 체크하면<br>표준 추가금이 붙습니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="spec-grid" id="specials"></div>
+          <div class="derived">
+            <span>특수품목 추가금 합계</span>
+            <span><b id="specTotal">0원</b></span>
+          </div>
+          <p class="sub">대형 냉장고는 1,000L 이상 4도어급 운반 인력·장비 기준입니다. 피아노·안마의자는 엘리베이터 반입이 안 되면 사다리차·전문 인력이 추가될 수 있고, 벽걸이 TV는 설치기사 출장비·브라켓이 별도일 수 있습니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">견적 미입력</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-est">0</b><span>표준 견적</span></div>
+          <div><b id="v-quote">0</b><span>업체 견적</span></div>
+          <div><b id="v-diff">0</b><span>차이</span></div>
+        </div>
+      </div>
+
+      <div class="print-head">
+        <h1>이사 견적 방어 리포트 — <span id="p-title">—</span></h1>
+        <p>판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi" id="kpi-cbm"><span>총 CBM (짐 부피)</span><b><span id="k-cbm">0</span><i>CBM</i></b><em id="k-cbm-s">—</em></div>
+        <div class="kpi" id="kpi-load"><span>적재율</span><b><span id="k-load">0</span><i>%</i></b><em id="k-load-s">—</em></div>
+        <div class="kpi" id="kpi-truck"><span>권장 차량</span><b><span id="k-truck">—</span></b><em id="k-truck-s">—</em></div>
+        <div class="kpi hl" id="kpi-total"><span>표준 견적 (권장가)</span><b><span id="k-total">0</span><i>원</i></b><em id="k-total-s">—</em></div>
+        <div class="kpi" id="kpi-low"><span>적정 하한 (−10%)</span><b><span id="k-low">0</span><i>원</i></b><em id="k-low-s">—</em></div>
+        <div class="kpi" id="kpi-high"><span>적정 상한 (+15%)</span><b><span id="k-high">0</span><i>원</i></b><em id="k-high-s">—</em></div>
+        <div class="kpi" id="kpi-quote"><span>업체 견적</span><b><span id="k-quote">0</span><i>원</i></b><em id="k-quote-s">—</em></div>
+        <div class="kpi" id="kpi-diff"><span>표준 대비 차이</span><b><span id="k-diff">0</span><i>원</i></b><em id="k-diff-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>권장 차량 · 적재 판정</h2>
+          <span class="hint">총 CBM으로 톤수를 고르고<br>적재율을 계산합니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>총 짐 부피</span><b id="basisCbm">0 CBM</b></div>
+            <div class="basis-cell"><span>권장 차량</span><b id="basisTruck">—</b></div>
+            <div class="basis-cell"><span>적재율 · 여유</span><b id="basisLoad">—</b></div>
+          </div>
+          <p class="basis-reason" id="basisNote">—</p>
+          <div class="tbl-wrap">
+            <table id="tierTable">
+              <thead><tr><th>차량</th><th>적재 CBM</th><th>일반이사</th><th>반포장이사</th><th>포장이사</th></tr></thead>
+              <tbody id="tierBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="tierNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>표준 견적 산출 내역</h2>
+          <span class="hint">기본 운임 + 작업비 + 거리 +<br>특수품목 + 날짜 할증</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="cost-table">
+              <thead><tr><th>항목</th><th>금액</th><th>산출 근거</th></tr></thead>
+              <tbody id="costBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="costSum"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>업체 견적 비교</h2>
+          <span class="hint">표준 범위 −10%~+15%<br>+20% 초과는 과다청구 의심</span>
+        </div>
+        <div class="panel-body">
+          <div class="qbar" id="qbar" aria-hidden="true">
+            <span class="qz ok" id="qzOk"></span><span class="qz warn" id="qzWarn"></span><span class="qz bad" id="qzBad"></span>
+            <span class="qmark" id="qmark"></span>
+          </div>
+          <div class="qbar-legend"><span>하한 <b id="qLowLbl">0</b></span><span>상한 <b id="qHighLbl">0</b></span><span>과다 기준 <b id="qWarnLbl">0</b></span></div>
+          <div class="tbl-wrap">
+            <table class="cost-table">
+              <thead><tr><th>구분</th><th>금액</th><th>판정·설명</th></tr></thead>
+              <tbody id="quoteBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="quoteNote"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>층수별 표준 단가표</h2>
+          <span class="hint">사다리차 5톤 1회 · 엘리베이터<br>(권장 차량 기준) · 계단 할증</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table id="ladderTable">
+              <thead><tr><th>층수</th><th>사다리차 (1회)</th><th>엘리베이터 사용료+양중비</th><th>계단 할증</th></tr></thead>
+              <tbody id="ladderBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="ladderNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">금액이 걸린 지적은<br>근거까지 적었습니다</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>현장 바가지 방어 체크리스트</h2>
+          <span class="hint">그대로 넘기면 됩니다</span>
+        </div>
+        <div class="panel-body">
+          <ul class="cl-list" id="checklist"></ul>
+          <div class="actions print-hide">
+            <button class="btn btn-sm" id="btnCopyChecklist" type="button">체크리스트 복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>계약서 특약 문구</h2>
+          <span class="hint">그대로 복사해 계약서<br>특약란·문자에 붙여넣기</span>
+        </div>
+        <div class="panel-body">
+          <pre class="clause" id="clauseText">—</pre>
+          <div class="actions print-hide">
+            <button class="btn btn-sm" id="btnCopyClause" type="button">특약 문구 복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 조건 저장</button>
+            <button class="btn" id="btnSummary" type="button">견적 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 조건은 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 조건으로 바로 계산합니다</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 이사화물 표준약관(공정거래위원회 제10035호) 제6조·제8조·제9조·제14조·제19조와 2026년 업계 공개 요금표(톤수별 기본 운임, 5톤 사다리차 층수별 단가, 엘리베이터 사용료, 특수품목 추가금)를 참고한 참고용 시뮬레이션이며 법률·세무 자문이 아닙니다. 실제 견적은 방문견적·현장 조건에 따라 달라질 수 있습니다 · MoveQuote Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 조건 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 이 계산기는 2026년 업계 공개 요금표와 이사화물 표준약관을 참고한 참고용 시뮬레이션이며 실제 방문견적·현장 조건에 따라 달라질 수 있습니다
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 34종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 34종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.MQG;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'movequote-guard.slots.v1';
+  var S = { preset: 'one-room', input: null, res: null, judge: null, slots: [] };
+  var TODAY = M.todayISO();
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  function optHtml(map, order) {
+    return order.map(function (k) {
+      var v = map[k];
+      return '<option value="' + k + '">' + esc(v.label) + (v.desc ? ' — ' + esc(v.desc) : '') + '</option>';
+    }).join('');
+  }
+
+  /* ── 초기 셀렉트·품목 ── */
+  function initSelects() {
+    $('#in-moveType').innerHTML = optHtml(M.MOVE_TYPES, M.MOVE_TYPE_ORDER);
+    $('#in-originMethod').innerHTML = optHtml(M.MOVE_METHODS, M.MOVE_METHOD_ORDER);
+    $('#in-destMethod').innerHTML = optHtml(M.MOVE_METHODS, M.MOVE_METHOD_ORDER);
+  }
+  function buildItems() {
+    var html = '';
+    M.ITEM_CAT_ORDER.forEach(function (cat) {
+      html += '<div class="cat-head">' + esc(M.ITEM_CATS[cat]) + '</div><div class="item-grid">';
+      M.ITEMS.filter(function (it) { return it.cat === cat; }).forEach(function (it) {
+        html += '<div class="item-row" data-item="' + it.id + '">' +
+          '<label class="chk item-chk"><input type="checkbox" data-f="on" aria-label="' + esc(it.name) + '"><span class="iname">' + esc(it.name) + '<em>' + it.cbm + ' CBM</em></span></label>' +
+          '<div class="qty">' +
+            '<button class="qbtn" type="button" data-d="-1" aria-label="' + esc(it.name) + ' 수량 줄이기">−</button>' +
+            '<input type="number" data-f="qty" min="0" max="99" step="1" inputmode="numeric" value="0" aria-label="' + esc(it.name) + ' 수량">' +
+            '<button class="qbtn" type="button" data-d="1" aria-label="' + esc(it.name) + ' 수량 늘리기">+</button>' +
+          '</div>' +
+        '</div>';
+      });
+      html += '</div>';
+    });
+    $('#itemList').innerHTML = html;
+  }
+  function buildSpecials() {
+    $('#specials').innerHTML = M.SPECIALS.map(function (sp) {
+      return '<label class="chk sp-chk"><input type="checkbox" data-sp="' + sp.id + '"><span>' + esc(sp.label) + ' <em>+' + nf(sp.fee) + '원</em></span></label>';
+    }).join('');
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id, TODAY));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    $('#in-moveType').value = inp.moveType;
+    $('#in-date').value = inp.date;
+    $('#in-sonlessManual').checked = inp.sonlessManual;
+    $('#in-distance').value = inp.distanceKm;
+    $('#in-quote').value = inp.quote > 0 ? inp.quote : '';
+    $$('#itemList .item-row').forEach(function (row) {
+      var id = row.getAttribute('data-item');
+      var q = inp.items[id] || 0;
+      row.querySelector('[data-f=qty]').value = q;
+      row.querySelector('[data-f=on]').checked = q > 0;
+      row.classList.toggle('on', q > 0);
+    });
+    $('#in-originMethod').value = inp.origin.method;
+    $('#in-originFloor').value = inp.origin.floor;
+    $('#in-destMethod').value = inp.dest.method;
+    $('#in-destFloor').value = inp.dest.floor;
+    $$('#specials input[type=checkbox]').forEach(function (cb) {
+      cb.checked = !!inp.specials[cb.getAttribute('data-sp')];
+    });
+  }
+  function readInput() {
+    var items = {};
+    $$('#itemList .item-row').forEach(function (row) {
+      var q = Math.round(M.num(row.querySelector('[data-f=qty]').value));
+      if (q > 0) items[row.getAttribute('data-item')] = q;
+    });
+    var specials = {};
+    $$('#specials input[type=checkbox]').forEach(function (cb) {
+      if (cb.checked) specials[cb.getAttribute('data-sp')] = true;
+    });
+    return M.normalize({
+      preset: S.preset, today: TODAY,
+      moveType: $('#in-moveType').value,
+      date: $('#in-date').value,
+      distanceKm: M.num($('#in-distance').value),
+      sonlessManual: $('#in-sonlessManual').checked,
+      quote: M.num($('#in-quote').value),
+      items: items,
+      origin: { method: $('#in-originMethod').value, floor: M.num($('#in-originFloor').value) },
+      dest: { method: $('#in-destMethod').value, floor: M.num($('#in-destFloor').value) },
+      specials: specials
+    });
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    var j = M.judge(res);
+    S.input = input; S.res = res; S.judge = j;
+
+    var di = res.dateInfo, q = res.quote, t = res.truck;
+
+    /* 품목 행 상태 */
+    $$('#itemList .item-row').forEach(function (row) {
+      row.classList.toggle('on', (input.items[row.getAttribute('data-item')] || 0) > 0);
+    });
+
+    /* 파생 표시 */
+    $('#cbmTotal').textContent = res.cbm;
+    $('#cbmDerived').textContent = res.cbm > 0
+      ? (res.itemCount + '점 · ' + res.cbm + ' CBM → ' + t.label + ' (' + M.pct(t.loadPct) + ')')
+      : '총 짐 부피 — 품목을 체크하세요';
+    $('#cat-furn').textContent = res.byCat.furn;
+    $('#cat-appl').textContent = res.byCat.appl;
+    $('#cat-box').textContent = res.byCat.box;
+    $('#dateDerived').textContent = di.valid
+      ? (M.dateLabel(di.date) + ' · ' + (di.parts.length ? di.parts.map(function (p) { return p.label + ' +' + Math.round(p.rate * 100) + '%'; }).join(' · ') : '할증 없음'))
+      : '날짜를 넣으면 손없는날·주말·월말 할증을 자동 판정합니다';
+    $('#dateDerivedVal').textContent = nf(res.dateSurcharge) + '원';
+    $('#originDerived').textContent = res.origin.methodLabel + ' ' + res.origin.floor + '층 — ' + res.origin.rule + (res.origin.note ? ' · ' + res.origin.note : '');
+    $('#originFee').textContent = nf(res.origin.fee) + '원';
+    $('#destDerived').textContent = res.dest.methodLabel + ' ' + res.dest.floor + '층 — ' + res.dest.rule + (res.dest.note ? ' · ' + res.dest.note : '');
+    $('#destFee').textContent = nf(res.dest.fee) + '원';
+    $('#specTotal').textContent = nf(res.specialTotal) + '원';
+
+    /* hero */
+    $('#h-cbm').innerHTML = res.cbm + '<i>CBM</i>';
+    $('#h-truck').textContent = t.short;
+    $('#h-est').innerHTML = nf(res.expected) + '<i>원</i>';
+    $('#h-level').textContent = j.label;
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + j.level;
+    $('#vbadgeText').textContent = j.label;
+    $('#vtitle').textContent = j.title;
+    $('#vsub').textContent = j.sub;
+    $('#v-est').textContent = nf(res.expected);
+    $('#v-quote').textContent = q.entered ? nf(q.amount) : '—';
+    $('#v-diff').textContent = q.entered ? M.signed(q.diff) : '—';
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = (di.valid ? M.dateLabel(di.date) : '날짜 미정') + ' · ' + res.moveType.label + ' · ' + t.label;
+    $('#p-verdict').textContent = j.label;
+    $('#p-summary').textContent = '총 ' + res.cbm + ' CBM(적재율 ' + M.pct(t.loadPct) + ') · 표준 견적 ' + nf(res.expected) + '원 · 적정 범위 ' + nf(res.range.low) + '~' + nf(res.range.high) + '원 · 업체 견적 ' + (q.entered ? nf(q.amount) + '원' : '미입력');
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-cbm').textContent = res.cbm;
+    $('#k-cbm-s').textContent = res.items.length + '종 ' + res.itemCount + '점';
+    $('#k-load').textContent = (t.loadPct * 100).toFixed(1);
+    $('#k-load-s').textContent = t.capacity + ' CBM 중 · 여유 ' + t.freeCbm + ' CBM';
+    $('#k-truck').textContent = t.short;
+    $('#k-truck-s').textContent = t.note;
+    $('#k-total').textContent = nf(res.expected);
+    $('#k-total-s').textContent = '기본 ' + nf(res.base) + ' + 작업 ' + nf(res.workTotal) + ' + 거리 ' + nf(res.distance.fee) + ' + 특수 ' + nf(res.specialTotal) + ' + 할증 ' + nf(res.dateSurcharge);
+    $('#k-low').textContent = nf(res.range.low);
+    $('#k-low-s').textContent = '표준의 −10% · 적정 범위 하한';
+    $('#k-high').textContent = nf(res.range.high);
+    $('#k-high-s').textContent = '표준의 +15% · 과다 기준 ' + nf(res.range.warnHigh) + '원';
+    $('#k-quote').textContent = q.entered ? nf(q.amount) : 0;
+    $('#k-quote-s').textContent = q.entered ? (j.label + ' · 표준 대비 ' + M.pct(q.diffPct)) : '견적서 금액 미입력';
+    $('#k-diff').textContent = q.entered ? M.signed(q.diff) : 0;
+    $('#k-diff-s').textContent = q.entered ? ('표준 견적 대비 ' + M.pct(q.diffPct)) : '견적을 넣으면 계산됩니다';
+    $('#kpi-load').className = 'kpi' + (t.overflow ? ' bad' : (t.loadPct > 0.95 ? ' warn' : ''));
+    $('#kpi-quote').className = 'kpi' + (q.entered ? (q.level === 'bad' ? ' bad' : (q.level === 'warn' ? ' warn' : '')) : '');
+    $('#kpi-diff').className = 'kpi' + (q.entered ? (q.diff > 0 ? ' bad' : (q.diff < 0 ? '' : '')) : '');
+
+    /* 권장 차량 패널 */
+    $('#basisCbm').textContent = res.cbm + ' CBM';
+    $('#basisTruck').textContent = t.label;
+    $('#basisLoad').textContent = M.pct(t.loadPct) + ' · 여유 ' + t.freeCbm + ' CBM';
+    $('#basisNote').textContent = t.overflow
+      ? ('총 ' + res.cbm + ' CBM은 5톤+1톤(' + t.capacity + ' CBM)을 넘습니다 · 5톤 2대 또는 7.5톤 별도 견적이 필요합니다')
+      : ('총 ' + res.cbm + ' CBM ÷ ' + t.label + ' 적재 ' + t.capacity + ' CBM = 적재율 ' + M.pct(t.loadPct) + ' (여유 ' + t.freeCbm + ' CBM) · ' + t.note + (t.next ? ' · 다음 단계는 ' + t.next.label + '(' + t.next.capacity + ' CBM)' : ' · 최대 적재'));
+
+    $('#tierBody').innerHTML = M.TRUCKS.map(function (tr, i) {
+      var rec = i === t.index;
+      return '<tr' + (rec ? ' class="totalrow"' : '') + '>' +
+        '<td><b>' + esc(tr.label) + '</b>' + (rec ? ' <span class="chip ok">권장</span>' : '') + '<span class="note">' + esc(tr.note) + '</span></td>' +
+        '<td>' + tr.capacity + '</td>' +
+        '<td>' + nf(M.PACKAGE[tr.id].general) + '</td>' +
+        '<td>' + nf(M.PACKAGE[tr.id].semi) + '</td>' +
+        '<td><b>' + nf(M.PACKAGE[tr.id].full) + '</b></td>' +
+        '</tr>';
+    }).join('');
+    $('#tierNote').innerHTML = '기본 운임은 <b>10km 이내 · 1층→1층 · 평일</b> 기준 · 사다리차·특수품목·날짜 할증 별도 · 1톤×2·5톤+1톤은 2대 합산 기준입니다';
+
+    /* 표준 견적 산출 내역 */
+    var costRows = [];
+    costRows.push(['기본 운임 — ' + t.label + ' ' + res.moveType.label, res.base, res.moveType.desc, '']);
+    costRows.push(['출발지 — ' + res.origin.methodLabel + ' ' + res.origin.floor + '층', res.origin.fee, res.origin.rule + (res.origin.note ? ' · ' + res.origin.note : ''), res.origin.fee > 0 ? 'add' : '']);
+    costRows.push(['도착지 — ' + res.dest.methodLabel + ' ' + res.dest.floor + '층', res.dest.fee, res.dest.rule + (res.dest.note ? ' · ' + res.dest.note : ''), res.dest.fee > 0 ? 'add' : '']);
+    costRows.push(['거리 할증 (' + res.distance.extraKm + 'km 초과)', res.distance.fee,
+      res.distance.extraKm > 0 ? ('기본 ' + M.DIST_INCLUDED_KM + 'km + ' + res.distance.extraKm + 'km × ' + nf(res.distance.rate) + '원 · 통행료·주차비 별도') : '기본 10km 이내 — 할증 없음', res.distance.fee > 0 ? 'add' : '']);
+    res.specials.forEach(function (sp) {
+      costRows.push(['특수품목 — ' + sp.short, sp.fee, sp.label + ' · ' + sp.note, 'add']);
+    });
+    costRows.push(['날짜 할증' + (di.parts.length ? ' (' + di.parts.map(function (p) { return p.label + ' +' + Math.round(p.rate * 100) + '%'; }).join(' · ') + ')' : ''), res.dateSurcharge,
+      di.parts.length ? (M.dateLabel(di.date) + ' · 기본 운임 + 거리 할증의 ' + M.pct(di.rate, 0)) : (di.valid ? M.dateLabel(di.date) + ' · 평일 비수기 — 할증 없음' : '날짜 미정 — 할증 없음'), res.dateSurcharge > 0 ? 'add' : '']);
+    costRows.push(['= 표준 견적 (권장가)', res.expected, '적정 범위 ' + nf(res.range.low) + '~' + nf(res.range.high) + '원 · 과다 기준 ' + nf(res.range.warnHigh) + '원 초과', 'total']);
+
+    $('#costBody').innerHTML = costRows.map(function (r) {
+      var isTotal = r[3] === 'total';
+      return '<tr' + (isTotal ? ' class="totalrow"' : '') + '>' +
+        '<td>' + esc(r[0]) + '</td>' +
+        '<td class="' + (r[3] === 'add' ? '' : '') + '"><b>' + nf(r[1]) + '</b>원</td>' +
+        '<td class="dim" style="white-space:normal;font-size:11px">' + esc(r[2]) + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#costSum').innerHTML = '기본 운임 <b>' + nf(res.base) + '</b> + 작업비 <b>' + nf(res.workTotal) + '</b> + 거리 <b>' + nf(res.distance.fee) + '</b> + 특수품목 <b>' + nf(res.specialTotal) + '</b> + 날짜 할증 <b>' + nf(res.dateSurcharge) + '</b> = 표준 견적 <b>' + nf(res.expected) + '</b>원';
+
+    /* 견적 비교 바·표 */
+    var scaleMax = Math.max(res.range.warnHigh * 1.25, q.amount * 1.08, 1);
+    var pOkStart = (res.range.low * M.LOWBALL_RATE) / scaleMax * 100;
+    var pOkEnd = res.range.high / scaleMax * 100;
+    var pWarnEnd = res.range.warnHigh / scaleMax * 100;
+    $('#qzOk').style.left = pOkStart.toFixed(2) + '%';
+    $('#qzOk').style.width = Math.max(0, pOkEnd - pOkStart).toFixed(2) + '%';
+    $('#qzWarn').style.left = pOkEnd.toFixed(2) + '%';
+    $('#qzWarn').style.width = Math.max(0, pWarnEnd - pOkEnd).toFixed(2) + '%';
+    $('#qzBad').style.left = pWarnEnd.toFixed(2) + '%';
+    $('#qzBad').style.width = Math.max(0, 100 - pWarnEnd).toFixed(2) + '%';
+    var mk = $('#qmark');
+    if (q.entered) {
+      mk.className = 'qmark on';
+      mk.style.left = Math.max(0, Math.min(100, q.amount / scaleMax * 100)).toFixed(2) + '%';
+    } else {
+      mk.className = 'qmark';
+      mk.style.left = '0%';
+    }
+    $('#qLowLbl').textContent = nf(res.range.low) + '원';
+    $('#qHighLbl').textContent = nf(res.range.high) + '원';
+    $('#qWarnLbl').textContent = nf(res.range.warnHigh) + '원';
+
+    var chipCls = q.level === 'ok' ? 'ok' : (q.level === 'warn' ? 'warn' : (q.level === 'bad' ? 'bad' : 'mut'));
+    var qRows = [
+      ['표준 견적 (권장가)', res.expected, '기본 운임 + 작업비 + 거리 + 특수품목 + 날짜 할증', ''],
+      ['적정 하한 (−10%)', res.range.low, '이 금액 이상이면 적정 범위', ''],
+      ['적정 상한 (+15%)', res.range.high, '이 금액을 넘으면 추가금 협의 필요', ''],
+      ['과다청구 기준 (상한 +20%)', res.range.warnHigh, '이 금액을 넘으면 과다청구 의심', ''],
+      ['업체 견적', q.entered ? q.amount : 0, q.entered ? ('<span class="chip ' + chipCls + '">' + esc(j.label) + '</span> ' + esc(j.title)) : '<span class="chip mut">견적 미입력</span> 견적서 금액을 넣으면 판정합니다', q.entered ? q.level : 'none'],
+      ['표준 대비 차이', q.entered ? q.diff : 0, q.entered ? (M.signed(q.diff) + '원 (' + M.pct(q.diffPct) + ') · 상한 대비 ' + M.signed(q.vsHigh) + '원') : '—', q.entered ? (q.diff > 0 ? 'pos' : 'neg') : 'none']
+    ];
+    $('#quoteBody').innerHTML = qRows.map(function (r) {
+      var isNone = r[3] === 'none';
+      var valTxt = (isNone && !q.entered) ? '<span class="dim">—</span>' : ('<b>' + nf(r[1]) + '</b>원');
+      if (r[0] === '표준 대비 차이' && q.entered) {
+        valTxt = '<b class="' + (q.diff > 0 ? 'pos' : (q.diff < 0 ? 'neg' : '')) + '">' + M.signed(q.diff) + '</b>원';
+      }
+      return '<tr' + (r[0].indexOf('업체 견적') === 0 ? ' class="totalrow"' : '') + '>' +
+        '<td>' + esc(r[0]) + '</td>' +
+        '<td>' + valTxt + '</td>' +
+        '<td class="dim" style="white-space:normal;font-size:11px">' + r[2] + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#quoteNote').innerHTML = q.entered
+      ? ('표준 견적 <b>' + nf(res.expected) + '</b>원 대비 업체 견적 <b>' + nf(q.amount) + '</b>원 = <b>' + M.signed(q.diff) + '</b>원 (' + M.pct(q.diffPct) + ') · 판정 <b>' + esc(j.label) + '</b> — ' + esc(j.title))
+      : ('업체 견적 금액을 입력하면 표준 범위(' + nf(res.range.low) + '~' + nf(res.range.high) + '원)와 비교해 적정·주의·과다청구 의심을 판정합니다');
+
+    /* 층수별 단가표 */
+    var elevBase = M.ELEV_BASE[t.id];
+    $('#ladderBody').innerHTML = M.LADDER_BANDS.map(function (b) {
+      var elev = elevBase + M.elevatorHoistFee(b.from);
+      var stairCell = b.from <= 10 ? nf(M.stairsFee(b.from)) + '원' : '<span class="dim">—</span>';
+      var marks = [];
+      if (res.origin.floor >= 2 && res.origin.floor >= b.from && res.origin.floor <= b.to) marks.push('<span class="chip warn">출발 ' + res.origin.floor + '층</span>');
+      if (res.dest.floor >= 2 && res.dest.floor >= b.from && res.dest.floor <= b.to) marks.push('<span class="chip warn">도착 ' + res.dest.floor + '층</span>');
+      var isHit = (res.origin.floor >= b.from && res.origin.floor <= b.to) || (res.dest.floor >= b.from && res.dest.floor <= b.to);
+      return '<tr' + (isHit ? ' class="totalrow"' : '') + '>' +
+        '<td><b>' + esc(b.label) + '</b> ' + marks.join(' ') + '</td>' +
+        '<td>' + nf(b.fee) + '원</td>' +
+        '<td>' + nf(elev) + '원<span class="note">사용료 ' + nf(elevBase) + ' + 양중비 ' + nf(elev - elevBase) + '</span></td>' +
+        '<td>' + stairCell + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#ladderNote').innerHTML = '사다리차는 <b>5톤 기준 1회 표준단가</b>(출발·도착 각각 1회) · 엘리베이터는 권장 차량 <b>' + esc(t.label) + '</b> 기준 관리사무소 사용료 ' + nf(elevBase) + '원 + 고층 양중비 · 계단은 1개 층당 ' + nf(M.STAIR_PER_FLOOR) + '원(11층 이상은 사다리차·엘리베이터 필수) · 27층 이상 사다리차는 협의 단가입니다';
+
+    /* 진단 */
+    var rankMap = { bad: 0, warn: 1, ok: 2, info: 3 };
+    var okOrder = ['quote', 'load', 'date', 'distance'];
+    function findRank(f) {
+      if (f.level === 'bad') return 0;
+      if (f.level === 'warn') return 1;
+      if (f.level === 'info') return 3;
+      var i = okOrder.indexOf(f.key);
+      return 2 + (i >= 0 ? i * 0.01 : 0.05);
+    }
+    var findList = j.findings.slice().sort(function (a, b) { return findRank(a) - findRank(b); });
+    var nonOk = 0, okN = 0, hiddenN = 0;
+    $('#finds').innerHTML = findList.map(function (f) {
+      var hide = false;
+      if (f.level !== 'ok') { nonOk++; if (nonOk > 4) { hide = true; hiddenN++; } }
+      else { okN++; if (okN > 2) { hide = true; hiddenN++; } }
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amount ? '<span class="amt">' + nf(f.amount) + '원</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 지적 상위 4건·안전 신호 2건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+
+    /* 체크리스트 */
+    var cl = M.checklist(res);
+    var html = '', last = '';
+    cl.forEach(function (c) {
+      if (c.group !== last) { html += '<li class="cl-head"><b>' + esc(c.group) + '</b></li>'; last = c.group; }
+      html += '<li class="cl-item"><span class="cl-box" aria-hidden="true"></span><p>' + esc(c.text) + '</p></li>';
+    });
+    $('#checklist').innerHTML = html;
+
+    /* 특약 문구 */
+    $('#clauseText').textContent = M.clauseText(res);
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 조건이 없습니다 — "현재 조건 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · 총 ' + esc(s.cbm) + ' CBM · 표준 ' + nf(s.expected) + '원</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var preset = inp.preset ? M.presetById(inp.preset) : null;
+    var now = new Date();
+    var label = preset ? preset.label : '직접 입력';
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      cbm: res.cbm, expected: res.expected, input: inp
+    });
+    if (S.slots.length > 8) S.slots = S.slots.slice(0, 8);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 조건을 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  $('#itemList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.qbtn') : null;
+    if (!btn) return;
+    var row = btn.closest('.item-row');
+    var qty = row.querySelector('[data-f=qty]'), on = row.querySelector('[data-f=on]');
+    var v = Math.round(M.num(qty.value));
+    v = Math.max(0, Math.min(99, v + Number(btn.getAttribute('data-d'))));
+    qty.value = v;
+    on.checked = v > 0;
+    render();
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'one-room');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 조건</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 조건을 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 조건을 삭제했습니다');
+    }
+  });
+  $('#btnCopyChecklist').addEventListener('click', function () {
+    copyText(M.checklistText(S.res), '체크리스트를 복사했습니다');
+  });
+  $('#btnCopyClause').addEventListener('click', function () {
+    copyText(M.clauseText(S.res), '특약 문구를 복사했습니다');
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.input, S.res, S.judge), '견적 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('movequote-guard_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.type === 'file') return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    var row = t.closest ? t.closest('.item-row') : null;
+    if (row) {
+      var on = row.querySelector('[data-f=on]'), qty = row.querySelector('[data-f=qty]');
+      if (t === on) qty.value = on.checked ? Math.max(1, Math.round(M.num(qty.value)) || 0) : 0;
+      else if (t === qty) on.checked = M.num(qty.value) > 0;
+    }
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  buildItems();
+  buildSpecials();
+  loadSlots();
+  renderSlots();
+  fillPresets();
+  applyPreset('one-room');
+})();
+</script>
+</body>
+</html>
