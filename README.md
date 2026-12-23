@@ -5,7 +5,7 @@
 - 샘플 허브: https://kdjkdj1234567890-bit.github.io/kmong-samples/
 - 제작 문의: https://kmong.com/gig/893254
 
-## 업무 웹앱 36종
+## 업무 웹앱 37종
 
 | # | 도구 | 데모 |
 |---|---|---|
@@ -45,6 +45,7 @@
 | 34 | MoveQuote Guard · 이삿짐 CBM·사다리차 층수·추가금 방어 견적기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/movequote-guard/) |
 | 35 | RebarCut Calc · 철근 1D 절단 로스율·레미콘 m³·할증·견적 검증기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/rebarcut-calc/) |
 | 36 | WoodCut Calc · 합판 2D 재단 최적화·로스율·자투리·견적 검증기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/woodcut-calc/) |
+| 37 | MeatYield Calc · 정육 지육 발골 수율·부위별 마진·손익분기 정산기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/meatyield-calc/) |
 
 매물 안내 페이지 1건(sema-traum-84b)은 서비스 데모와 별개입니다
 

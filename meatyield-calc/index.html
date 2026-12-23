@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeatYield Calc — 정육 지육 발골 수율 &amp; 부위별 마진 정산기</title>
+<meta name="description" content="한돈·한우 지육 중량(kg)과 kg당 사입가, 부대비용, 부위별 발골 수율·판매가만 넣으면 계산 중량, 총 사입 원가, 예상 매출, 실수익·실마진율, 부위별 손익분기 단가, 목표 마진 반영 최소 판매가를 계산하고 적정·주의·적자 위험으로 판정합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#151a20; --ink2:#33414f; --mut:#6b7a88; --line:#dde2e6; --line2:#eef1f3;
+  --paper:#f4f2ee; --white:#fff;
+  --navy:#0f151d; --navy2:#19222d;
+  --accent:#8a2f2a; --accent2:#6b1f1c; --accent-soft:#fbeeec; --accent-bright:#ffb4a8;
+  --brass:#9a6a24; --brass-soft:#fbf3e4;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(15,21,29,.08); --shadow-sm:0 2px 10px rgba(15,21,29,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2cdd6;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#c0564d,#6b1f1c);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(138,47,42,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8b9aa6;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#f5c7c0;background:rgba(138,47,42,.28);border:1px solid rgba(200,90,80,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#ffb4a8;box-shadow:0 0 0 3px rgba(255,180,168,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#10161f;background:#dfb877;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#141c25 60%,#1c2732 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(138,47,42,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#f5c7c0;border:1px solid rgba(245,199,192,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(255,180,168,.16)}
+.hero p{margin:0;color:#9aa9b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-side span{font-size:11.5px;color:#8794a1;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#f5c7c0;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#e0bcb8;background:#fdf7f6}
+.pill.on{background:var(--accent-soft);border-color:#e2b4af;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f7f4;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+.row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2,.row2+.row1,.row3+.row1,.checks+.row2,.row2+.checks,.derived+.row2,.checks+.checks,.row3+.derived,.row2+.derived,.row1+.row3,.row1+.derived{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input:disabled{background:#f1f3f5;color:var(--mut)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #eccdc9;outline-offset:1px;border-color:#d49a94}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236b7a88' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#fbf4f3;border:1px solid #efd9d6;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.derived.blue{background:#f3f7fc;border-color:#dce8f5}
+.derived.blue b{color:#123a6a}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#fdf7f6;border-color:#e0bcb8}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.btn-sm{padding:8px 11px;min-height:38px;font-size:12px}
+
+/* part rows */
+.part-row{display:grid;grid-template-columns:minmax(0,1fr) 78px 72px 80px 102px 40px;gap:6px;align-items:end;padding:7px 0;border-bottom:1px dashed var(--line2)}
+.part-row:first-child{padding-top:2px}
+.part-row input[type=text],.part-row input[type=number],.part-row select{min-height:40px;padding:6px 7px;font-size:15px}
+.part-row.is-loss{background:#fbfbf9}
+.p-kg{min-height:40px;border:1px solid var(--line2);border-radius:9px;background:#f7f9fc;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#123a6a;white-space:nowrap}
+.part-row.is-loss .p-kg{background:#f4f4f2;color:var(--mut)}
+.tdel{border:1px solid var(--line);background:#fff;border-radius:8px;width:40px;min-width:40px;min-height:40px;height:100%;max-height:42px;color:var(--mut);font-size:14px;display:grid;place-items:center;padding:0;align-self:end;margin-top:0}
+.tdel:hover{color:var(--bad);border-color:#e9bdb9}
+.m-row-head{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 3px;font-size:10.5px;color:var(--mut);font-weight:700}
+.m-row-head .del-sp{width:44px}
+.add-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row-add{margin-top:6px;border:1px dashed #e2b4af;background:#fdf7f6;color:var(--accent2);border-radius:9px;padding:9px 11px;font-size:12px;font-weight:700;width:100%;min-height:40px}
+.row-add:hover{background:var(--accent-soft)}
+.row-add.loss{border-color:#c9d2d9;background:#f7f8f9;color:var(--ink2)}
+.row-empty{font-size:11.5px;color:var(--mut);padding:8px 2px 4px}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict.none .vbadge{background:linear-gradient(150deg,#8794a1,#4b5560)}
+.verdict.none b{color:var(--ink2)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:16px;flex:none;text-align:right}
+.vstat div b{font-size:15px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+.vreasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.reason{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:#fbfcfc;color:var(--ink2)}
+.reason.ok{background:var(--ok-soft);border-color:#cbe9dd;color:var(--ok)}
+.reason.warn{background:var(--warn-soft);border-color:#f0dfbd;color:var(--warn)}
+.reason.bad{background:var(--bad-soft);border-color:#f0cfcb;color:var(--bad)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#fdf4f3,#fbe9e7);border-color:#efd0cc}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfcfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* charts */
+.charts-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.chart-box{border:1px solid var(--line2);border-radius:12px;background:#fbfaf6;padding:10px;min-width:0}
+.chart-title{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--ink2)}
+.chart-svg{display:block;width:100%;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 0;font-size:10.5px;color:var(--mut)}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chart-legend .lg i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.chart-legend .lg b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.chart-note{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.5}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfcfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:92px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f7f9fc;font-weight:800;border-top:1px solid var(--line)}
+tr.lossrow td{background:#fbfbf9;color:var(--mut)}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.res-table{min-width:860px}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li.info .dot{background:#5d7da3}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;line-height:1.45}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.ok .amt{color:var(--ok)}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.bad .amt{color:var(--bad)}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+.finds li.warn .amt{color:var(--warn)}
+
+/* slots */
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0f151d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0f151d;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(15,21,29,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#8794a1;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2cdd6;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#dfb877;color:#10161f}
+.cta-bar a.main:hover{background:#e8c78d}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.9}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.slot-list,.tdel,.row-add,.row-empty,.print-hide-print,.vreasons,.chart-legend,.chart-note{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #0f151d}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .basis-cell{padding:2px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .charts-grid{grid-template-columns:1.05fr 1fr;gap:4px}
+  .chart-box{padding:3px;border-radius:5px;background:#fff}
+  .chart-title{font-size:7.6px;margin-bottom:1px}
+  .chart-svg{max-height:34mm}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.4px}
+  th,td{padding:0.8px 3px}
+  th{font-size:6.9px}
+  td .note{display:none}
+  .res-table{min-width:0}
+  .checkline{font-size:7.8px;margin-top:2px}
+  .chip{font-size:7.2px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px;line-height:1.25}
+  .finds li .amt{font-size:7.8px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#6b7a88}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+  .charts-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand{min-height:44px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .part-row{grid-template-columns:66px 74px 74px minmax(0,1fr);grid-template-areas:"pname pname pname pdel" "pkind pyield pkg pprice";gap:6px 6px}
+  .part-row .p-name{grid-area:pname}.part-row .p-kind{grid-area:pkind}.part-row .p-yield{grid-area:pyield}.part-row .p-kgwrap{grid-area:pkg}.part-row .p-price{grid-area:pprice}.part-row .p-del{grid-area:pdel}
+  .part-row input[type=text],.part-row input[type=number],.part-row select{min-height:46px;font-size:16px;padding:6px 6px}
+  .p-kg{min-height:46px;font-size:13px;padding:0 6px}
+  .tdel{width:44px;min-width:44px;min-height:46px;max-height:none;height:auto}
+  .row-add{min-height:46px}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px;font-size:16px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .res-table{min-width:860px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+  .slot-btn{min-height:44px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="lossHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="14" height="14" fill="#e7ebee"/><line x1="0" y1="0" x2="0" y2="14" stroke="#9aa7b2" stroke-width="3.5"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13c0-4 3-8 8-8s8 4 8 8c0 2.5-1.5 4.5-4 5.5V19a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-.5C5.5 17.5 4 15.5 4 13z"/><path d="M9 12h6M12 9v6"/></svg></span>
+      <span><b>MeatYield Calc</b><span class="brandsub">지육 발골 수율 · 부위별 마진 정산기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">CARCASS YIELD CURVE · 부위별 손익분기·목표 단가 · 3초 정산</span>
+      <h1>지육 사입가·수율만 넣으면<br><em>부위별 마진·손익분기</em> 3초 정산</h1>
+      <p>한돈·한우 지육 중량(kg)과 kg당 사입가, 도축·운송·포장·인건비 등 부대비용을 넣고 부위별 발골 수율과 kg당 판매가를 입력하면 계산 중량, 총 사입 원가, 예상 총 매출, 실수익·실마진율, 부위별 손익분기 최소 판매가와 목표 마진 반영 단가를 계산합니다. 수율 합계가 100%와 다르면 경고 배지를 띄우고, 적정·주의(박리·목표 미달)·적자 위험으로 판정합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-margin">—</b><span>실마진율</span></div>
+      <div><b id="h-revenue">—</b><span>예상 매출</span></div>
+      <div><b id="h-profit">—</b><span>실수익</span></div>
+      <div><b id="h-level">—</b><span>종합 판정</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>프리셋 · 지육 사입 조건</h2>
+          <span class="hint">지육 중량·kg당 사입가·부대비용이<br>총 사입 원가를 정합니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋을 고르면 지육·부위별 수율·판매가·목표가 한 번에 채워집니다</p>
+          <div class="row1">
+            <label class="field"><span>축종 · 지육 구분</span><select id="in-species" aria-label="축종 지육 구분"></select></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>지육 중량 (kg)</span><input type="number" id="in-carcassKg" min="0" step="0.1" inputmode="decimal" value="88" aria-label="지육 중량 kg"></label>
+            <label class="field"><span>kg당 사입가 (원)</span><input type="number" id="in-pricePerKg" min="0" step="100" inputmode="numeric" value="7100" aria-label="kg당 사입가 원"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>부대비용 (원 · 도축·운송·포장·인건비)</span><input type="number" id="in-extraCost" min="0" step="1000" inputmode="numeric" value="92000" aria-label="부대비용 원"></label>
+            <label class="field"><span>목표 전체 마진율 (%)</span><input type="number" id="in-targetMargin" min="0" max="95" step="0.5" inputmode="decimal" value="28" aria-label="목표 전체 마진율 %"></label>
+            <label class="field"><span>목표 폐기·드립 로스율 (%)</span><input type="number" id="in-targetLoss" min="0" max="100" step="0.5" inputmode="decimal" value="20" aria-label="목표 폐기 드립 로스율 %"></label>
+          </div>
+          <div class="derived">
+            <span id="carcassDerived">지육 88.0kg × 7,100원 = 624,800원 + 부대비용 92,000원</span>
+            <span>총 사입 원가 <b id="costQuick">716,800원</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="targetDerived">목표 마진 28.0% 도달 매출 995,556원 · 목표 단가 14,141원/kg</span>
+            <span>kg당 목표 단가 <b id="targetPriceQuick">14,141원</b></span>
+          </div>
+          <p class="sub">총 사입 원가 = 지육 중량 × kg당 사입가 + 부대비용입니다. <b>실마진율</b>은 실수익 ÷ 예상 매출 기준이며, <b>목표 폐기·드립 로스율</b>은 뼈·비계·근막·드립 등 비식용 로스 행의 합계 중량 ÷ 지육 중량과 비교합니다. 부대비용에는 도축·운송·포장·인건비 등 사입에 딸린 비용을 합산해 넣으세요</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>부위별 발골 수율 · 판매가</h2>
+          <span class="hint">수율 합계가 100%와 다르면<br>과대·부족 경고 배지가 뜹니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="derived" style="margin-top:0">
+            <span id="partDerived">판매 8종 70.4kg · 로스 2종 17.6kg → 수율 합계 100.0%</span>
+            <span class="chip ok" id="yieldBadge">수율 합계 100.0% · 정상</span>
+          </div>
+          <div class="m-row-head" style="margin-top:8px"><span style="flex:1">부위명 · 구분 · 수율% · 계산 중량 kg · 판매가 원/kg</span><span class="del-sp">삭제</span></div>
+          <div id="partBody"></div>
+          <div class="add-btns">
+            <button class="row-add" id="addSale" type="button">+ 판매 부위 추가</button>
+            <button class="row-add loss" id="addLoss" type="button">+ 로스 행 추가</button>
+          </div>
+          <p class="sub"><b>수율</b>은 지육 중량 대비 그 부위로 나오는 비율(%)이고, 계산 중량 = 지육 중량 × 수율 ÷ 100입니다. <b>구분</b>을 <b>로스</b>로 두면 뼈·비계·근막·드립 같은 비식용 행으로 매출에서 빠지고 로스율에 잡힙니다. 부위별 수율은 일반 정육 발골 <b>참고 수율</b>이므로 등급·지육·정형 기준에 맞게 고쳐 쓰세요</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">입력 대기</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-cost">0</b><span>총 사입 원가</span></div>
+          <div><b id="v-revenue">0</b><span>예상 매출</span></div>
+          <div><b id="v-profit">0</b><span>실수익</span></div>
+        </div>
+      </div>
+      <div class="vreasons" id="vReasons"></div>
+
+      <div class="print-head">
+        <h1>지육 발골 수율·마진 정산 리포트 — <span id="p-title">—</span></h1>
+        <p>종합 판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi" id="kpi-carcass"><span>지육 중량</span><b><span id="k-carcass">0</span><i>kg</i></b><em id="k-carcass-s">—</em></div>
+        <div class="kpi" id="kpi-cost"><span>총 사입 원가</span><b><span id="k-cost">0</span><i>원</i></b><em id="k-cost-s">—</em></div>
+        <div class="kpi" id="kpi-revenue"><span>예상 총 매출</span><b><span id="k-revenue">0</span><i>원</i></b><em id="k-revenue-s">—</em></div>
+        <div class="kpi" id="kpi-profit"><span>실수익</span><b><span id="k-profit">0</span><i>원</i></b><em id="k-profit-s">—</em></div>
+        <div class="kpi hl" id="kpi-margin"><span>실마진율</span><b><span id="k-margin">0</span><i>%</i></b><em id="k-margin-s">—</em></div>
+        <div class="kpi" id="kpi-target"><span>목표 마진율</span><b><span id="k-target">0</span><i>%</i></b><em id="k-target-s">—</em></div>
+        <div class="kpi" id="kpi-loss"><span>비식용 로스율</span><b><span id="k-loss">0</span><i>%</i></b><em id="k-loss-s">—</em></div>
+        <div class="kpi" id="kpi-sale"><span>판매 정육</span><b><span id="k-sale">0</span><i>kg</i></b><em id="k-sale-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>마진 요약</h2>
+          <span class="hint">수율 합계·실마진율·손익분기<br>목표 단가를 한눈에</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>수율 합계</span><b id="b-yield">—</b></div>
+            <div class="basis-cell"><span>실마진율 / 목표 마진율</span><b id="b-margin">—</b></div>
+            <div class="basis-cell"><span>판매 정육 / 로스</span><b id="b-sale">—</b></div>
+            <div class="basis-cell"><span>가중평균 판매가</span><b id="b-avg">—</b></div>
+            <div class="basis-cell"><span>kg당 손익분기</span><b id="b-be">—</b></div>
+            <div class="basis-cell"><span>kg당 목표 단가</span><b id="b-targetPrice">—</b></div>
+          </div>
+          <p class="basis-reason" id="b-note">—</p>
+          <p class="basis-rule" id="b-rule">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="chartPanel">
+        <div class="panel-head">
+          <h2>수율·매출 구성 차트 (SVG)</h2>
+          <span class="hint">왼쪽: 지육 대비 부위별 수율·로스<br>오른쪽: 부위별 매출 기여</span>
+        </div>
+        <div class="panel-body">
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">지육 중량 대비 수율·로스 구성</h3>
+              <div id="mixChart"></div>
+              <div class="chart-legend" id="mixLegend"></div>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">부위별 매출 기여</h3>
+              <div id="revChart"></div>
+            </div>
+          </div>
+          <p class="chart-note" id="chartNote">막대는 입력된 수율을 100% 기준으로 그린 것입니다. 로스 구간은 빗금으로 표시합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>부위별 수율 · 손익분기 정산표</h2>
+          <span class="hint">판매 부위마다 손익분기와<br>목표 마진 반영 최소 단가</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="partTable">
+              <thead><tr><th>부위</th><th>구분</th><th>수율 (%)</th><th>중량 (kg)</th><th>단가 (원/kg)</th><th>매출 (원)</th><th>비중</th><th>손익분기 (원/kg)</th><th>목표 단가 (원/kg)</th><th>목표 대비</th></tr></thead>
+              <tbody id="partTableBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="partNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">마진·로스율·수율 합계·목표 단가<br>지적을 근거와 함께</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 조건 저장</button>
+            <button class="btn" id="btnSummary" type="button">정산 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 조건은 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 조건으로 바로 계산합니다</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 일반 정육 발골 참고 수율과 2026년 참고 시세를 쓰는 참고용 시뮬레이션이며 법률·세무·위생 인증 자문이 아닙니다. 실제 발골 수율은 축종·등급·지육 상태·정형 기준에 따라, 판매가는 거래처·시점에 따라 달라집니다 · MeatYield Calc</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 조건 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 부위별 수율은 일반 정육 발골 참고 수율이며 실제 수율·단가는 등급·지육 상태·거래처에 따라 달라집니다
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 37종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 37종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.MYC;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'meatyield-calc.slots.v1';
+  var S = { preset: 'pork-ok', input: null, res: null, slots: [] };
+  var TODAY = M.todayISO();
+  var PALETTE = ['#8a2f2a', '#2f7d5b', '#9a6a24', '#6a4d9e', '#b04a3c', '#2f7f8f', '#5b6b7c', '#8a7a1f', '#3f6fa8', '#6a8f3c', '#a35d2c', '#4d6b8a'];
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  function shortName(nm) {
+    nm = String(nm || '');
+    return nm.length > 6 ? nm.slice(0, 5) + '…' : nm;
+  }
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-species').innerHTML = M.SPECIES.map(function (s) {
+      return '<option value="' + s.id + '">' + esc(s.label) + '</option>';
+    }).join('');
+  }
+
+  /* ── 부위 행 HTML ── */
+  function partRowHtml(p) {
+    p = p || {};
+    var kind = p.kind === 'loss' ? 'loss' : 'sale';
+    var isLoss = kind === 'loss';
+    var priceVal = p.pricePerKg ? p.pricePerKg : '';
+    return '<div class="part-row' + (isLoss ? ' is-loss' : '') + '" data-row="part">' +
+      '<label class="field p-name"><span>부위명</span><input type="text" data-f="name" value="' + esc(p.name || '') + '" placeholder="예: 삼겹살" aria-label="부위명"></label>' +
+      '<label class="field p-kind"><span>구분</span><select data-f="kind" aria-label="구분"><option value="sale"' + (isLoss ? '' : ' selected') + '>판매</option><option value="loss"' + (isLoss ? ' selected' : '') + '>로스</option></select></label>' +
+      '<label class="field p-yield"><span>수율 (%)</span><input type="number" data-f="yield" min="0" step="0.1" inputmode="decimal" value="' + (p.yieldPct ? p.yieldPct : '') + '" aria-label="수율 %"></label>' +
+      '<div class="field p-kgwrap"><span>계산 중량 (kg)</span><div class="p-kg" data-f="kg">0.00</div></div>' +
+      '<label class="field p-price"><span>판매가 (원/kg)</span><input type="number" data-f="price" min="0" step="100" inputmode="numeric" value="' + (isLoss ? '' : priceVal) + '" placeholder="' + (isLoss ? '—' : '') + '" aria-label="판매가 원/kg"' + (isLoss ? ' disabled' : '') + '></label>' +
+      '<button class="tdel p-del" type="button" data-del="part" aria-label="부위 행 삭제">✕</button>' +
+      '</div>';
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+  function applySpecies(id) {
+    var sp = M.speciesById(id) || M.speciesById('pork');
+    S.preset = null;
+    writeInput(M.speciesTemplate(sp.id));
+    markPill(null);
+    $('#presetNote').innerHTML = '<b>' + esc(sp.label) + '</b> — ' + esc(sp.desc) + ' · 참고 수율 템플릿을 불러왔습니다';
+    render();
+    toast('축종 템플릿을 불러왔습니다');
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    $('#in-species').value = inp.species;
+    $('#in-carcassKg').value = inp.carcassKg;
+    $('#in-pricePerKg').value = inp.pricePerKg;
+    $('#in-extraCost').value = inp.extraCost;
+    $('#in-targetMargin').value = inp.targetMarginPct;
+    $('#in-targetLoss').value = inp.targetLossPct;
+    $('#partBody').innerHTML = inp.parts.map(partRowHtml).join('');
+  }
+
+  function readInput() {
+    var parts = [];
+    $$('#partBody .part-row').forEach(function (row) {
+      var kind = row.querySelector('[data-f=kind]').value;
+      var name = row.querySelector('[data-f=name]').value.trim();
+      var yv = row.querySelector('[data-f=yield]').value;
+      var pv = row.querySelector('[data-f=price]').value;
+      if (name === '' && yv === '' && (kind === 'loss' || pv === '')) return;
+      parts.push({
+        name: name, kind: kind,
+        yieldPct: M.num(yv),
+        pricePerKg: kind === 'loss' ? 0 : M.num(pv)
+      });
+    });
+    return {
+      preset: S.preset, today: TODAY,
+      species: $('#in-species').value,
+      carcassKg: M.num($('#in-carcassKg').value),
+      pricePerKg: M.num($('#in-pricePerKg').value),
+      extraCost: M.num($('#in-extraCost').value),
+      targetMarginPct: $('#in-targetMargin').value === '' ? M.DEFAULT_TARGET_MARGIN : M.num($('#in-targetMargin').value),
+      targetLossPct: $('#in-targetLoss').value === '' ? M.DEFAULT_TARGET_LOSS : M.num($('#in-targetLoss').value),
+      parts: parts
+    };
+  }
+
+  function syncEmpty(host) {
+    var rows = host.querySelectorAll('[data-row]');
+    var ph = host.querySelector('.row-empty');
+    if (!rows.length && !ph) {
+      var d = document.createElement('div');
+      d.className = 'row-empty';
+      d.textContent = '부위 행이 없습니다 — 아래 추가 버튼을 누르세요';
+      host.appendChild(d);
+    } else if (rows.length && ph) {
+      ph.remove();
+    }
+  }
+
+  /* ── 행별 계산 중량·구분 표시 갱신 ── */
+  function updateRows(carcassKg) {
+    $$('#partBody .part-row').forEach(function (row) {
+      var kind = row.querySelector('[data-f=kind]').value;
+      var y = M.num(row.querySelector('[data-f=yield]').value);
+      var isLoss = kind === 'loss';
+      row.classList.toggle('is-loss', isLoss);
+      var price = row.querySelector('[data-f=price]');
+      price.disabled = isLoss;
+      price.placeholder = isLoss ? '—' : '';
+      row.querySelector('.p-kg').textContent = M.fmtDec(carcassKg * y / 100, 2);
+    });
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    S.input = input; S.res = res;
+    var m = res.metrics, v = res.verdict, f = res.flags;
+
+    syncEmpty($('#partBody'));
+    updateRows(m.carcassKg);
+
+    var nSale = res.parts.filter(function (p) { return p.kind === 'sale'; }).length;
+    var nLoss = res.parts.filter(function (p) { return p.kind === 'loss'; }).length;
+
+    /* 파생 표시 */
+    $('#carcassDerived').textContent = '지육 ' + M.fmtDec(m.carcassKg, 1) + 'kg × ' + nf(m.pricePerKg) + '원 = ' + nf(m.carcassCost) + '원 + 부대비용 ' + nf(m.extraCost) + '원';
+    $('#costQuick').textContent = nf(m.totalCost) + '원';
+    $('#targetDerived').textContent = f.saleWeightValid
+      ? ('목표 마진 ' + M.pct(m.targetMarginRate) + ' 도달 매출 ' + nf(m.targetRevenue) + '원 · 목표 단가 ' + nf(m.targetPricePerKg) + '원/kg')
+      : '판매 부위를 입력하면 목표 마진 반영 단가를 계산합니다';
+    $('#targetPriceQuick').textContent = f.saleWeightValid ? (nf(m.targetPricePerKg) + '원') : '—';
+    $('#partDerived').textContent = res.parts.length
+      ? ('판매 ' + nSale + '종 ' + M.fmtDec(m.totalSaleWeight, 1) + 'kg · 로스 ' + nLoss + '종 ' + M.fmtDec(m.totalLossWeight, 1) + 'kg → 수율 합계 ' + M.fmtDec(m.yieldSum, 1) + '%')
+      : '부위를 입력하세요';
+    var yb = $('#yieldBadge');
+    if (f.yieldSumOk) { yb.className = 'chip ok'; yb.textContent = '수율 합계 ' + M.fmtDec(m.yieldSum, 1) + '% · 정상'; }
+    else if (f.yieldOver) { yb.className = 'chip warn'; yb.textContent = '수율 합계 ' + M.fmtDec(m.yieldSum, 1) + '% · 과대 +' + M.fmtDec(m.yieldSum - 100, 1) + '%p'; }
+    else { yb.className = 'chip warn'; yb.textContent = '수율 합계 ' + M.fmtDec(m.yieldSum, 1) + '% · 부족 -' + M.fmtDec(100 - m.yieldSum, 1) + '%p'; }
+
+    /* hero */
+    $('#h-margin').textContent = f.saleWeightValid ? M.pct(m.marginRate) : '—';
+    $('#h-revenue').innerHTML = nf(m.totalRevenue) + '<i>원</i>';
+    $('#h-profit').innerHTML = M.signed(m.profit) + '<i>원</i>';
+    $('#h-level').textContent = v.label;
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + v.level;
+    $('#vbadgeText').textContent = v.label;
+    $('#vtitle').textContent = v.title;
+    $('#vsub').textContent = v.sub;
+    $('#v-cost').textContent = nf(m.totalCost);
+    $('#v-revenue').textContent = nf(m.totalRevenue);
+    $('#v-profit').textContent = M.signed(m.profit);
+    var vr = $('#vReasons');
+    if (v.reasons.length) {
+      vr.style.display = '';
+      vr.innerHTML = v.reasons.map(function (r) { return '<span class="reason ' + r.level + '">' + esc(r.text) + '</span>'; }).join('');
+    } else {
+      vr.style.display = 'none';
+      vr.innerHTML = '';
+    }
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = m.speciesLabel + ' · 지육 ' + M.fmtDec(m.carcassKg, 1) + 'kg · 판매 정육 ' + M.fmtDec(m.totalSaleWeight, 1) + 'kg · 수율 합계 ' + M.fmtDec(m.yieldSum, 1) + '%';
+    $('#p-verdict').textContent = v.label;
+    $('#p-summary').textContent = '총 사입 원가 ' + nf(m.totalCost) + '원 · 예상 매출 ' + nf(m.totalRevenue) + '원 · 실수익 ' + M.signed(m.profit) + '원 (' + M.pct(m.marginRate) + ') · 로스율 ' + M.pct(m.lossRate) + ' · 목표 마진 ' + M.pct(m.targetMarginRate) + ' · kg당 목표 단가 ' + nf(m.targetPricePerKg) + '원';
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    var sp = M.speciesById(m.species);
+    $('#k-carcass').textContent = M.fmtDec(m.carcassKg, 1);
+    $('#k-carcass-s').textContent = (sp ? sp.short : '지육') + ' · kg당 ' + nf(m.pricePerKg) + '원';
+    $('#k-cost').textContent = nf(m.totalCost);
+    $('#k-cost-s').textContent = '지육 ' + nf(m.carcassCost) + ' + 부대 ' + nf(m.extraCost);
+    $('#k-revenue').textContent = nf(m.totalRevenue);
+    $('#k-revenue-s').textContent = '판매 ' + nSale + '종 · ' + M.fmtDec(m.totalSaleWeight, 1) + 'kg';
+    $('#k-profit').textContent = M.signed(m.profit);
+    $('#k-profit-s').textContent = '예상 매출 − 총 사입 원가';
+    $('#k-margin').textContent = f.saleWeightValid ? (m.marginRate * 100).toFixed(1) : '0';
+    $('#k-margin-s').textContent = '목표 ' + M.pct(m.targetMarginRate) + ' 대비 ' + (m.marginRate >= m.targetMarginRate ? '+' : '') + M.fmtDec((m.marginRate - m.targetMarginRate) * 100, 1) + '%p';
+    $('#k-target').textContent = (m.targetMarginRate * 100).toFixed(1);
+    $('#k-target-s').textContent = '도달 매출 ' + nf(m.targetRevenue) + '원';
+    $('#k-loss').textContent = (m.lossRate * 100).toFixed(1);
+    $('#k-loss-s').textContent = '로스 ' + M.fmtDec(m.totalLossWeight, 1) + 'kg · 목표 ' + M.pct(m.targetLossRate) + (f.lossOver ? ' 초과' : ' 이내');
+    $('#k-sale').textContent = M.fmtDec(m.totalSaleWeight, 1);
+    $('#k-sale-s').textContent = '판매 수율 ' + M.fmtDec(m.saleYieldPct, 1) + '% · 판매 ' + nSale + '부위';
+    var lv = v.level;
+    $('#kpi-profit').className = 'kpi' + (lv === 'bad' ? ' bad' : (lv === 'warn' ? ' warn' : (lv === 'ok' ? ' hl' : '')));
+    $('#kpi-margin').className = 'kpi' + (lv === 'bad' ? ' bad' : (lv === 'warn' ? ' warn' : ' hl'));
+    $('#kpi-loss').className = 'kpi' + (f.lossOver ? ' warn' : '');
+    $('#kpi-revenue').className = 'kpi' + (lv === 'bad' ? ' bad' : '');
+
+    /* 마진 요약 */
+    $('#b-yield').textContent = '수율 합계 ' + M.fmtDec(m.yieldSum, 1) + '% · ' + (f.yieldSumOk ? '정상' : (f.yieldOver ? '과대' : '부족'));
+    $('#b-margin').textContent = M.pct(m.marginRate) + ' / ' + M.pct(m.targetMarginRate);
+    $('#b-sale').textContent = M.fmtDec(m.totalSaleWeight, 1) + 'kg / 로스 ' + M.fmtDec(m.totalLossWeight, 1) + 'kg';
+    $('#b-avg').textContent = f.saleWeightValid ? (nf(m.weightedAvgPrice) + '원/kg') : '—';
+    $('#b-be').textContent = f.saleWeightValid ? (nf(m.costPerSaleKg) + '원/kg') : '—';
+    $('#b-targetPrice').textContent = f.saleWeightValid ? (nf(m.targetPricePerKg) + '원/kg') : '—';
+    $('#b-note').textContent = m.speciesLabel + ' · 지육 ' + M.fmtDec(m.carcassKg, 1) + 'kg · kg당 사입가 ' + nf(m.pricePerKg) + '원 · 부대비용 ' + nf(m.extraCost) + '원 · 판매 ' + nSale + '종 ' + M.fmtDec(m.totalSaleWeight, 1) + 'kg(수율 ' + M.fmtDec(m.saleYieldPct, 1) + '%) + 로스 ' + nLoss + '종 ' + M.fmtDec(m.totalLossWeight, 1) + 'kg(수율 ' + M.fmtDec(m.lossYieldPct, 1) + '%)' + (m.topPart ? ' · 매출 1위 ' + m.topPart.name + ' ' + M.pct(m.topPart.revenueShare) : '');
+    $('#b-rule').innerHTML = '실마진율 = (예상 매출 ' + nf(m.totalRevenue) + '원 − 총 사입 원가 ' + nf(m.totalCost) + '원) ÷ 예상 매출 = <b>' + M.pct(m.marginRate) + '</b> · 손익분기 = 총 사입 원가 ÷ 판매 정육 ' + M.fmtDec(m.totalSaleWeight, 1) + 'kg = <b>' + nf(m.costPerSaleKg) + '원/kg</b> · 목표 마진 ' + M.pct(m.targetMarginRate) + ' 반영 단가 = 손익분기 ÷ (1 − ' + M.pct(m.targetMarginRate) + ') = <b>' + nf(m.targetPricePerKg) + '원/kg</b>';
+
+    renderCharts(res);
+    renderTable(res);
+    renderFindings(res);
+  }
+
+  /* ── SVG 차트 ── */
+  function colorOf(p) { return p.kind === 'sale' ? PALETTE[p.index % PALETTE.length] : 'url(#lossHatch)'; }
+
+  function mixChartSvg(res) {
+    var m = res.metrics;
+    var active = res.parts.filter(function (p) { return p.yieldPct > 0; });
+    if (!active.length) return '<div class="slot-empty">수율을 입력하면 지육 구성 막대가 그려집니다</div>';
+    var maxPct = Math.max(100, m.yieldSum);
+    var scale = 1000 / maxPct;
+    var barY = 28, barH = 46;
+    var out = [];
+    out.push('<svg class="chart-svg" id="mixSvg" viewBox="0 0 1000 104" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="지육 중량 대비 부위별 수율과 로스 구성 막대" preserveAspectRatio="xMidYMid meet">');
+    out.push('<text x="0" y="17" font-size="17" font-weight="800" fill="#33414f">지육 ' + M.fmtDec(m.carcassKg, 1) + 'kg — 판매 ' + M.fmtDec(m.totalSaleWeight, 1) + 'kg(' + M.fmtDec(m.saleYieldPct, 1) + '%) + 로스 ' + M.fmtDec(m.totalLossWeight, 1) + 'kg(' + M.fmtDec(m.lossYieldPct, 1) + '%)</text>');
+    var x = 0;
+    res.parts.forEach(function (p) {
+      if (p.yieldPct <= 0) return;
+      var w = p.yieldPct * scale;
+      var col = colorOf(p);
+      var tip = p.name + ' ' + M.fmtDec(p.yieldPct, 1) + '% · ' + M.fmtDec(p.weightKg, 2) + 'kg' + (p.kind === 'loss' ? ' (로스)' : ' · ' + nf(p.pricePerKg) + '원/kg');
+      out.push('<rect class="mix-seg" data-kind="' + p.kind + '" data-name="' + esc(p.name) + '" data-yield="' + p.yieldPct + '" x="' + x.toFixed(2) + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" fill="' + col + '" stroke="#ffffff" stroke-width="1.5"><title>' + esc(tip) + '</title></rect>');
+      var labelFill = p.kind === 'sale' ? '#ffffff' : '#2c3945';
+      if (w >= 58) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 20) + '" text-anchor="middle" font-size="16" font-weight="800" fill="' + labelFill + '" pointer-events="none">' + esc(shortName(p.name)) + '</text>');
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 38) + '" text-anchor="middle" font-size="14" font-weight="700" fill="' + labelFill + '" pointer-events="none">' + M.fmtDec(p.yieldPct, 1) + '%</text>');
+      } else if (w >= 26) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 29) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + labelFill + '" pointer-events="none">' + M.fmtDec(p.yieldPct, 1) + '</text>');
+      }
+      x += w;
+    });
+    if (m.yieldSum < 100 - 1e-9) {
+      var gw = (100 - m.yieldSum) * scale;
+      out.push('<rect class="mix-gap" x="' + x.toFixed(2) + '" y="' + barY + '" width="' + gw.toFixed(2) + '" height="' + barH + '" fill="#f2f4f5" stroke="#b3bdc6" stroke-width="1.2" stroke-dasharray="5 4"><title>' + esc('미입력 수율 ' + M.fmtDec(100 - m.yieldSum, 1) + '%p · ' + M.fmtDec(m.carcassKg * (100 - m.yieldSum) / 100, 1) + 'kg') + '</title></rect>');
+      if (gw >= 40) out.push('<text x="' + (x + gw / 2).toFixed(2) + '" y="' + (barY + 28) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6b7a88" pointer-events="none">미입력 ' + M.fmtDec(100 - m.yieldSum, 1) + '%</text>');
+    }
+    var x100 = 100 * scale;
+    if (maxPct > 100) {
+      out.push('<line x1="' + x100.toFixed(2) + '" y1="24" x2="' + x100.toFixed(2) + '" y2="76" stroke="#a8231c" stroke-width="1.8" stroke-dasharray="4 3"/>');
+      out.push('<text x="' + (x100 - 4).toFixed(2) + '" y="' + (barY + barH + 19) + '" text-anchor="end" font-size="14" font-weight="800" fill="#a8231c">100% 기준</text>');
+    }
+    out.push('<text x="0" y="' + (barY + barH + 19) + '" font-size="14" font-weight="700" fill="#6b7a88">0%</text>');
+    out.push('<text x="1000" y="' + (barY + barH + 19) + '" text-anchor="end" font-size="14" font-weight="700" fill="#6b7a88">' + M.fmtDec(maxPct, 1) + '%</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function revChartSvg(res) {
+    var sale = res.parts.filter(function (p) { return p.kind === 'sale' && p.yieldPct > 0; })
+      .slice().sort(function (a, b) { return b.revenue - a.revenue; });
+    if (!sale.length) return '<div class="slot-empty">판매 부위를 입력하면 매출 기여 막대가 그려집니다</div>';
+    var maxRev = 1;
+    sale.forEach(function (p) { if (p.revenue > maxRev) maxRev = p.revenue; });
+    var top = 8, rowH = 42, barH = 22, barX = 156, maxBarW = 560;
+    var H = top + sale.length * rowH + 8;
+    var out = [];
+    out.push('<svg class="chart-svg" id="revSvg" viewBox="0 0 1000 ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="부위별 매출 기여 막대" preserveAspectRatio="xMidYMid meet">');
+    sale.forEach(function (p, i) {
+      var y = top + i * rowH;
+      var w = Math.max(3, p.revenue / maxRev * maxBarW);
+      var col = PALETTE[p.index % PALETTE.length];
+      out.push('<text x="0" y="' + (y + 15) + '" font-size="16" font-weight="800" fill="#33414f">' + esc(shortName(p.name)) + '</text>');
+      out.push('<text x="0" y="' + (y + 33) + '" font-size="12.5" font-weight="600" fill="#6b7a88">' + M.fmtDec(p.weightKg, 1) + 'kg</text>');
+      out.push('<rect class="rev-bar" data-name="' + esc(p.name) + '" data-revenue="' + p.revenue + '" x="' + barX + '" y="' + (y + 4) + '" width="' + w.toFixed(2) + '" height="' + barH + '" rx="3" fill="' + col + '"><title>' + esc(p.name + ' 매출 ' + nf(p.revenue) + '원 · 비중 ' + M.pct(p.revenueShare)) + '</title></rect>');
+      out.push('<text x="' + (barX + w + 9).toFixed(2) + '" y="' + (y + 21) + '" font-size="15" font-weight="700" fill="#151a20">' + nf(p.revenue) + '원 · ' + M.pct(p.revenueShare) + '</text>');
+    });
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function renderCharts(res) {
+    var m = res.metrics;
+    $('#mixChart').innerHTML = mixChartSvg(res);
+    $('#revChart').innerHTML = revChartSvg(res);
+    var legend = res.parts.filter(function (p) { return p.yieldPct > 0; }).map(function (p) {
+      var sw = p.kind === 'sale' ? 'background:' + PALETTE[p.index % PALETTE.length] : 'background:repeating-linear-gradient(135deg,#9aa7b2 0 2px,#e7ebee 2px 5px);border:1px solid #9aa7b2';
+      return '<span class="lg"><i style="' + sw + '"></i>' + esc(p.name) + ' <b>' + M.fmtDec(p.yieldPct, 1) + '% · ' + M.fmtDec(p.weightKg, 1) + 'kg</b></span>';
+    }).join('');
+    $('#mixLegend').innerHTML = legend;
+    $('#chartNote').textContent = '막대는 입력된 수율을 ' + M.fmtDec(Math.max(100, m.yieldSum), 1) + '% 기준으로 그린 것입니다. 빗금 구간은 비식용 로스(뼈·비계·근막·드립)입니다 · 매출 기여 차트는 판매 부위를 매출순으로 정렬했습니다';
+  }
+
+  /* ── 정산표 ── */
+  function renderTable(res) {
+    var m = res.metrics, v = res.verdict;
+    var rows = res.parts.map(function (p) {
+      var isLoss = p.kind === 'loss';
+      var gapChip = '—';
+      if (!isLoss) {
+        gapChip = '<span class="chip ' + (p.meetsTarget ? 'ok' : 'warn') + '">' + (p.meetsTarget ? '+' : '-') + nf(Math.abs(p.priceGap)) + '원</span>';
+      }
+      return '<tr class="res-row' + (isLoss ? ' lossrow' : '') + '" data-kind="' + p.kind + '" data-name="' + esc(p.name) + '">' +
+        '<td><b>' + esc(p.name) + '</b></td>' +
+        '<td><span class="chip ' + (isLoss ? 'mut' : 'ok') + '">' + p.kindLabel + '</span></td>' +
+        '<td>' + M.fmtDec(p.yieldPct, 1) + '</td>' +
+        '<td>' + M.fmtDec(p.weightKg, 2) + '</td>' +
+        '<td>' + (isLoss ? '—' : nf(p.pricePerKg)) + '</td>' +
+        '<td>' + (isLoss ? '—' : nf(p.revenue)) + '</td>' +
+        '<td>' + (isLoss ? '—' : M.pct(p.revenueShare)) + '</td>' +
+        '<td>' + (isLoss ? '—' : nf(p.breakEvenPrice)) + '</td>' +
+        '<td>' + (isLoss ? '—' : nf(p.targetPrice)) + '</td>' +
+        '<td>' + gapChip + '</td>' +
+        '</tr>';
+    }).join('');
+    var totalWeight = m.totalSaleWeight + m.totalLossWeight;
+    rows += '<tr class="totalrow" id="partTotalRow">' +
+      '<td>합계</td>' +
+      '<td>판매 ' + res.parts.filter(function (p) { return p.kind === 'sale'; }).length + ' · 로스 ' + res.parts.filter(function (p) { return p.kind === 'loss'; }).length + '</td>' +
+      '<td>' + M.fmtDec(m.yieldSum, 1) + '</td>' +
+      '<td>' + M.fmtDec(totalWeight, 2) + '</td>' +
+      '<td>—</td>' +
+      '<td>' + nf(m.totalRevenue) + '</td>' +
+      '<td>' + (m.totalRevenue > 0 ? '100.0%' : '—') + '</td>' +
+      '<td>' + (m.totalSaleWeight > 0 ? nf(m.costPerSaleKg) : '—') + '</td>' +
+      '<td>' + (m.totalSaleWeight > 0 ? nf(m.targetPricePerKg) : '—') + '</td>' +
+      '<td><span class="chip ' + v.level + '">' + esc(v.label) + '</span></td>' +
+      '</tr>';
+    $('#partTableBody').innerHTML = rows;
+    $('#partNote').innerHTML = '총 사입 원가를 판매 부위 정육 중량에 비례 배분 → 손익분기 kg당 단가 = 총 사입 원가 <b>' + nf(m.totalCost) + '원</b> ÷ 판매 정육 <b>' + M.fmtDec(m.totalSaleWeight, 1) + 'kg</b> = <b>' + nf(m.costPerSaleKg) + '원/kg</b> · 목표 마진 ' + M.pct(m.targetMarginRate) + ' 반영 최소 판매가 = <b>' + nf(m.targetPricePerKg) + '원/kg</b> · 목표 단가 미달 부위 <b>' + m.belowTargetCount + '개</b>';
+  }
+
+  /* ── 진단 ── */
+  function renderFindings(res) {
+    var rank = { bad: 0, warn: 1, info: 2, ok: 3 };
+    var list = res.findings.map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) {
+      return (rank[a.f.level] - rank[b.f.level]) || (a.i - b.i);
+    }).map(function (x) { return x.f; });
+    var hiddenN = 0;
+    $('#finds').innerHTML = list.map(function (f, i) {
+      var hide = i >= 6;
+      if (hide) hiddenN++;
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amountText ? '<span class="amt">' + esc(f.amountText) + '</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 상위 6건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 조건이 없습니다 — "현재 조건 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · ' + esc(s.species) + ' · 지육 ' + M.fmtDec(s.carcassKg, 1) + 'kg · 실마진율 ' + esc(s.marginPct) + ' · 실수익 ' + M.signed(s.profit) + '원 · ' + esc(s.verdict) + '</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var preset = inp.preset ? M.presetById(inp.preset) : null;
+    var now = new Date();
+    var label = preset ? preset.label : '직접 입력';
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      species: res.metrics.speciesLabel, carcassKg: res.metrics.carcassKg, marginPct: M.pct(res.metrics.marginRate),
+      profit: res.metrics.profit, verdict: res.verdict.label, input: inp
+    });
+    if (S.slots.length > M.MAX_SLOTS) S.slots = S.slots.slice(0, M.MAX_SLOTS);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 조건을 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  $('#addSale').addEventListener('click', function () {
+    var host = $('#partBody');
+    var ph = host.querySelector('.row-empty');
+    if (ph) ph.remove();
+    host.insertAdjacentHTML('beforeend', partRowHtml({ name: '', kind: 'sale', yieldPct: 0, pricePerKg: 0 }));
+    render();
+    var rows = host.querySelectorAll('.part-row');
+    var last = rows[rows.length - 1];
+    if (last) last.querySelector('[data-f=name]').focus();
+  });
+  $('#addLoss').addEventListener('click', function () {
+    var host = $('#partBody');
+    var ph = host.querySelector('.row-empty');
+    if (ph) ph.remove();
+    host.insertAdjacentHTML('beforeend', partRowHtml({ name: '새 로스', kind: 'loss', yieldPct: 0, pricePerKg: 0 }));
+    render();
+    var rows = host.querySelectorAll('.part-row');
+    var last = rows[rows.length - 1];
+    if (last) last.querySelector('[data-f=name]').focus();
+  });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-del]') : null;
+    if (btn) {
+      var row = btn.closest('.part-row');
+      if (row) row.remove();
+      render();
+    }
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'pork-ok');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 조건</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 조건을 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 조건을 삭제했습니다');
+    }
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.res), '정산 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('meatyield-calc_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.type === 'file' || e.target.type === 'checkbox')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    if (t.id === 'in-species') { applySpecies(t.value); return; }
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  loadSlots();
+  renderSlots();
+  fillPresets();
+  applyPreset('pork-ok');
+})();
+</script>
+</body>
+</html>
