@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BakeryCost Calc — 베이커리 베이커스 퍼센트·발효 수율 &amp; 실원가 정산기</title>
+<meta name="description" content="밀가루 기준 배합비(베이커스 퍼센트)로 반죽 총량·수분율·반죽 로스·굽기 감량·개당 실원가를 계산하고 매장 직판·배달앱·카페 도매납품 채널별 수수료, 마진율, 원가율, 손익분기 판매수량을 적정·주의·적자 위험으로 판정합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#1b1712; --ink2:#4a4033; --mut:#7d7263; --line:#e4ddd2; --line2:#f0ebe2;
+  --paper:#f5f1e9; --white:#fff;
+  --navy:#16120d; --navy2:#211a12;
+  --accent:#a35a17; --accent2:#7c3f0a; --accent-soft:#fdf3e6; --accent-bright:#ffd08a;
+  --brass:#9a6a24; --brass-soft:#fbf3e4;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(22,18,13,.08); --shadow-sm:0 2px 10px rgba(22,18,13,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#cdc3b5;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#dd9640,#7c3f0a);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(163,90,23,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#a2957f;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#ffe0b8;background:rgba(163,90,23,.28);border:1px solid rgba(217,139,60,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#ffd08a;box-shadow:0 0 0 3px rgba(255,208,138,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#16120d;background:#dfb877;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#1c150e 60%,#281e14 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(163,90,23,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#ffe0b8;border:1px solid rgba(255,224,184,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(255,208,138,.16)}
+.hero p{margin:0;color:#b3a692;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-side span{font-size:11.5px;color:#948a7a;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#ffe0b8;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#e0c29a;background:#fdf8f0}
+.pill.on{background:var(--accent-soft);border-color:#e2b981;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f5ef;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+.channel-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.channel-tabs .pill{flex:0 1 auto}
+.channel-tabs .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.channel-tabs .pill.on span{color:#ffe0b8}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+.row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2,.row2+.row1,.row3+.row1,.checks+.row2,.row2+.checks,.derived+.row2,.checks+.checks,.row3+.derived,.row2+.derived,.row1+.row3,.row1+.derived,.row1+.row1{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input:disabled{background:#f1f3f5;color:var(--mut)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #eccfa9;outline-offset:1px;border-color:#d49a5a}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%237d7263' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#fbf4e9;border:1px solid #efd9b8;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.derived.blue{background:#f3f7fc;border-color:#dce8f5}
+.derived.blue b{color:#123a6a}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#fdf8f0;border-color:#e0c29a}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.btn-sm{padding:8px 11px;min-height:38px;font-size:12px}
+
+/* ingredient rows */
+.part-row{display:grid;grid-template-columns:minmax(0,1fr) 78px 72px 74px 84px 40px;gap:6px;align-items:end;padding:7px 0;border-bottom:1px dashed var(--line2)}
+.part-row:first-child{padding-top:2px}
+.part-row input[type=text],.part-row input[type=number],.part-row select{min-height:40px;padding:6px 7px;font-size:15px}
+.part-row.is-flour .p-kg{background:#fbf4e9;color:var(--accent2)}
+.part-row.is-water .p-kg{background:#f3f7fc;color:#123a6a}
+.p-kg{min-height:40px;border:1px solid var(--line2);border-radius:9px;background:#f7f9fc;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#123a6a;white-space:nowrap}
+.tdel{border:1px solid var(--line);background:#fff;border-radius:8px;width:40px;min-width:40px;min-height:40px;height:100%;max-height:42px;color:var(--mut);font-size:14px;display:grid;place-items:center;padding:0;align-self:end;margin-top:0}
+.tdel:hover{color:var(--bad);border-color:#e9bdb9}
+.m-row-head{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 3px;font-size:10.5px;color:var(--mut);font-weight:700}
+.m-row-head .del-sp{width:44px}
+.add-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row-add{margin-top:6px;border:1px dashed #e2b981;background:#fdf8f0;color:var(--accent2);border-radius:9px;padding:9px 11px;font-size:12px;font-weight:700;width:100%;min-height:40px}
+.row-add:hover{background:var(--accent-soft)}
+.row-add.flour{border-color:#c9d2d9;background:#f7f8f9;color:var(--ink2)}
+.row-empty{font-size:11.5px;color:var(--mut);padding:8px 2px 4px}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict.none .vbadge{background:linear-gradient(150deg,#8c8578,#575046)}
+.verdict.none b{color:var(--ink2)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:16px;flex:none;text-align:right}
+.vstat div b{font-size:15px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+.vreasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.reason{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:#fbfcfc;color:var(--ink2)}
+.reason.ok{background:var(--ok-soft);border-color:#cbe9dd;color:var(--ok)}
+.reason.warn{background:var(--warn-soft);border-color:#f0dfbd;color:var(--warn)}
+.reason.bad{background:var(--bad-soft);border-color:#f0cfcb;color:var(--bad)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#fdf6ea,#fbead3);border-color:#efd6b4}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfcfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* charts */
+.charts-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.chart-box{border:1px solid var(--line2);border-radius:12px;background:#fbfaf6;padding:10px;min-width:0}
+.chart-title{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--ink2)}
+.chart-svg{display:block;width:100%;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 0;font-size:10.5px;color:var(--mut)}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chart-legend .lg i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.chart-legend .lg b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.chart-note{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.5}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfcfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:92px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f7f9fc;font-weight:800;border-top:1px solid var(--line)}
+tr.activech td{background:#fdf6ea!important;font-weight:700;border-top:1px solid #ecd6b1;border-bottom:1px solid #ecd6b1}
+tr.ingrow td{background:#fbfbf9;color:var(--mut)}
+tr.ingrow.is-flourrow td{background:#fdfaf4;color:var(--ink)}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.res-table{min-width:560px}
+.ch-table{min-width:820px}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li.info .dot{background:#5d7da3}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;line-height:1.45}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.ok .amt{color:var(--ok)}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.bad .amt{color:var(--bad)}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+.finds li.warn .amt{color:var(--warn)}
+
+/* slots */
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#16120d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#16120d;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(22,18,13,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#948a7a;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#cdc3b5;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#dfb877;color:#16120d}
+.cta-bar a.main:hover{background:#e8c78d}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.9}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.slot-list,.tdel,.row-add,.row-empty,.print-hide-print,.vreasons,.chart-legend,.chart-note,.channel-tabs{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #16120d}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .basis-cell{padding:2px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .charts-grid{grid-template-columns:1.05fr 1fr;gap:4px}
+  .chart-box{padding:3px;border-radius:5px;background:#fff}
+  .chart-title{font-size:7.6px;margin-bottom:1px}
+  .chart-svg{max-height:34mm}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.4px}
+  th,td{padding:0.8px 3px}
+  th{font-size:6.9px}
+  td .note{display:none}
+  .res-table,.ch-table{min-width:0}
+  .checkline{font-size:7.8px;margin-top:2px}
+  .chip{font-size:7.2px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px;line-height:1.25}
+  .finds li .amt{font-size:7.8px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#7d7263}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+  .charts-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand{min-height:44px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .part-row{grid-template-columns:66px 74px 74px minmax(0,1fr);grid-template-areas:"pname pname pname pdel" "pkind pyield pkg pprice";gap:6px 6px}
+  .part-row .p-name{grid-area:pname}.part-row .p-kind{grid-area:pkind}.part-row .p-yield{grid-area:pyield}.part-row .p-kgwrap{grid-area:pkg}.part-row .p-price{grid-area:pprice}.part-row .p-del{grid-area:pdel}
+  .part-row input[type=text],.part-row input[type=number],.part-row select{min-height:46px;font-size:16px;padding:6px 6px}
+  .p-kg{min-height:46px;font-size:13px;padding:0 6px}
+  .tdel{width:44px;min-width:44px;min-height:46px;max-height:none;height:auto}
+  .row-add{min-height:46px}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px;font-size:16px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .res-table{min-width:600px}
+  .ch-table{min-width:820px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+  .slot-btn{min-height:44px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="lossHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="14" height="14" fill="#f6dedb"/><line x1="0" y1="0" x2="0" y2="14" stroke="#c0655c" stroke-width="3.5"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14c0-4.5 3.6-8 8-8s8 3.5 8 8v1.5c0 1.4-1.1 2.5-2.5 2.5h-11C5.1 18 4 16.9 4 15.5V14z"/><path d="M8 11.5c1.2-1.6 2.6-2.4 4-2.4s2.8.8 4 2.4M9 9l-1-2M15 9l1-2"/></svg></span>
+      <span><b>BakeryCost Calc</b><span class="brandsub">베이커스 퍼센트 · 발효 수율 · 실원가 정산기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">BAKER'S PERCENTAGE · 굽기 감량·개당 원가 · 3초 정산</span>
+      <h1>밀가루 배합비만 넣으면<br><em>개당 실원가·채널 마진</em> 3초 정산</h1>
+      <p>밀가루 기준 배합비(베이커스 퍼센트)와 밀가루 중량 또는 완성 개수를 넣으면 재료별 실제 g, 총 반죽, 수분율, 반죽·분할 로스와 굽기 감량 후 판매 가능 개수를 계산합니다. 포장비·인건비·오븐 전력비를 더한 개당 원가와 매장 직판·배달앱·카페 도매납품 채널별 수수료·마진율·원가율·손익분기 판매수량을 적정·주의·적자 위험으로 판정합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-margin">—</b><span>마진율</span></div>
+      <div><b id="h-cost">—</b><span>개당 원가</span></div>
+      <div><b id="h-profit">—</b><span>배치 순이익</span></div>
+      <div><b id="h-level">—</b><span>종합 판정</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>프리셋 · 레시피 스케일링</h2>
+          <span class="hint">밀가루 중량 또는 완성 개수로<br>배합비를 한 번에 환산</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋을 고르면 배합비·스케일·가격·채널 조건이 한 번에 채워집니다</p>
+          <div class="row1">
+            <label class="field"><span>레시피 이름</span><input type="text" id="in-recipeName" maxlength="40" value="소금빵" placeholder="예: 소금빵" aria-label="레시피 이름"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>스케일 방식</span><select id="in-scaleMode" aria-label="스케일 방식"></select></label>
+            <label class="field" id="field-flour"><span>밀가루 총량 (g)</span><input type="number" id="in-targetFlourG" min="0" step="10" inputmode="decimal" value="3000" aria-label="밀가루 총량 g"></label>
+            <label class="field" id="field-piece" style="display:none"><span>목표 완성 개수 (개)</span><input type="number" id="in-targetPieces" min="0" step="1" inputmode="numeric" value="60" aria-label="목표 완성 개수"></label>
+            <label class="field"><span>개당 반죽 중량 (g)</span><input type="number" id="in-doughPerPieceG" min="0" step="0.5" inputmode="decimal" value="55" aria-label="개당 반죽 중량 g"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>반죽·분할 로스 (%)</span><input type="number" id="in-mixLoss" min="0" max="99" step="0.1" inputmode="decimal" value="2" aria-label="반죽 분할 로스 %"></label>
+            <label class="field"><span>굽기 감량률 (%)</span><input type="number" id="in-bakeLoss" min="0" max="95" step="0.5" inputmode="decimal" value="12" aria-label="굽기 감량률 %"></label>
+            <label class="field"><span>불량·미판매 폐기 (%)</span><input type="number" id="in-defect" min="0" max="100" step="0.5" inputmode="decimal" value="3" aria-label="불량 미판매 폐기 %"></label>
+          </div>
+          <div class="derived">
+            <span id="scaleDerived">밀가루 3,000g → 총 반죽 5,676g → 로스 2% 후 5,562g → 55g × 101개</span>
+            <span>총 반죽 <b id="totalDoughQuick">5,676g</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="bakeDerived">굽기 감량 12% → 완성 48.4g/개 · 판매 가능 97개(폐기 4개)</span>
+            <span>판매 가능 <b id="sellableQuick">97개</b></span>
+          </div>
+          <p class="sub">스케일 방식이 <b>밀가루 중량 기준</b>이면 밀가루 총량(g)을 그대로 쓰고, <b>완성 개수 기준</b>이면 목표 개수 × 개당 반죽(g)이 되도록 밀가루와 재료를 역산합니다. <b>반죽·분할 로스</b>는 반죽에서 떨어져 나가는 로스 비율, <b>굽기 감량률</b>은 오븐에서 수분이 빠져 줄어드는 비율, <b>불량·미판매 폐기</b>는 구운 뒤 못 팔게 되는 비율입니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>채널 · 가격 · 비용 조건</h2>
+          <span class="hint">매장·배달앱·도매 납품가와<br>수수료·포장·인건비를 넣습니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="sep"><span>채널별 판매가 · 수수료</span><b>원/개 · %</b></div>
+          <div class="row2">
+            <label class="field"><span>매장 판매가 (원/개)</span><input type="number" id="in-storePrice" min="0" step="50" inputmode="numeric" value="2100" aria-label="매장 판매가 원"></label>
+            <label class="field"><span>카드 수수료 (%)</span><input type="number" id="in-storeCardFeePct" min="0" max="100" step="0.1" inputmode="decimal" value="1.5" aria-label="카드 수수료 %"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>배달앱 판매가 (원/개)</span><input type="number" id="in-deliveryPrice" min="0" step="50" inputmode="numeric" value="2500" aria-label="배달앱 판매가 원"></label>
+            <label class="field"><span>중개이용료 (%)</span><input type="number" id="in-deliveryCommissionPct" min="0" max="100" step="0.1" inputmode="decimal" value="9.8" aria-label="배달앱 중개이용료 %"></label>
+            <label class="field"><span>결제수수료 (%)</span><input type="number" id="in-deliveryPaymentFeePct" min="0" max="100" step="0.1" inputmode="decimal" value="3" aria-label="배달앱 결제수수료 %"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>배달비 부담 (원/건)</span><input type="number" id="in-deliveryBurdenPerOrder" min="0" step="100" inputmode="numeric" value="2500" aria-label="배달비 부담 원"></label>
+            <label class="field"><span>주문당 평균 개수 (개)</span><input type="number" id="in-avgPiecesPerOrder" min="0" step="0.5" inputmode="decimal" value="2" aria-label="주문당 평균 개수"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>카페 납품가 (원/개)</span><input type="number" id="in-wholesalePrice" min="0" step="50" inputmode="numeric" value="1100" aria-label="카페 납품가 원"></label>
+            <label class="field"><span>납품 운송비 (원/개)</span><input type="number" id="in-wholesaleDeliveryPerPiece" min="0" step="10" inputmode="numeric" value="30" aria-label="납품 운송비 원"></label>
+          </div>
+          <div class="sep"><span>원가 · 목표</span><b>배치 기준</b></div>
+          <div class="row2">
+            <label class="field"><span>포장비 (원/개)</span><input type="number" id="in-packagingPerPiece" min="0" step="10" inputmode="numeric" value="100" aria-label="포장비 원"></label>
+            <label class="field"><span>배치 인건비·전력비 (원)</span><input type="number" id="in-laborCostBatch" min="0" step="1000" inputmode="numeric" value="48000" aria-label="배치 인건비 전력비 원"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>목표 마진율 (%)</span><input type="number" id="in-targetMargin" min="0" max="95" step="0.5" inputmode="decimal" value="30" aria-label="목표 마진율 %"></label>
+            <label class="field"><span>목표 재료 원가율 (%)</span><input type="number" id="in-targetFoodCost" min="0" max="100" step="0.5" inputmode="decimal" value="35" aria-label="목표 재료 원가율 %"></label>
+            <label class="field"><span>목표 불량·폐기율 (%)</span><input type="number" id="in-targetDefect" min="0" max="100" step="0.5" inputmode="decimal" value="5" aria-label="목표 불량 폐기율 %"></label>
+          </div>
+          <div class="derived">
+            <span id="costQuickDerived">배치 원가 66,172원 (재료 8,472 + 포장 9,700 + 인건 48,000) · 매장 직판 개당 682원</span>
+            <span>개당 원가 <b id="costQuick">682원</b></span>
+          </div>
+          <p class="sub"><b>개당 원가</b> = (재료비 + 포장비 × 판매 가능 개수 + 배치 인건비·전력비) ÷ 판매 가능 개수입니다. <b>배달앱 수수료</b>는 판매가 × (중개이용료 + 결제수수료) + 배달비 부담 ÷ 주문당 평균 개수, <b>카페 도매</b>는 납품 운송비만 붙습니다. 수수료율·배달비 부담은 실제 계약 조건에 맞게 고쳐 쓰세요</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>배합비 (베이커스 퍼센트)</h2>
+          <span class="hint">밀가루 행을 100% 기준으로<br>나머지 재료를 %로 적습니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="derived" style="margin-top:0">
+            <span id="ingDerived">밀가루 3,000g · 수분율 68.0% · 전체 베이커스 189.2% · 재료비 8,472원</span>
+            <span class="chip ok" id="flourBadge">밀가루 100.0% · 정상</span>
+          </div>
+          <div class="m-row-head" style="margin-top:8px"><span style="flex:1">재료명 · 구분 · 베이커스 % · 실제 g · 단가 원/kg</span><span class="del-sp">삭제</span></div>
+          <div id="ingBody"></div>
+          <div class="add-btns">
+            <button class="row-add" id="addOther" type="button">+ 재료 추가</button>
+            <button class="row-add flour" id="addFlour" type="button">+ 밀가루 추가</button>
+          </div>
+          <p class="sub"><b>베이커스 퍼센트</b>는 밀가루 총량을 100%로 두고 다른 재료의 중량을 밀가루 대비 %로 적는 방식입니다. 재료 중량(g) = 밀가루 입력량 × 베이커스 % ÷ 100, <b>수분율</b> = 수분 재료(물·우유·흰자 등) 베이커스 % 합계 ÷ 밀가루 % 합계 × 100입니다. 밀가루 행의 % 합계가 100%와 다르면 경고 배지가 뜹니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="channel-tabs" id="channelTabs" role="tablist" aria-label="적용할 판매 채널 선택"></div>
+
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">입력 대기</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-price">0</b><span>판매가</span></div>
+          <div><b id="v-cost">0</b><span>개당 원가</span></div>
+          <div><b id="v-profit">0</b><span>개당 순마진</span></div>
+        </div>
+      </div>
+      <div class="vreasons" id="vReasons"></div>
+
+      <div class="print-head">
+        <h1>베이커리 실원가·채널 마진 리포트 — <span id="p-title">—</span></h1>
+        <p>종합 판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi" id="kpi-flour"><span>밀가루 총량</span><b><span id="k-flour">0</span><i>g</i></b><em id="k-flour-s">—</em></div>
+        <div class="kpi" id="kpi-dough"><span>총 반죽</span><b><span id="k-dough">0</span><i>g</i></b><em id="k-dough-s">—</em></div>
+        <div class="kpi" id="kpi-pieces"><span>판매 가능 개수</span><b><span id="k-pieces">0</span><i>개</i></b><em id="k-pieces-s">—</em></div>
+        <div class="kpi" id="kpi-weight"><span>완성 빵 1개 중량</span><b><span id="k-weight">0</span><i>g</i></b><em id="k-weight-s">—</em></div>
+        <div class="kpi" id="kpi-ingcost"><span>배치 재료비</span><b><span id="k-ingcost">0</span><i>원</i></b><em id="k-ingcost-s">—</em></div>
+        <div class="kpi" id="kpi-unitcost"><span>개당 원가</span><b><span id="k-unitcost">0</span><i>원</i></b><em id="k-unitcost-s">—</em></div>
+        <div class="kpi hl" id="kpi-margin"><span>마진율</span><b><span id="k-margin">0</span><i>%</i></b><em id="k-margin-s">—</em></div>
+        <div class="kpi" id="kpi-batchprofit"><span>배치 순이익</span><b><span id="k-batchprofit">0</span><i>원</i></b><em id="k-batchprofit-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>마진 요약</h2>
+          <span class="hint">수분율·원가 구성·수수료<br>손익분기를 한눈에</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>배합비 · 수분율</span><b id="b-spec">—</b></div>
+            <div class="basis-cell"><span>개당 원가 구성</span><b id="b-cost">—</b></div>
+            <div class="basis-cell"><span>채널 · 판매가</span><b id="b-price">—</b></div>
+            <div class="basis-cell"><span>개당 수수료</span><b id="b-fee">—</b></div>
+            <div class="basis-cell"><span>마진율 / 목표 마진율</span><b id="b-margin">—</b></div>
+            <div class="basis-cell"><span>손익분기 판매수량</span><b id="b-be">—</b></div>
+          </div>
+          <p class="basis-reason" id="b-note">—</p>
+          <p class="basis-rule" id="b-rule">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="chartPanel">
+        <div class="panel-head">
+          <h2>원가 구성 · 채널 비교 차트 (SVG)</h2>
+          <span class="hint">왼쪽: 선택 채널의 개당 원가 구성<br>오른쪽: 세 채널 순마진 비교</span>
+        </div>
+        <div class="panel-body">
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">개당 판매가 구성 — 재료·포장·인건비·수수료·순이익</h3>
+              <div id="costChart"></div>
+              <div class="chart-legend" id="costLegend"></div>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">채널별 개당 순마진 비교 (매장 직판 · 배달앱 · 카페 도매납품)</h3>
+              <div id="channelChart"></div>
+            </div>
+          </div>
+          <p class="chart-note" id="chartNote">왼쪽 막대는 선택한 채널의 개당 판매가를 원가·수수료·순이익으로 나눈 구성입니다. 적자면 판매가 기준선 오른쪽에 빗금으로 표시합니다 · 오른쪽 차트는 세 채널의 개당 순마진을 같은 눈금으로 비교하며 선택 채널을 강조합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>배합비 · 원가 정산표</h2>
+          <span class="hint">재료별 베이커스 %·중량·금액과<br>재료비 비중</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="ingTable">
+              <thead><tr><th>재료</th><th>구분</th><th>베이커스 (%)</th><th>중량 (g)</th><th>단가 (원/kg)</th><th>금액 (원)</th><th>비중</th></tr></thead>
+              <tbody id="ingTableBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="ingNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>채널별 마진 비교표</h2>
+          <span class="hint">매장 직판·배달앱·카페 도매납품의<br>수수료·마진율·손익분기</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="ch-table" id="chTable">
+              <thead><tr><th>채널</th><th>판매가 (원)</th><th>수수료 (원)</th><th>개당 원가 (원)</th><th>순마진 (원)</th><th>마진율</th><th>원가율</th><th>배치 순이익 (원)</th><th>손익분기</th></tr></thead>
+              <tbody id="chTableBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="chNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">마진율·원가율·폐기율·수분율<br>채널 비교를 근거와 함께</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 레시피 저장</button>
+            <button class="btn" id="btnSummary" type="button">정산 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 레시피는 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 레시피와 채널 조건으로 바로 계산합니다</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 2026년 참고 재료 단가와 일반적인 베이커리 비용 구조를 쓰는 참고용 시뮬레이션이며 법률·세무·위생 인증 자문이 아닙니다. 재료 단가·인건비·수수료율은 시점·거래처·규격에 따라 달라집니다 · BakeryCost Calc</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 레시피 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 재료 단가·인건비·수수료율은 시점·거래처·규격에 따라 달라지는 참고값입니다
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 38종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 38종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.BCC;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'bakerycost-calc.slots.v1';
+  var S = { preset: 'saltbread-ok', input: null, res: null, slots: [], channel: 'store' };
+  var TODAY = M.todayISO();
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  function chColor(id) {
+    return id === 'store' ? '#0b6f4d' : (id === 'delivery' ? '#c07a2c' : '#2f5f8f');
+  }
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-scaleMode').innerHTML = M.SCALE_MODES.map(function (s) {
+      return '<option value="' + s.id + '">' + esc(s.label) + '</option>';
+    }).join('');
+  }
+
+  /* ── 재료 행 HTML ── */
+  function ingRowHtml(r) {
+    r = r || {};
+    var kind = r.kind === 'flour' ? 'flour' : (r.kind === 'water' ? 'water' : 'other');
+    var opts = M.ING_KINDS.map(function (k) {
+      return '<option value="' + k.id + '"' + (k.id === kind ? ' selected' : '') + '>' + esc(k.label) + '</option>';
+    }).join('');
+    return '<div class="part-row ing-row' + (kind === 'flour' ? ' is-flour' : (kind === 'water' ? ' is-water' : '')) + '" data-row="ing">' +
+      '<label class="field p-name"><span>재료명</span><input type="text" data-f="name" value="' + esc(r.name || '') + '" placeholder="예: 강력분" aria-label="재료명"></label>' +
+      '<label class="field p-kind"><span>구분</span><select data-f="kind" aria-label="구분">' + opts + '</select></label>' +
+      '<label class="field p-yield"><span>베이커스 (%)</span><input type="number" data-f="pct" min="0" step="0.1" inputmode="decimal" value="' + (r.bakersPct ? r.bakersPct : '') + '" aria-label="베이커스 퍼센트"></label>' +
+      '<div class="field p-kgwrap"><span>실제 g</span><div class="p-kg" data-f="gram">0.0</div></div>' +
+      '<label class="field p-price"><span>단가 (원/kg)</span><input type="number" data-f="price" min="0" step="100" inputmode="numeric" value="' + (r.pricePerKg ? r.pricePerKg : '') + '" placeholder="0" aria-label="단가 원/kg"></label>' +
+      '<button class="tdel p-del" type="button" data-del="ing" aria-label="재료 행 삭제">✕</button>' +
+      '</div>';
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 스케일 방식 필드 토글 ── */
+  function toggleScaleFields(mode) {
+    $('#field-flour').style.display = mode === 'piece' ? 'none' : '';
+    $('#field-piece').style.display = mode === 'piece' ? '' : 'none';
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    $('#in-recipeName').value = inp.recipeName;
+    $('#in-scaleMode').value = inp.scaleMode;
+    toggleScaleFields(inp.scaleMode);
+    $('#in-targetFlourG').value = inp.targetFlourG;
+    $('#in-targetPieces').value = inp.targetPieces;
+    $('#in-doughPerPieceG').value = inp.doughPerPieceG;
+    $('#in-mixLoss').value = inp.mixLossPct;
+    $('#in-bakeLoss').value = inp.bakeLossPct;
+    $('#in-defect').value = inp.defectPct;
+    $('#in-storePrice').value = inp.storePrice;
+    $('#in-storeCardFeePct').value = inp.storeCardFeePct;
+    $('#in-deliveryPrice').value = inp.deliveryPrice;
+    $('#in-deliveryCommissionPct').value = inp.deliveryCommissionPct;
+    $('#in-deliveryPaymentFeePct').value = inp.deliveryPaymentFeePct;
+    $('#in-deliveryBurdenPerOrder').value = inp.deliveryBurdenPerOrder;
+    $('#in-avgPiecesPerOrder').value = inp.avgPiecesPerOrder;
+    $('#in-wholesalePrice').value = inp.wholesalePrice;
+    $('#in-wholesaleDeliveryPerPiece').value = inp.wholesaleDeliveryPerPiece;
+    $('#in-packagingPerPiece').value = inp.packagingPerPiece;
+    $('#in-laborCostBatch').value = inp.laborCostBatch;
+    $('#in-targetMargin').value = inp.targetMarginPct;
+    $('#in-targetFoodCost').value = inp.targetFoodCostPct;
+    $('#in-targetDefect').value = inp.targetDefectPct;
+    $('#ingBody').innerHTML = inp.ingredients.map(ingRowHtml).join('');
+    S.channel = inp.activeChannel;
+  }
+
+  function readInput() {
+    var ingredients = [];
+    $$('#ingBody .ing-row').forEach(function (row) {
+      var kind = row.querySelector('[data-f=kind]').value;
+      var name = row.querySelector('[data-f=name]').value.trim();
+      var pv = row.querySelector('[data-f=pct]').value;
+      var pr = row.querySelector('[data-f=price]').value;
+      if (name === '' && pv === '' && pr === '') return;
+      ingredients.push({ name: name, kind: kind, bakersPct: M.num(pv), pricePerKg: M.num(pr) });
+    });
+    return {
+      preset: S.preset, today: TODAY,
+      recipeName: $('#in-recipeName').value,
+      scaleMode: $('#in-scaleMode').value,
+      targetFlourG: M.num($('#in-targetFlourG').value),
+      targetPieces: M.num($('#in-targetPieces').value),
+      doughPerPieceG: M.num($('#in-doughPerPieceG').value),
+      mixLossPct: $('#in-mixLoss').value === '' ? 0 : M.num($('#in-mixLoss').value),
+      bakeLossPct: $('#in-bakeLoss').value === '' ? 0 : M.num($('#in-bakeLoss').value),
+      defectPct: $('#in-defect').value === '' ? 0 : M.num($('#in-defect').value),
+      storePrice: M.num($('#in-storePrice').value),
+      storeCardFeePct: M.num($('#in-storeCardFeePct').value),
+      deliveryPrice: M.num($('#in-deliveryPrice').value),
+      deliveryCommissionPct: M.num($('#in-deliveryCommissionPct').value),
+      deliveryPaymentFeePct: M.num($('#in-deliveryPaymentFeePct').value),
+      deliveryBurdenPerOrder: M.num($('#in-deliveryBurdenPerOrder').value),
+      avgPiecesPerOrder: M.num($('#in-avgPiecesPerOrder').value),
+      wholesalePrice: M.num($('#in-wholesalePrice').value),
+      wholesaleDeliveryPerPiece: M.num($('#in-wholesaleDeliveryPerPiece').value),
+      packagingPerPiece: M.num($('#in-packagingPerPiece').value),
+      laborCostBatch: M.num($('#in-laborCostBatch').value),
+      targetMarginPct: $('#in-targetMargin').value === '' ? M.DEFAULT_TARGET_MARGIN : M.num($('#in-targetMargin').value),
+      targetFoodCostPct: $('#in-targetFoodCost').value === '' ? M.DEFAULT_TARGET_FOOD_COST : M.num($('#in-targetFoodCost').value),
+      targetDefectPct: $('#in-targetDefect').value === '' ? M.DEFAULT_TARGET_DEFECT : M.num($('#in-targetDefect').value),
+      activeChannel: S.channel,
+      ingredients: ingredients
+    };
+  }
+
+  function syncEmpty(host) {
+    var rows = host.querySelectorAll('[data-row]');
+    var ph = host.querySelector('.row-empty');
+    if (!rows.length && !ph) {
+      var d = document.createElement('div');
+      d.className = 'row-empty';
+      d.textContent = '재료 행이 없습니다 — 아래 추가 버튼을 누르세요';
+      host.appendChild(d);
+    } else if (rows.length && ph) {
+      ph.remove();
+    }
+  }
+
+  /* ── 행별 실제 g·구분 표시 갱신 ── */
+  function updateRows(flourInputG) {
+    $$('#ingBody .ing-row').forEach(function (row) {
+      var kind = row.querySelector('[data-f=kind]').value;
+      var pct = M.num(row.querySelector('[data-f=pct]').value);
+      row.classList.toggle('is-flour', kind === 'flour');
+      row.classList.toggle('is-water', kind === 'water');
+      row.querySelector('.p-kg').textContent = M.fmtDec(flourInputG * pct / 100, 1);
+    });
+  }
+
+  /* ── 채널 탭 ── */
+  function renderChannelTabs(m) {
+    var host = $('#channelTabs');
+    host.innerHTML = m.channels.map(function (c) {
+      var sub = nf(c.price) + '원 · 순 ' + M.signed(c.netProfitPerPiece) + '원';
+      return '<button class="pill chan' + (c.id === m.activeChannel ? ' on' : '') + '" type="button" role="tab" aria-pressed="' + (c.id === m.activeChannel ? 'true' : 'false') + '" data-channel="' + c.id + '">' + esc(c.label) + '<span>' + esc(sub) + '</span></button>';
+    }).join('');
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    S.input = input; S.res = res;
+    var m = res.metrics, v = res.verdict, f = res.flags, inp = res.input;
+
+    syncEmpty($('#ingBody'));
+    updateRows(m.flourInputG);
+    renderChannelTabs(m);
+
+    /* 파생 표시 */
+    if (inp.scaleMode === 'piece') {
+      $('#scaleDerived').textContent = '목표 ' + inp.targetPieces + '개 × ' + M.fmtDec(inp.doughPerPieceG, 1) + 'g = ' + M.fmtDec(inp.targetPieces * inp.doughPerPieceG, 1) + 'g → 로스 ' + M.fmtDec(inp.mixLossPct, 1) + '% 보정 밀가루 ' + M.fmtDec(m.flourInputG, 1) + 'g · 총 반죽 ' + M.fmtDec(m.totalDoughG, 1) + 'g → ' + m.pieces + '개';
+    } else {
+      $('#scaleDerived').textContent = '밀가루 ' + M.fmtDec(m.totalFlourG, 1) + 'g → 총 반죽 ' + M.fmtDec(m.totalDoughG, 1) + 'g → 로스 ' + M.fmtDec(inp.mixLossPct, 1) + '% 후 ' + M.fmtDec(m.usableDoughG, 1) + 'g → ' + M.fmtDec(inp.doughPerPieceG, 1) + 'g × ' + m.pieces + '개';
+    }
+    $('#totalDoughQuick').textContent = '총 반죽 ' + M.fmtDec(m.totalDoughG, 1) + 'g';
+    $('#bakeDerived').textContent = '굽기 감량 ' + M.fmtDec(inp.bakeLossPct, 1) + '% → 완성 ' + M.fmtDec(m.bakedPieceWeightG, 1) + 'g/개 · 판매 가능 ' + m.sellablePieces + '개(폐기 ' + m.wastePieces + '개 ' + M.pct(m.actualWasteRate) + ')';
+    $('#sellableQuick').textContent = '판매 가능 ' + m.sellablePieces + '개';
+    $('#costQuickDerived').textContent = '배치 원가 ' + nf(m.totalCostBatch) + '원 (재료 ' + nf(m.ingredientCost) + ' + 포장 ' + nf(m.packagingCostTotal) + ' + 인건 ' + nf(m.laborCostBatch) + ') · ' + m.activeChannelLabel + ' 개당 ' + nf(m.baseCostPerPiece) + '원';
+    $('#costQuick').textContent = nf(m.baseCostPerPiece) + '원';
+    $('#ingDerived').textContent = '밀가루 ' + M.fmtDec(m.totalFlourG, 1) + 'g · 수분율 ' + M.fmtDec(m.hydrationPct, 1) + '% · 전체 베이커스 ' + M.fmtDec(m.totalBakersPct, 1) + '% · 재료비 ' + nf(m.ingredientCost) + '원';
+
+    var fb = $('#flourBadge');
+    if (!f.hasFlourRow) { fb.className = 'chip bad'; fb.textContent = '밀가루 행 없음'; }
+    else if (f.flourSumOk) { fb.className = 'chip ok'; fb.textContent = '밀가루 ' + M.fmtDec(m.flourSumPct, 1) + '% · 정상'; }
+    else if (f.flourSumOver) { fb.className = 'chip warn'; fb.textContent = '밀가루 ' + M.fmtDec(m.flourSumPct, 1) + '% · 과대 +' + M.fmtDec(m.flourSumPct - 100, 1) + '%p'; }
+    else { fb.className = 'chip warn'; fb.textContent = '밀가루 ' + M.fmtDec(m.flourSumPct, 1) + '% · 부족 -' + M.fmtDec(100 - m.flourSumPct, 1) + '%p'; }
+
+    /* hero */
+    $('#h-margin').textContent = (f.piecesValid && f.sellableValid && f.priceValid) ? (m.netMarginRate * 100).toFixed(1) + '%' : '—';
+    $('#h-cost').innerHTML = nf(m.baseCostPerPiece) + '<i>원</i>';
+    $('#h-profit').innerHTML = M.signed(m.batchProfit) + '<i>원</i>';
+    $('#h-level').textContent = v.label;
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + v.level;
+    $('#vbadgeText').textContent = v.label;
+    $('#vtitle').textContent = v.title;
+    $('#vsub').textContent = v.sub;
+    $('#v-price').textContent = nf(m.price);
+    $('#v-cost').textContent = nf(m.baseCostPerPiece);
+    $('#v-profit').textContent = M.signed(m.netProfitPerPiece);
+    var vr = $('#vReasons');
+    if (v.reasons.length) {
+      vr.style.display = '';
+      vr.innerHTML = v.reasons.map(function (r) { return '<span class="reason ' + r.level + '">' + esc(r.text) + '</span>'; }).join('');
+    } else {
+      vr.style.display = 'none';
+      vr.innerHTML = '';
+    }
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = (m.recipeName || '레시피') + ' · 밀가루 ' + M.fmtDec(m.totalFlourG, 1) + 'g · ' + m.pieces + '개 · 판매 가능 ' + m.sellablePieces + '개 · ' + m.activeChannelLabel;
+    $('#p-verdict').textContent = v.label;
+    $('#p-summary').textContent = '판매가 ' + nf(m.price) + '원 · 개당 원가 ' + nf(m.baseCostPerPiece) + '원 · 수수료 ' + nf(m.feePerPiece) + '원 · 순마진 ' + M.signed(m.netProfitPerPiece) + '원 (' + M.pct(m.netMarginRate) + ') · 원가율 ' + M.pct(m.costRate) + ' · 수분율 ' + M.fmtDec(m.hydrationPct, 1) + '% · 배치 순이익 ' + M.signed(m.batchProfit) + '원';
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-flour').textContent = M.fmtDec(m.totalFlourG, 1);
+    $('#k-flour-s').textContent = '수분율 ' + M.fmtDec(m.hydrationPct, 1) + '% · 베이커스 ' + M.fmtDec(m.totalBakersPct, 1) + '%';
+    $('#k-dough').textContent = M.fmtDec(m.totalDoughG, 1);
+    $('#k-dough-s').textContent = '로스 ' + M.fmtDec(m.mixLossPct, 1) + '% 후 ' + M.fmtDec(m.usableDoughG, 1) + 'g';
+    $('#k-pieces').textContent = m.sellablePieces;
+    $('#k-pieces-s').textContent = '분할 ' + m.pieces + '개 · 폐기 ' + m.wastePieces + '개(' + M.pct(m.actualWasteRate) + ')';
+    $('#k-weight').textContent = M.fmtDec(m.bakedPieceWeightG, 1);
+    $('#k-weight-s').textContent = '굽기 감량 ' + M.fmtDec(m.bakeLossPct, 1) + '% · 반죽 ' + M.fmtDec(m.doughPerPieceG, 1) + 'g';
+    $('#k-ingcost').textContent = nf(m.ingredientCost);
+    $('#k-ingcost-s').textContent = '개당 재료 ' + nf(m.materialCostPerPiece) + '원 · ' + m.ingredientsCount + '종';
+    $('#k-unitcost').textContent = nf(m.baseCostPerPiece);
+    $('#k-unitcost-s').textContent = '재료 ' + nf(m.materialCostPerPiece) + ' + 포장 ' + nf(m.packagingPerPiece) + ' + 인건 ' + nf(m.laborPerPiece);
+    $('#k-margin').textContent = (m.netMarginRate * 100).toFixed(1);
+    $('#k-margin-s').textContent = '목표 ' + M.pct(m.targetMarginRate) + ' 대비 ' + (m.netMarginRate >= m.targetMarginRate ? '+' : '') + M.fmtDec((m.netMarginRate - m.targetMarginRate) * 100, 1) + '%p · ' + m.activeChannelLabel;
+    $('#k-batchprofit').textContent = M.signed(m.batchProfit);
+    $('#k-batchprofit-s').textContent = m.activeChannelLabel + ' · 판매 가능 ' + m.sellablePieces + '개 기준';
+    var lv = v.level;
+    $('#kpi-margin').className = 'kpi' + (lv === 'bad' ? ' bad' : (lv === 'warn' ? ' warn' : ' hl'));
+    $('#kpi-batchprofit').className = 'kpi' + (lv === 'bad' ? ' bad' : (lv === 'warn' ? ' warn' : ' hl'));
+    $('#kpi-unitcost').className = 'kpi' + (lv === 'bad' ? ' bad' : '');
+    $('#kpi-pieces').className = 'kpi' + (f.defectOver ? ' warn' : '');
+    $('#kpi-ingcost').className = 'kpi' + (f.foodCostOver ? ' warn' : '');
+
+    /* 마진 요약 */
+    $('#b-spec').textContent = '수분율 ' + M.fmtDec(m.hydrationPct, 1) + '% · 베이커스 ' + M.fmtDec(m.totalBakersPct, 1) + '%';
+    $('#b-cost').textContent = '재료 ' + nf(m.materialCostPerPiece) + ' + 포장 ' + nf(m.packagingPerPiece) + ' + 인건 ' + nf(m.laborPerPiece) + ' = ' + nf(m.baseCostPerPiece) + '원';
+    $('#b-price').textContent = m.activeChannelLabel + ' ' + nf(m.price) + '원';
+    $('#b-fee').textContent = nf(m.feePerPiece) + '원 (' + M.pct(m.price > 0 ? m.feePerPiece / m.price : 0) + ')';
+    $('#b-margin').textContent = M.pct(m.netMarginRate) + ' / ' + M.pct(m.targetMarginRate);
+    $('#b-be').textContent = m.breakEvenPieces == null ? '불가' : (m.breakEvenPieces + '개 / ' + m.sellablePieces + '개' + (m.feasible ? ' (' + M.pct(m.breakEvenShare) + ')' : ' · 미달'));
+    $('#b-note').textContent = (m.recipeName || '레시피') + ' · 밀가루 ' + M.fmtDec(m.totalFlourG, 1) + 'g · 반죽 ' + M.fmtDec(m.totalDoughG, 1) + 'g → 분할 ' + m.pieces + '개(판매 가능 ' + m.sellablePieces + '개) · 배치 원가 ' + nf(m.totalCostBatch) + '원 · 재료 1위 ' + (m.topIng ? m.topIng.name + ' ' + M.pct(m.topIng.costShare) : '—');
+    $('#b-rule').innerHTML = '개당 원가 = 배치 원가 ' + nf(m.totalCostBatch) + '원 ÷ 판매 가능 ' + m.sellablePieces + '개 = <b>' + nf(m.baseCostPerPiece) + '원</b> · 순마진 = 판매가 ' + nf(m.price) + '원 − 원가 ' + nf(m.baseCostPerPiece) + '원 − 수수료 ' + nf(m.feePerPiece) + '원 = <b>' + M.signed(m.netProfitPerPiece) + '원</b> · 마진율 <b>' + M.pct(m.netMarginRate) + '</b> · 손익분기 = 배치 원가 ÷ (판매가 − 수수료) = <b>' + (m.breakEvenPieces == null ? '불가' : m.breakEvenPieces + '개' + (m.feasible ? '' : ' (미달)')) + '</b>';
+
+    renderCharts(res);
+    renderIngTable(res);
+    renderChannelTable(res);
+    renderFindings(res);
+  }
+
+  /* ── SVG 차트 1: 개당 판매가 구성 (가로 스택 막대) ── */
+  function costChartSvg(res) {
+    var m = res.metrics;
+    if (!(m.sellablePieces > 0) || !(m.price > 0) || !(m.baseCostPerPiece > 0)) {
+      return '<div class="slot-empty">밀가루·개수·판매가를 입력하면 개당 원가 구성 막대가 그려집니다</div>';
+    }
+    var net = m.netProfitPerPiece;
+    var segs = [
+      { key: 'material', label: '재료비', val: m.materialCostPerPiece, color: '#c07a2c' },
+      { key: 'packaging', label: '포장비', val: m.packagingPerPiece, color: '#9a6a24' },
+      { key: 'labor', label: '인건비·전력', val: m.laborPerPiece, color: '#5b6b7c' },
+      { key: 'fee', label: '수수료', val: m.feePerPiece, color: '#8a2f2a' }
+    ];
+    if (net >= 0) segs.push({ key: 'profit', label: '순이익', val: net, color: '#0b6f4d' });
+    else segs.push({ key: 'loss', label: '적자', val: -net, color: 'url(#lossHatch)' });
+
+    var total = 0;
+    segs.forEach(function (s) { total += s.val; });
+    if (total <= 0) total = 1;
+    var scale = 1000 / total;
+    var barY = 34, barH = 48;
+    var out = [];
+    out.push('<svg class="chart-svg" id="costSvg" viewBox="0 0 1000 116" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="선택 채널의 개당 판매가 원가 구성 가로 막대" preserveAspectRatio="xMidYMid meet">');
+    out.push('<text x="0" y="18" font-size="16" font-weight="800" fill="#4a4033">' + esc(m.activeChannelLabel + ' — 판매가 ' + nf(m.price) + '원 · 순마진 ' + M.signed(net) + '원 (' + M.pct(m.netMarginRate) + ')') + '</text>');
+    var x = 0;
+    segs.forEach(function (s) {
+      if (s.val <= 0) return;
+      var w = s.val * scale;
+      var isLoss = s.key === 'loss';
+      out.push('<rect class="cost-seg" data-seg="' + s.key + '" x="' + x.toFixed(2) + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" fill="' + s.color + '"' +
+        (isLoss ? ' stroke="#a8231c" stroke-width="1.2"' : ' stroke="#ffffff" stroke-width="1.5"') + '><title>' +
+        esc(s.label + ' ' + nf(s.val) + '원 · 판매가의 ' + M.pct(m.price > 0 ? s.val / m.price : 0)) + '</title></rect>');
+      var fill = (s.key === 'material' || s.key === 'packaging') ? '#ffffff' : (isLoss ? '#7c0f09' : '#ffffff');
+      if (w >= 92) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 20) + '" text-anchor="middle" font-size="14.5" font-weight="800" fill="' + fill + '" pointer-events="none">' + esc(s.label) + '</text>');
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 38) + '" text-anchor="middle" font-size="13.5" font-weight="700" fill="' + fill + '" pointer-events="none">' + nf(s.val) + '원</text>');
+      } else if (w >= 44) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 29) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="' + fill + '" pointer-events="none">' + nf(s.val) + '</text>');
+      }
+      x += w;
+    });
+    if (net < 0) {
+      var xPrice = m.price * scale;
+      out.push('<line x1="' + xPrice.toFixed(2) + '" y1="28" x2="' + xPrice.toFixed(2) + '" y2="' + (barY + barH + 6) + '" stroke="#16120d" stroke-width="1.8" stroke-dasharray="4 3"/>');
+      out.push('<text x="' + (xPrice - 5).toFixed(2) + '" y="' + (barY + barH + 19) + '" text-anchor="end" font-size="13" font-weight="800" fill="#16120d">판매가 ' + nf(m.price) + '원</text>');
+    }
+    out.push('<text x="0" y="' + (barY + barH + 19) + '" font-size="13" font-weight="700" fill="#7d7263">0원</text>');
+    out.push('<text x="1000" y="' + (barY + barH + 19) + '" text-anchor="end" font-size="13" font-weight="700" fill="#7d7263">' + nf(total) + '원</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ── SVG 차트 2: 채널별 개당 순마진 비교 ── */
+  function channelChartSvg(res) {
+    var m = res.metrics;
+    var chs = res.channels;
+    if (!(m.sellablePieces > 0) || !(m.baseCostPerPiece > 0)) {
+      return '<div class="slot-empty">개수와 원가를 계산하면 채널별 순마진 비교 막대가 그려집니다</div>';
+    }
+    var maxAbs = 1;
+    chs.forEach(function (c) { maxAbs = Math.max(maxAbs, Math.abs(c.netProfitPerPiece)); });
+    var x0 = 248, maxW = 600, rowH = 64, top = 8;
+    var H = top + chs.length * rowH + 10;
+    var out = [];
+    out.push('<svg class="chart-svg" id="channelSvg" viewBox="0 0 1000 ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="매장 직판·배달앱·카페 도매납품 채널별 개당 순마진 비교 막대" preserveAspectRatio="xMidYMid meet">');
+    chs.forEach(function (c, i) {
+      var y = top + i * rowH;
+      var active = c.id === m.activeChannel;
+      var net = c.netProfitPerPiece;
+      if (active) out.push('<rect x="0" y="' + (y - 2) + '" width="1000" height="' + (rowH - 6) + '" rx="9" fill="#fdf3e6" stroke="#efd6b4" stroke-width="1.5"/>');
+      out.push('<text x="10" y="' + (y + 17) + '" font-size="16" font-weight="800" fill="#1b1712">' + esc(c.label) + (active ? ' ★' : '') + '</text>');
+      out.push('<text x="10" y="' + (y + 35) + '" font-size="12.5" font-weight="600" fill="#7d7263">' + esc('판매가 ' + nf(c.price) + ' · 수수료 ' + nf(c.feePerPiece)) + '</text>');
+      out.push('<text x="10" y="' + (y + 51) + '" font-size="12.5" font-weight="600" fill="#7d7263">' + esc('원가 ' + nf(c.baseCostPerPiece) + ' · 손익분기 ' + (c.breakEvenPieces == null ? '불가' : c.breakEvenPieces + '개')) + '</text>');
+      var tip = c.label + ' — 판매가 ' + nf(c.price) + '원 · 수수료 ' + nf(c.feePerPiece) + '원 · 개당 원가 ' + nf(c.baseCostPerPiece) + '원 · 순마진 ' + M.signed(net) + '원 (' + M.pct(c.netMarginRate) + ') · 배치 ' + M.signed(c.batchProfit) + '원';
+      var barY = y + 16, barH = 28;
+      if (net >= 0) {
+        var w = Math.max(3, net / maxAbs * maxW);
+        out.push('<rect class="ch-bar" data-channel="' + c.id + '" data-net="' + M.round(net) + '" x="' + x0 + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" rx="3" fill="' + chColor(c.id) + '"><title>' + esc(tip) + '</title></rect>');
+        out.push('<text x="' + (x0 + w + 8).toFixed(2) + '" y="' + (barY + 20) + '" font-size="14.5" font-weight="800" fill="#1b1712">' + esc(M.signed(net) + '원 · ' + M.pct(c.netMarginRate)) + '</text>');
+      } else {
+        var wn = Math.max(3, -net / maxAbs * maxW);
+        out.push('<rect class="ch-bar neg" data-channel="' + c.id + '" data-net="' + M.round(net) + '" x="' + (x0 - wn).toFixed(2) + '" y="' + barY + '" width="' + wn.toFixed(2) + '" height="' + barH + '" rx="3" fill="url(#lossHatch)" stroke="#a8231c" stroke-width="1.2"><title>' + esc(tip) + '</title></rect>');
+        out.push('<text x="' + (x0 - wn - 8).toFixed(2) + '" y="' + (barY + 20) + '" text-anchor="end" font-size="14.5" font-weight="800" fill="#a8231c">' + esc(M.signed(net) + '원 · ' + M.pct(c.netMarginRate)) + '</text>');
+      }
+    });
+    out.push('<line x1="' + x0 + '" y1="6" x2="' + x0 + '" y2="' + (H - 6) + '" stroke="#aab4bd" stroke-width="1.5"/>');
+    out.push('<text x="' + x0 + '" y="' + (H - 0.5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#7d7263">0원</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function renderCharts(res) {
+    var m = res.metrics;
+    $('#costChart').innerHTML = costChartSvg(res);
+    $('#channelChart').innerHTML = channelChartSvg(res);
+    var segs = [
+      { key: 'material', label: '재료비', val: m.materialCostPerPiece, color: '#c07a2c' },
+      { key: 'packaging', label: '포장비', val: m.packagingPerPiece, color: '#9a6a24' },
+      { key: 'labor', label: '인건비·전력', val: m.laborPerPiece, color: '#5b6b7c' },
+      { key: 'fee', label: '수수료', val: m.feePerPiece, color: '#8a2f2a' }
+    ];
+    if (m.netProfitPerPiece >= 0) segs.push({ key: 'profit', label: '순이익', val: m.netProfitPerPiece, color: '#0b6f4d' });
+    else segs.push({ key: 'loss', label: '적자', val: -m.netProfitPerPiece, color: 'repeating-linear-gradient(135deg,#c0655c 0 2px,#f6dedb 2px 5px)' });
+    $('#costLegend').innerHTML = segs.filter(function (s) { return s.val > 0; }).map(function (s) {
+      return '<span class="lg"><i style="background:' + s.color + '"></i>' + esc(s.label) + ' <b>' + nf(s.val) + '원 · ' + M.pct(m.price > 0 ? s.val / m.price : 0) + '</b></span>';
+    }).join('');
+    $('#chartNote').textContent = '왼쪽 막대는 ' + m.activeChannelLabel + ' 판매가 ' + nf(m.price) + '원을 재료·포장·인건비·수수료·순이익으로 나눈 구성입니다' + (m.netProfitPerPiece < 0 ? ' (적자는 판매가 기준선 오른쪽 빗금)' : '') + ' · 오른쪽 차트는 세 채널의 개당 순마진을 같은 눈금으로 비교하며 선택 채널(★)을 강조합니다';
+  }
+
+  /* ── 배합비·원가 정산표 ── */
+  function renderIngTable(res) {
+    var m = res.metrics;
+    var rows = res.ingredients.map(function (r) {
+      var isFlour = r.kind === 'flour';
+      return '<tr class="res-row' + (isFlour ? ' ingrow is-flourrow' : '') + '" data-kind="' + r.kind + '" data-name="' + esc(r.name) + '">' +
+        '<td><b>' + esc(r.name) + '</b></td>' +
+        '<td><span class="chip ' + (isFlour ? 'ok' : (r.kind === 'water' ? 'mut' : 'mut')) + '">' + r.kindLabel + '</span></td>' +
+        '<td>' + M.fmtDec(r.bakersPct, 2) + '</td>' +
+        '<td>' + M.fmtDec(r.grams, 1) + '</td>' +
+        '<td>' + nf(r.pricePerKg) + '</td>' +
+        '<td>' + nf(r.cost) + '</td>' +
+        '<td>' + M.pct(r.costShare) + '</td>' +
+        '</tr>';
+    }).join('');
+    rows += '<tr class="totalrow" id="ingTotalRow">' +
+      '<td>합계</td>' +
+      '<td>재료 ' + res.ingredients.length + '종</td>' +
+      '<td>' + M.fmtDec(m.totalBakersPct, 1) + '</td>' +
+      '<td>' + M.fmtDec(m.totalGrams, 1) + '</td>' +
+      '<td>—</td>' +
+      '<td>' + nf(m.ingredientCost) + '</td>' +
+      '<td>' + (m.ingredientCost > 0 ? '100.0%' : '—') + '</td>' +
+      '</tr>';
+    $('#ingTableBody').innerHTML = rows;
+    $('#ingNote').innerHTML = '재료 중량 = 밀가루 입력량 <b>' + M.fmtDec(m.flourInputG, 1) + 'g</b> × 베이커스 % ÷ 100 · 밀가루 합계 <b>' + M.fmtDec(m.flourSumPct, 1) + '%</b> · 수분율 <b>' + M.fmtDec(m.hydrationPct, 1) + '%</b> · 전체 베이커스 <b>' + M.fmtDec(m.totalBakersPct, 1) + '%</b> · 총 반죽 <b>' + M.fmtDec(m.totalDoughG, 1) + 'g</b> · 재료비 1위 <b>' + (m.topIng ? esc(m.topIng.name) + ' ' + nf(m.topIng.cost) + '원 (' + M.pct(m.topIng.costShare) + ')' : '—') + '</b>';
+  }
+
+  /* ── 채널별 마진 비교표 ── */
+  function renderChannelTable(res) {
+    var m = res.metrics;
+    var statusLabel = { ok: '적정', warn: '주의', bad: '적자' };
+    var rows = res.channels.map(function (c) {
+      return '<tr class="chrow' + (c.id === m.activeChannel ? ' activech' : '') + '" data-channel="' + c.id + '">' +
+        '<td><b>' + esc(c.label) + '</b>' + (c.id === m.activeChannel ? ' <span class="chip warn">선택</span>' : '') + '<span class="note">' + esc(c.feeParts ? feePartsText(c) : '') + '</span></td>' +
+        '<td>' + nf(c.price) + '</td>' +
+        '<td>' + nf(c.feePerPiece) + '</td>' +
+        '<td>' + nf(c.baseCostPerPiece) + '</td>' +
+        '<td><b>' + M.signed(c.netProfitPerPiece) + '</b></td>' +
+        '<td>' + M.pct(c.netMarginRate) + '</td>' +
+        '<td>' + M.pct(c.costRate) + '</td>' +
+        '<td>' + M.signed(c.batchProfit) + '</td>' +
+        '<td>' + (c.breakEvenPieces == null ? '불가' : c.breakEvenPieces + '개' + (c.feasible ? '' : ' <span class="chip warn">미달</span>')) + ' <span class="chip ' + c.status + '">' + statusLabel[c.status] + '</span></td>' +
+        '</tr>';
+    }).join('');
+    $('#chTableBody').innerHTML = rows;
+    $('#chNote').innerHTML = '선택 채널: <b>' + esc(m.activeChannelLabel) + '</b> · 개당 원가 <b>' + nf(m.baseCostPerPiece) + '원</b> = 배치 원가 ' + nf(m.totalCostBatch) + '원 ÷ 판매 가능 ' + m.sellablePieces + '개 · 배치 순이익 = 개당 순마진 × ' + m.sellablePieces + '개 · 손익분기 = ⌈배치 원가 ÷ (판매가 − 수수료)⌉ · 표에서 채널을 바꾸면 상단 판정·KPI·차트·진단이 그 채널 기준으로 다시 계산됩니다';
+  }
+  function feePartsText(c) {
+    if (c.id === 'store') return '카드 수수료 ' + nf(c.feeParts.card) + '원';
+    if (c.id === 'delivery') return '중개 ' + nf(c.feeParts.commission) + ' + 결제 ' + nf(c.feeParts.payment) + ' + 배달 ' + nf(c.feeParts.delivery);
+    return '납품 운송비 ' + nf(c.feeParts.delivery) + '원';
+  }
+
+  /* ── 진단 ── */
+  function renderFindings(res) {
+    var rank = { bad: 0, warn: 1, info: 2, ok: 3 };
+    var list = res.findings.map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) {
+      return (rank[a.f.level] - rank[b.f.level]) || (a.i - b.i);
+    }).map(function (x) { return x.f; });
+    var hiddenN = 0;
+    $('#finds').innerHTML = list.map(function (f, i) {
+      var hide = i >= 6;
+      if (hide) hiddenN++;
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amountText ? '<span class="amt">' + esc(f.amountText) + '</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 상위 6건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 레시피가 없습니다 — "현재 레시피 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · ' + esc(s.channelLabel || '') + ' · 밀가루 ' + M.fmtDec(s.flourG, 0) + 'g · 판매 가능 ' + esc(s.pieces) + '개 · 마진율 ' + esc(s.marginPct) + ' · 배치 순이익 ' + M.signed(s.profit) + '원 · ' + esc(s.verdict) + '</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var preset = inp.preset ? M.presetById(inp.preset) : null;
+    var now = new Date();
+    var label = (inp.recipeName || '').trim() || (preset ? preset.label : '이름 없는 레시피');
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      flourG: M.round(res.metrics.totalFlourG), pieces: res.metrics.sellablePieces,
+      marginPct: M.pct(res.metrics.netMarginRate), profit: res.metrics.batchProfit,
+      verdict: res.verdict.label, channelLabel: res.metrics.activeChannelLabel, input: inp
+    });
+    if (S.slots.length > M.MAX_SLOTS) S.slots = S.slots.slice(0, M.MAX_SLOTS);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 레시피를 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  function addIngRow(row) {
+    var host = $('#ingBody');
+    var ph = host.querySelector('.row-empty');
+    if (ph) ph.remove();
+    host.insertAdjacentHTML('beforeend', ingRowHtml(row));
+    render();
+    var rows = host.querySelectorAll('.ing-row');
+    var last = rows[rows.length - 1];
+    if (last) last.querySelector('[data-f=name]').focus();
+  }
+  $('#addOther').addEventListener('click', function () { addIngRow({ name: '', kind: 'other', bakersPct: 0, pricePerKg: 0 }); });
+  $('#addFlour').addEventListener('click', function () { addIngRow({ name: '새 밀가루', kind: 'flour', bakersPct: 100, pricePerKg: 0 }); });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-del]') : null;
+    if (btn) {
+      var row = btn.closest('.part-row');
+      if (row) row.remove();
+      render();
+    }
+  });
+  $('#channelTabs').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-channel]') : null;
+    if (!btn) return;
+    S.channel = btn.getAttribute('data-channel');
+    render();
+    toast(M.channelLabel(S.channel) + ' 기준으로 계산했습니다');
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'saltbread-ok');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 레시피</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 레시피를 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 레시피를 삭제했습니다');
+    }
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.res), '정산 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('bakerycost-calc_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.type === 'file' || e.target.type === 'checkbox')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    if (t.id === 'in-scaleMode') {
+      toggleScaleFields(t.value);
+      if (t.value === 'piece') {
+        var pcs = $('#in-targetPieces');
+        if (M.num(pcs.value) <= 0 && S.res) pcs.value = S.res.metrics.pieces;
+      } else {
+        var fl = $('#in-targetFlourG');
+        if (M.num(fl.value) <= 0 && S.res) fl.value = M.round1(S.res.metrics.totalFlourG);
+      }
+      render();
+      toast('스케일 방식을 바꿨습니다');
+      return;
+    }
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  loadSlots();
+  renderSlots();
+  fillPresets();
+  applyPreset('saltbread-ok');
+})();
+</script>
+</body>
+</html>
