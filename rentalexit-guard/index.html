@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RentalExit Guard — 정수기·비데·공기청정기·매트리스 렌탈 중도해지 위약금·철거비·손익분기 계산기</title>
+<meta name="description" content="렌탈 약정 기간·사용 개월·월 렌탈료·정상가·철거비를 넣으면 할인반환금·상한 적용 기준 위약금과 회사 청구 위약금을 대조해 적정·주의·과다청구 의심을 판정하고, 유지·해지+자가구매·해지+신규렌탈 총비용과 손익분기 위약금·잔여 개월을 계산합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta name="robots" content="noindex">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#1b1712; --ink2:#4a4033; --mut:#7d7263; --line:#e4ddd2; --line2:#f0ebe2;
+  --paper:#f5f1e9; --white:#fff;
+  --navy:#16120d; --navy2:#211a12;
+  --accent:#a35a17; --accent2:#7c3f0a; --accent-soft:#fdf3e6; --accent-bright:#ffd08a;
+  --brass:#9a6a24; --brass-soft:#fbf3e4;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(22,18,13,.08); --shadow-sm:0 2px 10px rgba(22,18,13,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#cdc3b5;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#dd9640,#7c3f0a);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(163,90,23,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#a2957f;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#ffe0b8;background:rgba(163,90,23,.28);border:1px solid rgba(217,139,60,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#ffd08a;box-shadow:0 0 0 3px rgba(255,208,138,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#16120d;background:#dfb877;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#1c150e 60%,#281e14 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(163,90,23,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#ffe0b8;border:1px solid rgba(255,224,184,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(255,208,138,.16)}
+.hero p{margin:0;color:#b3a692;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-side span{font-size:11.5px;color:#948a7a;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#ffe0b8;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#e0c29a;background:#fdf8f0}
+.pill.on{background:var(--accent-soft);border-color:#e2b981;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f5ef;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+.option-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.option-tabs .pill{flex:0 1 auto}
+.option-tabs .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.option-tabs .pill.on span{color:#ffe0b8}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+.row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2,.row2+.row1,.row3+.row1,.checks+.row2,.row2+.checks,.derived+.row2,.checks+.checks,.row3+.derived,.row2+.derived,.row1+.row3,.row1+.derived,.row1+.row1{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input:disabled{background:#f1f3f5;color:var(--mut)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #eccfa9;outline-offset:1px;border-color:#d49a5a}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%237d7263' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#fbf4e9;border:1px solid #efd9b8;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.derived.blue{background:#f3f7fc;border-color:#dce8f5}
+.derived.blue b{color:#123a6a}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#fdf8f0;border-color:#e0c29a}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict.none .vbadge{background:linear-gradient(150deg,#8c8578,#575046)}
+.verdict.none b{color:var(--ink2)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:12px;flex:none;text-align:right}
+.vstat div b{font-size:14px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+.vreasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.reason{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:#fbfcfc;color:var(--ink2)}
+.reason.ok{background:var(--ok-soft);border-color:#cbe9dd;color:var(--ok)}
+.reason.warn{background:var(--warn-soft);border-color:#f0dfbd;color:var(--warn)}
+.reason.bad{background:var(--bad-soft);border-color:#f0cfcb;color:var(--bad)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#fdf6ea,#fbead3);border-color:#efd6b4}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfcfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* charts */
+.charts-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.chart-box{border:1px solid var(--line2);border-radius:12px;background:#fbfaf6;padding:10px;min-width:0}
+.chart-title{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--ink2)}
+.chart-svg{display:block;width:100%;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 0;font-size:10.5px;color:var(--mut)}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chart-legend .lg i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.chart-legend .lg b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.chart-note{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.5}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfcfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:92px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f7f9fc;font-weight:800;border-top:1px solid var(--line)}
+tr.activeopt td{background:#fdf6ea!important;font-weight:700;border-top:1px solid #ecd6b1;border-bottom:1px solid #ecd6b1}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.res-table{min-width:560px}
+.ch-table{min-width:600px}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li.info .dot{background:#5d7da3}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;line-height:1.45}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.ok .amt{color:var(--ok)}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.bad .amt{color:var(--bad)}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+.finds li.warn .amt{color:var(--warn)}
+
+/* slots */
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfcfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#16120d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#16120d;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(22,18,13,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#948a7a;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#cdc3b5;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#dfb877;color:#16120d}
+.cta-bar a.main:hover{background:#e8c78d}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.9}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.slot-list,.print-hide-print,.vreasons,.chart-legend,.chart-note,.option-tabs{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #16120d}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .basis-cell{padding:2px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .charts-grid{grid-template-columns:1.05fr 1fr;gap:4px}
+  .chart-box{padding:3px;border-radius:5px;background:#fff}
+  .chart-title{font-size:7.6px;margin-bottom:1px}
+  .chart-svg{max-height:34mm}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.4px}
+  th,td{padding:0.8px 3px}
+  th{font-size:6.9px}
+  td .note{display:none}
+  .res-table,.ch-table{min-width:0}
+  .checkline{font-size:7.8px;margin-top:2px}
+  .chip{font-size:7.2px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px;line-height:1.25}
+  .finds li .amt{font-size:7.8px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#7d7263}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+  .charts-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand{min-height:44px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px;font-size:16px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .res-table{min-width:600px}
+  .ch-table{min-width:820px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+  .slot-btn{min-height:44px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="lossHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="14" height="14" fill="#f6dedb"/><line x1="0" y1="0" x2="0" y2="14" stroke="#c0655c" stroke-width="3.5"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+      <span><b>RentalExit Guard</b><span class="brandsub">렌탈 중도해지 위약금 · 철거비 · 손익분기 계산기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">RENTAL EXIT · 중도해지 위약금·철거비·등록비 · 3초 정산</span>
+      <h1>렌탈 중도해지, 위약금·철거비 떼고<br><em>유지 vs 자가구매</em> 손익분기 3초 계산</h1>
+      <p>정수기·비데·공기청정기·매트리스 렌탈의 약정 기간·사용 개월·월 렌탈료·정상가·철거비를 넣으면 계약서 산식(할인반환금·잔여 약정률·정액)과 위약금 상한으로 기준 위약금을 계산하고, 회사가 고지한 청구 위약금과 대조해 적정·주의·과다청구 의심을 판정합니다. 유지·해지+자가구매·해지+신규렌탈 세 옵션의 남은 기간 총비용과 손익분기 위약금·잔여 개월까지 계산합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-level">—</b><span>종합 판정</span></div>
+      <div><b id="h-penalty">—</b><span>청구 위약금</span></div>
+      <div><b id="h-saving">—</b><span>유지 대비 절감</span></div>
+      <div><b id="h-be">—</b><span>손익분기 위약금</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>프리셋 · 계약 조건</h2>
+          <span class="hint">약정 기간·사용 개월·월 렌탈료를<br>계약서 그대로 넣습니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋을 고르면 계약 조건·위약금 산식·자가구매·신규렌탈 값이 한 번에 채워집니다</p>
+          <div class="row1">
+            <label class="field"><span>계약 이름</span><input type="text" id="in-contractName" maxlength="40" value="정수기 5년 약정" placeholder="예: 정수기 5년 약정" aria-label="계약 이름"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>품목</span><select id="in-product" aria-label="품목"></select></label>
+            <label class="field"><span>위약금 산정 방식</span><select id="in-penaltyMode" aria-label="위약금 산정 방식"></select></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>약정 기간 (개월)</span><input type="number" id="in-termMonths" min="0" max="120" step="1" inputmode="numeric" value="60" aria-label="약정 기간 개월"></label>
+            <label class="field"><span>사용 기간 (개월)</span><input type="number" id="in-usedMonths" min="0" max="120" step="1" inputmode="numeric" value="30" aria-label="사용 기간 개월"></label>
+            <label class="field"><span>월 렌탈료 (약정가, 원)</span><input type="number" id="in-monthlyFee" min="0" step="100" inputmode="numeric" value="39900" aria-label="월 렌탈료 원"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>정상가 (할인 전 월료, 원)</span><input type="number" id="in-regularFee" min="0" step="100" inputmode="numeric" value="49900" aria-label="정상가 원"></label>
+            <label class="field"><span>초기 등록비·설치비 (원)</span><input type="number" id="in-signupFee" min="0" step="1000" inputmode="numeric" value="100000" aria-label="초기 등록비 설치비 원"></label>
+            <label class="field"><span>철거·수거비 (원)</span><input type="number" id="in-removeFee" min="0" step="1000" inputmode="numeric" value="30000" aria-label="철거 수거비 원"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>미납 요금 (원)</span><input type="number" id="in-unpaidFee" min="0" step="1000" inputmode="numeric" value="0" aria-label="미납 요금 원"></label>
+            <label class="field"><span>환급액 (등록비·보증금, 원)</span><input type="number" id="in-refundAmount" min="0" step="1000" inputmode="numeric" value="0" aria-label="환급액 원"></label>
+          </div>
+          <div class="derived">
+            <span id="termDerived">약정 60개월 중 30개월 사용 → 잔여 30개월 · 월 할인액 10,000원</span>
+            <span>남은 약정액 <b id="remainQuick">1,197,000원</b></span>
+          </div>
+          <p class="sub"><b>남은 개월</b> = 약정 기간 − 사용 기간, <b>남은 약정액</b> = 월 렌탈료 × 남은 개월입니다. <b>정상가</b>는 할인 전 월 렌탈료로, 할인반환금 산식에서 <b>월 할인액 = 정상가 − 약정가</b>로 씁니다. <b>초기 등록비·설치비</b>는 이미 낸 돈이라 비교에서는 빼고 누적 납부액에만 표시합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>위약금 산식 · 상한 · 청구액</h2>
+          <span class="hint">계약서의 위약금 조항과<br>회사가 고지한 금액을 넣습니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="sep"><span>산식 · 상한</span><b>원 · %</b></div>
+          <div class="row3">
+            <label class="field"><span>반환율·위약금률 (%)</span><input type="number" id="in-penaltyRate" min="0" max="100" step="1" inputmode="decimal" value="100" aria-label="반환율 위약금률 %"></label>
+            <label class="field"><span>정액 위약금 (원)</span><input type="number" id="in-fixedPenalty" min="0" step="1000" inputmode="numeric" value="0" aria-label="정액 위약금 원"></label>
+            <label class="field"><span>위약금 상한 (총 약정금액 %)</span><input type="number" id="in-capPct" min="0" max="100" step="1" inputmode="decimal" value="10" aria-label="위약금 상한 %"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>회사 고지 위약금 (원·0이면 미입력)</span><input type="number" id="in-quotedPenalty" min="0" step="1000" inputmode="numeric" value="0" aria-label="회사 고지 위약금 원"></label>
+            <label class="field"><span>연 할인율 (%, 0이면 단순 합계)</span><input type="number" id="in-discountAnnual" min="0" max="50" step="0.5" inputmode="decimal" value="0" aria-label="연 할인율 %"></label>
+          </div>
+          <div class="derived">
+            <span id="penDerived">기준 위약금 239,400원 — 할인반환금 300,000원 → 상한 239,400원 적용</span>
+            <span>청구 위약금 <b id="penQuick">239,400원</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="exitDerived">해지 총비용 269,400원 = 위약금 239,400 + 철거·수거 30,000 + 미납 0 − 환급 0</span>
+            <span>해지 총비용 <b id="exitQuick">269,400원</b></span>
+          </div>
+          <p class="sub"><b>할인반환금</b>은 월 할인액 × 사용 개월 × 반환율, <b>잔여 약정률</b>은 남은 약정액 × 위약금률, <b>정액</b>은 계약서에 적힌 고정 금액입니다. 상한(%)을 0으로 두면 상한을 쓰지 않습니다. <b>회사 고지 위약금</b>을 넣으면 기준 위약금과 대조해 10%를 넘게 더 청구하면 <b>과다청구 의심</b>, 그보다 작으면 <b>주의</b>로 판정합니다(0이면 기준값을 그대로 씁니다)</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>자가구매 · 신규렌탈 조건</h2>
+          <span class="hint">해지 후 대안의 기기값과<br>월 비용을 넣습니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="sep"><span>해지 + 자가구매</span><b>원</b></div>
+          <div class="row3">
+            <label class="field"><span>자가구매 기기값 (원)</span><input type="number" id="in-buyoutPrice" min="0" step="10000" inputmode="numeric" value="450000" aria-label="자가구매 기기값 원"></label>
+            <label class="field"><span>월 유지비 (필터·소모품·전기, 원)</span><input type="number" id="in-buyoutMonthly" min="0" step="1000" inputmode="numeric" value="12000" aria-label="자가구매 월 유지비 원"></label>
+            <label class="field"><span>잔존가치 (기간 종료 시, 원)</span><input type="number" id="in-buyoutResidual" min="0" step="10000" inputmode="numeric" value="0" aria-label="잔존가치 원"></label>
+          </div>
+          <div class="sep"><span>해지 + 신규렌탈</span><b>원</b></div>
+          <div class="row2">
+            <label class="field"><span>신규 렌탈 월료 (원)</span><input type="number" id="in-newMonthly" min="0" step="100" inputmode="numeric" value="42000" aria-label="신규 렌탈 월료 원"></label>
+            <label class="field"><span>신규 등록비·설치비 (원)</span><input type="number" id="in-newSignupFee" min="0" step="1000" inputmode="numeric" value="100000" aria-label="신규 등록비 설치비 원"></label>
+          </div>
+          <div class="derived">
+            <span id="optDerived">자가구매 1,079,400원 (기기 450,000 + 월 유지비 12,000×30개월 360,000) · 신규렌탈 1,629,400원</span>
+            <span>최저 <b id="optQuick">해지+자가구매 1,079,400원</b></span>
+          </div>
+          <p class="sub">세 옵션을 <b>남은 개월</b> 기준으로 비교합니다. <b>자가구매</b> = 해지 총비용 + 기기값(잔존가치 차감) + 월 유지비 × 남은 개월, <b>신규렌탈</b> = 해지 총비용 + 신규 등록비 + 신규 월료 × 남은 개월입니다. 연 할인율이 0%가 아니면 남은 개월 납부액을 현재가치로 환산합니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="option-tabs" id="optionTabs" role="tablist" aria-label="비교할 옵션 선택"></div>
+
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">입력 대기</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-penalty">0</b><span>청구 위약금</span></div>
+          <div><b id="v-exit">0</b><span>해지 총비용</span></div>
+          <div><b id="v-saving">0</b><span>유지 대비 절감</span></div>
+        </div>
+      </div>
+      <div class="vreasons" id="vReasons"></div>
+
+      <div class="print-head">
+        <h1>렌탈 중도해지 위약금·손익분기 리포트 — <span id="p-title">—</span></h1>
+        <p>종합 판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi" id="kpi-remain"><span>남은 약정</span><b><span id="k-remain">0</span><i>개월</i></b><em id="k-remain-s">—</em></div>
+        <div class="kpi" id="kpi-remaincost"><span>남은 약정액</span><b><span id="k-remaincost">0</span><i>원</i></b><em id="k-remaincost-s">—</em></div>
+        <div class="kpi" id="kpi-refpenalty"><span>기준 위약금</span><b><span id="k-refpenalty">0</span><i>원</i></b><em id="k-refpenalty-s">—</em></div>
+        <div class="kpi" id="kpi-quoted"><span>청구 위약금</span><b><span id="k-quoted">0</span><i>원</i></b><em id="k-quoted-s">—</em></div>
+        <div class="kpi" id="kpi-exitcost"><span>해지 총비용</span><b><span id="k-exitcost">0</span><i>원</i></b><em id="k-exitcost-s">—</em></div>
+        <div class="kpi hl" id="kpi-totalcost"><span>선택 옵션 총비용</span><b><span id="k-totalcost">0</span><i>원</i></b><em id="k-totalcost-s">—</em></div>
+        <div class="kpi" id="kpi-saving"><span>유지 대비 절감액</span><b><span id="k-saving">0</span><i>원</i></b><em id="k-saving-s">—</em></div>
+        <div class="kpi" id="kpi-be"><span>손익분기 위약금</span><b><span id="k-be">0</span><i>원</i></b><em id="k-be-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>판정 요약</h2>
+          <span class="hint">약정·위약금 대조·해지 비용<br>손익분기를 한눈에</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>약정 · 사용 · 잔여</span><b id="b-spec">—</b></div>
+            <div class="basis-cell"><span>기준 위약금 (산식·상한)</span><b id="b-penalty">—</b></div>
+            <div class="basis-cell"><span>청구 위약금 대조</span><b id="b-quote">—</b></div>
+            <div class="basis-cell"><span>해지 총비용</span><b id="b-exit">—</b></div>
+            <div class="basis-cell"><span>최저 비용 옵션</span><b id="b-best">—</b></div>
+            <div class="basis-cell"><span>손익분기 위약금 · 잔여</span><b id="b-be">—</b></div>
+          </div>
+          <p class="basis-reason" id="b-note">—</p>
+          <p class="basis-rule" id="b-rule">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="chartPanel">
+        <div class="panel-head">
+          <h2>비용 구성 · 옵션 비교 차트 (SVG)</h2>
+          <span class="hint">위: 선택 옵션의 총비용 구성<br>아래: 세 옵션 총비용 비교</span>
+        </div>
+        <div class="panel-body">
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">선택 옵션 총비용 구성 — 위약금·철거비·기기값·유지비 (유지 기준선 대비)</h3>
+              <div id="costChart"></div>
+              <div class="chart-legend" id="costLegend"></div>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">옵션별 총비용 비교 (유지 · 해지+자가구매 · 해지+신규렌탈)</h3>
+              <div id="optionChart"></div>
+            </div>
+          </div>
+          <p class="chart-note" id="chartNote">위 막대는 선택한 옵션의 총비용을 항목별로 나눈 구성이고 점선은 유지(계속 렌탈) 비용입니다. 아래 차트는 세 옵션의 남은 기간 총비용을 같은 눈금으로 비교하며 최저 비용 옵션(★)을 강조합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>위약금 · 해지 정산표</h2>
+          <span class="hint">약정금액·기준 위약금·청구 위약금<br>철거비·환급·해지 총비용</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="penTable">
+              <thead><tr><th>항목</th><th>금액 (원)</th><th>기준 · 메모</th></tr></thead>
+              <tbody id="penTableBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="penNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>옵션별 총비용 비교표</h2>
+          <span class="hint">유지 · 해지+자가구매 · 해지+신규렌탈의<br>총비용·손익분기</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="ch-table" id="optTable">
+              <thead><tr><th>옵션</th><th>총비용 (원)</th><th>유지 대비 (원)</th><th>월 환산 (원)</th><th>손익분기 위약금 (원)</th><th>상태</th></tr></thead>
+              <tbody id="optTableBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="optNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">위약금 대조·상한·부담률<br>손익분기를 근거와 함께</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 계약 저장</button>
+            <button class="btn" id="btnSummary" type="button">정산 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 계약은 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 계약 조건으로 바로 계산합니다</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 렌탈 계약서의 위약금 산식·상한과 회사 고지 금액을 대조하는 참고용 시뮬레이션이며 법률·소비자분쟁 자문이 아닙니다. 위약금 산식·상한·철거비·환급 조건은 계약서와 회사 약관에 따라 다릅니다 · RentalExit Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 계약 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 위약금 산식·상한·철거비는 계약서와 회사 약관에 따라 달라지는 참고값입니다
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 39종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 39종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.REG;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'rentalexit-guard.slots.v1';
+  var S = { preset: 'water-purifier-ok', input: null, res: null, slots: [], option: 'buy' };
+  var TODAY = M.todayISO();
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  function segColor(key) {
+    if (key === 'penalty') return '#a8231c';
+    if (key === 'remove') return '#c07a2c';
+    if (key === 'unpaid') return '#8a5a06';
+    if (key === 'device') return '#2f5f8f';
+    if (key === 'upkeep') return '#6f9bc0';
+    if (key === 'signup') return '#4a6f8f';
+    if (key === 'rental') return '#7fa8c9';
+    if (key === 'keep') return '#0b6f4d';
+    return '#8a8578';
+  }
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-product').innerHTML = M.PRODUCTS.map(function (p) {
+      return '<option value="' + p.id + '">' + esc(p.label) + '</option>';
+    }).join('');
+    $('#in-penaltyMode').innerHTML = M.PENALTY_MODES.map(function (p) {
+      return '<option value="' + p.id + '">' + esc(p.label) + '</option>';
+    }).join('');
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    $('#in-contractName').value = inp.contractName;
+    $('#in-product').value = inp.product;
+    $('#in-penaltyMode').value = inp.penaltyMode;
+    $('#in-termMonths').value = inp.termMonths;
+    $('#in-usedMonths').value = inp.usedMonths;
+    $('#in-monthlyFee').value = inp.monthlyFee;
+    $('#in-regularFee').value = inp.regularFee;
+    $('#in-signupFee').value = inp.signupFee;
+    $('#in-removeFee').value = inp.removeFee;
+    $('#in-unpaidFee').value = inp.unpaidFee;
+    $('#in-refundAmount').value = inp.refundAmount;
+    $('#in-penaltyRate').value = inp.penaltyRatePct;
+    $('#in-fixedPenalty').value = inp.fixedPenalty;
+    $('#in-capPct').value = inp.capPct;
+    $('#in-quotedPenalty').value = inp.quotedPenalty;
+    $('#in-discountAnnual').value = inp.discountAnnualPct;
+    $('#in-buyoutPrice').value = inp.buyoutPrice;
+    $('#in-buyoutMonthly').value = inp.buyoutMonthly;
+    $('#in-buyoutResidual').value = inp.buyoutResidual;
+    $('#in-newMonthly').value = inp.newMonthly;
+    $('#in-newSignupFee').value = inp.newSignupFee;
+    S.option = inp.activeOption;
+  }
+
+  function readInput() {
+    return {
+      preset: S.preset, today: TODAY,
+      contractName: $('#in-contractName').value,
+      product: $('#in-product').value,
+      penaltyMode: $('#in-penaltyMode').value,
+      termMonths: M.num($('#in-termMonths').value),
+      usedMonths: M.num($('#in-usedMonths').value),
+      monthlyFee: M.num($('#in-monthlyFee').value),
+      regularFee: M.num($('#in-regularFee').value),
+      signupFee: M.num($('#in-signupFee').value),
+      removeFee: M.num($('#in-removeFee').value),
+      unpaidFee: M.num($('#in-unpaidFee').value),
+      refundAmount: M.num($('#in-refundAmount').value),
+      penaltyRatePct: $('#in-penaltyRate').value === '' ? M.DEFAULT_RATE_PCT : M.num($('#in-penaltyRate').value),
+      fixedPenalty: M.num($('#in-fixedPenalty').value),
+      capPct: $('#in-capPct').value === '' ? M.DEFAULT_CAP_PCT : M.num($('#in-capPct').value),
+      quotedPenalty: M.num($('#in-quotedPenalty').value),
+      discountAnnualPct: $('#in-discountAnnual').value === '' ? 0 : M.num($('#in-discountAnnual').value),
+      buyoutPrice: M.num($('#in-buyoutPrice').value),
+      buyoutMonthly: M.num($('#in-buyoutMonthly').value),
+      buyoutResidual: M.num($('#in-buyoutResidual').value),
+      newMonthly: M.num($('#in-newMonthly').value),
+      newSignupFee: M.num($('#in-newSignupFee').value),
+      activeOption: S.option
+    };
+  }
+
+  /* ── 옵션 탭 ── */
+  function renderOptionTabs(m, options) {
+    var host = $('#optionTabs');
+    host.innerHTML = options.map(function (o) {
+      var sub = o.id === 'keep' ? ('총 ' + nf(o.totalCost) + '원') : ('총 ' + nf(o.totalCost) + '원 · ' + M.signed(o.diffVsKeep) + '원');
+      return '<button class="pill opt' + (o.id === m.activeOption ? ' on' : '') + '" type="button" role="tab" aria-pressed="' + (o.id === m.activeOption ? 'true' : 'false') + '" data-option="' + o.id + '">' + esc(o.label) + '<span>' + esc(sub) + '</span></button>';
+    }).join('');
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    S.input = input; S.res = res;
+    var m = res.metrics, v = res.verdict, f = res.flags, inp = res.input;
+
+    renderOptionTabs(m, res.options);
+
+    /* 파생 표시 */
+    $('#termDerived').textContent = '약정 ' + m.termMonths + '개월 중 ' + m.usedMonths + '개월 사용 → 잔여 ' + m.remainingMonths + '개월 · 월 할인액 ' + nf(m.discountMonthly) + '원';
+    $('#remainQuick').textContent = nf(m.remainContract) + '원';
+    $('#penDerived').textContent = '기준 위약금 ' + nf(m.penalty) + '원 — ' + m.penaltyModeShort + ' ' + nf(m.penaltyRaw) + '원' + (m.penaltyCapped ? ' → 상한 ' + nf(m.capAmount) + '원 적용' : (m.hasCap ? ' (상한 ' + nf(m.capAmount) + '원 이내)' : ' (상한 없음)'));
+    $('#penQuick').textContent = nf(m.quotedPenalty) + '원';
+    $('#exitDerived').textContent = '해지 총비용 ' + nf(m.exitCost) + '원 = 위약금 ' + nf(m.quotedPenalty) + ' + 철거·수거 ' + nf(m.removeFee) + ' + 미납 ' + nf(m.unpaidFee) + ' − 환급 ' + nf(m.refundAmount);
+    $('#exitQuick').textContent = nf(m.exitCost) + '원';
+    $('#optDerived').textContent = '자가구매 ' + nf(m.buyCost) + '원 (기기 ' + nf(m.netDeviceCost) + ' + 월 유지비 ' + nf(m.buyoutMonthly) + '×' + m.remainingMonths + '개월 ' + nf(m.buyUpkeepPV) + ') · 신규렌탈 ' + nf(m.renewCost) + '원';
+    $('#optQuick').textContent = m.bestOptionShort + ' ' + nf(m.bestCost) + '원';
+
+    /* hero */
+    $('#h-level').textContent = v.label;
+    $('#h-penalty').innerHTML = nf(m.quotedPenalty) + '<i>원</i>';
+    $('#h-saving').innerHTML = (f.keepBest ? '0' : M.signed(m.savings)) + '<i>원</i>';
+    $('#h-be').innerHTML = (m.bePenalty >= 0 ? nf(m.bePenalty) : '불가') + (m.bePenalty >= 0 ? '<i>원</i>' : '');
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + v.level;
+    $('#vbadgeText').textContent = v.label;
+    $('#vtitle').textContent = v.title;
+    $('#vsub').textContent = v.sub;
+    $('#v-penalty').textContent = nf(m.quotedPenalty);
+    $('#v-exit').textContent = nf(m.exitCost);
+    $('#v-saving').textContent = f.keepBest ? '0' : M.signed(m.savings);
+    var vr = $('#vReasons');
+    if (v.reasons.length) {
+      vr.style.display = '';
+      vr.innerHTML = v.reasons.map(function (r) { return '<span class="reason ' + r.level + '">' + esc(r.text) + '</span>'; }).join('');
+    } else {
+      vr.style.display = 'none';
+      vr.innerHTML = '';
+    }
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = (m.contractName || (m.productLabel + ' 렌탈')) + ' · ' + m.termMonths + '개월 약정 중 ' + m.usedMonths + '개월 사용 · 잔여 ' + m.remainingMonths + '개월 · ' + m.activeOptionLabel;
+    $('#p-verdict').textContent = v.label;
+    $('#p-summary').textContent = '청구 위약금 ' + nf(m.quotedPenalty) + '원 · 해지 총비용 ' + nf(m.exitCost) + '원 · 유지 ' + nf(m.keepCost) + '원 vs ' + m.bestOptionShort + ' ' + nf(m.bestCost) + '원 · ' + nf(m.savings) + '원 절감 · 손익분기 위약금 ' + nf(m.bePenaltyBuy) + '원';
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-remain').textContent = m.remainingMonths;
+    $('#k-remain-s').textContent = '약정 ' + m.termMonths + '개월 중 ' + m.usedMonths + '개월 사용';
+    $('#k-remaincost').textContent = nf(m.remainContract);
+    $('#k-remaincost-s').textContent = '월 ' + nf(m.monthlyFee) + '원 × ' + m.remainingMonths + '개월';
+    $('#k-refpenalty').textContent = nf(m.penalty);
+    $('#k-refpenalty-s').textContent = m.penaltyModeShort + (m.penaltyCapped ? ' · 상한 ' + nf(m.capAmount) + '원 적용' : ' · 상한 ' + (m.hasCap ? nf(m.capAmount) + '원' : '없음'));
+    $('#k-quoted').textContent = nf(m.quotedPenalty);
+    $('#k-quoted-s').textContent = f.quoteEntered ? ('기준 대비 ' + M.signed(m.excess) + '원' + (m.excessRate == null ? '' : ' (' + M.pct(m.excessRate, 1) + ')')) : '청구 미입력 — 기준값 사용';
+    $('#k-exitcost').textContent = nf(m.exitCost);
+    $('#k-exitcost-s').textContent = '위약금 ' + nf(m.quotedPenalty) + ' + 철거 ' + nf(m.removeFee) + ' − 환급 ' + nf(m.refundAmount);
+    $('#k-totalcost').textContent = nf(m.activeTotalCost);
+    $('#k-totalcost-s').textContent = m.activeOptionLabel + ' · 유지 대비 ' + M.signed(m.activeDiffVsKeep) + '원';
+    var actSav = m.activeSavings;
+    $('#k-saving').textContent = m.activeOption === 'keep' ? '0' : M.signed(actSav);
+    $('#k-saving-s').textContent = m.activeOption === 'keep' ? ('유지 ' + nf(m.keepCost) + '원 기준') : (actSav > 0 ? ('유지 ' + nf(m.keepCost) + '원 대비 ' + M.pct(actSav / Math.max(1, m.keepCost), 1) + ' 절감') : (actSav < 0 ? ('유지보다 ' + nf(-actSav) + '원 비쌈') : '유지와 같음'));
+    $('#k-be').textContent = nf(m.activeBePenalty);
+    $('#k-be-s').textContent = m.activeOption === 'keep' ? '이 위약금 이하이면 해지 유리' : (m.activeOption === 'buy' ? '이 위약금 이하이면 자가구매 유리' : '이 위약금 이하이면 신규렌탈 유리');
+    var lv = v.level;
+    $('#kpi-quoted').className = 'kpi' + (lv === 'bad' ? ' bad' : (lv === 'warn' ? ' warn' : ''));
+    $('#kpi-totalcost').className = 'kpi' + (lv === 'bad' ? ' bad' : (lv === 'warn' ? ' warn' : ' hl'));
+    $('#kpi-saving').className = 'kpi' + (actSav > 0 ? ' hl' : '');
+    $('#kpi-refpenalty').className = 'kpi' + (m.penaltyCapped ? ' warn' : '');
+
+    /* 판정 요약 */
+    $('#b-spec').textContent = m.termMonths + '개월 중 ' + m.usedMonths + '개월 · 잔여 ' + m.remainingMonths + '개월';
+    $('#b-penalty').textContent = nf(m.penalty) + '원 · ' + m.penaltyModeShort + (m.penaltyCapped ? ' · 상한 적용' : '');
+    $('#b-quote').textContent = f.quoteEntered ? (nf(m.quotedPenalty) + '원 · 기준 대비 ' + M.signed(m.excess) + '원' + (m.excessRate == null ? '' : ' (' + M.pct(m.excessRate, 1) + ')')) : (nf(m.quotedPenalty) + '원 · 기준값');
+    $('#b-exit').textContent = nf(m.exitCost) + '원 (위약금 ' + nf(m.quotedPenalty) + ' + 철거 ' + nf(m.removeFee) + ' − 환급 ' + nf(m.refundAmount) + ')';
+    $('#b-best').textContent = m.bestOptionShort + ' ' + nf(m.bestCost) + '원';
+    $('#b-be').textContent = (m.bePenaltyBuy >= 0 ? nf(m.bePenaltyBuy) + '원' : '불가') + (m.beRemainMonths == null ? ' · 잔여해당없음' : ' · 잔여 ' + m.beRemainMonths + '개월');
+    $('#b-note').textContent = (m.contractName || (m.productLabel + ' 렌탈')) + ' · 월 ' + nf(m.monthlyFee) + '원(정상가 ' + nf(m.regularFee) + '원 · 할인 ' + nf(m.discountMonthly) + '원) · 총 약정금액 ' + nf(m.totalContract) + '원 · 남은 약정액 ' + nf(m.remainContract) + '원 · 유지 ' + nf(m.keepCost) + '원 vs ' + m.bestOptionShort + ' ' + nf(m.bestCost) + '원';
+    $('#b-rule').innerHTML = '기준 위약금 = ' + esc(m.penaltyModeShort) + ' <b>' + nf(m.penaltyRaw) + '원</b>' + (m.penaltyCapped ? ' → 상한 ' + nf(m.capAmount) + '원 적용 <b>' + nf(m.penalty) + '원</b>' : '') + ' · 해지 총비용 = 위약금 ' + nf(m.quotedPenalty) + ' + 철거 ' + nf(m.removeFee) + ' + 미납 ' + nf(m.unpaidFee) + ' − 환급 ' + nf(m.refundAmount) + ' = <b>' + nf(m.exitCost) + '원</b> · 손익분기 위약금(자가구매) = 유지 ' + nf(m.keepCost) + ' − 철거·미납·환급 ' + nf(m.exitCostOthers) + ' − 기기 ' + nf(m.netDeviceCost) + ' − 유지비 ' + nf(m.buyUpkeepPV) + ' = <b>' + nf(m.bePenaltyBuy) + '원</b>';
+
+    renderCharts(res);
+    renderPenTable(res);
+    renderOptTable(res);
+    renderFindings(res);
+  }
+
+  /* ── SVG 차트 1: 선택 옵션 총비용 구성 ── */
+  function costChartSvg(res) {
+    var m = res.metrics, act = res.active;
+    if (!res.flags.hasTerm || !res.flags.hasMonthly || !res.flags.hasExitTerms) {
+      return '<div class="slot-empty">약정 기간·월 렌탈료·자가구매/신규렌탈 비용을 입력하면 비용 구성 막대가 그려집니다</div>';
+    }
+    var segs = act.segments.map(function (s) {
+      return { key: s.key, label: s.label, val: s.val, color: segColor(s.key) };
+    });
+    var total = 0;
+    segs.forEach(function (s) { total += s.val; });
+    if (total <= 0) total = 1;
+    var ref = m.keepCost;
+    var scaleMax = Math.max(total, ref, 1);
+    var scale = 1000 / scaleMax;
+    var barY = 38, barH = 46;
+    var out = [];
+    out.push('<svg class="chart-svg" id="costSvg" viewBox="0 0 1000 122" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="선택 옵션의 총비용 구성 가로 막대" preserveAspectRatio="xMidYMid meet">');
+    out.push('<text x="0" y="18" font-size="16" font-weight="800" fill="#4a4033">' + esc(act.label + ' — 총 ' + nf(total) + '원' + (act.id === 'keep' ? ' (유지)' : ' · 유지 대비 ' + M.signed(act.diffVsKeep) + '원')) + '</text>');
+    var x = 0;
+    segs.forEach(function (s) {
+      if (s.val <= 0) return;
+      var w = s.val * scale;
+      out.push('<rect class="cost-seg" data-seg="' + s.key + '" x="' + x.toFixed(2) + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" fill="' + s.color + '" stroke="#ffffff" stroke-width="1.5"><title>' +
+        esc(s.label + ' ' + nf(s.val) + '원 · 총비용의 ' + M.pct(total > 0 ? s.val / total : 0)) + '</title></rect>');
+      var fill = '#ffffff';
+      if (w >= 92) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 20) + '" text-anchor="middle" font-size="14.5" font-weight="800" fill="' + fill + '" pointer-events="none">' + esc(s.label) + '</text>');
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 38) + '" text-anchor="middle" font-size="13.5" font-weight="700" fill="' + fill + '" pointer-events="none">' + nf(s.val) + '원</text>');
+      } else if (w >= 44) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 29) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="' + fill + '" pointer-events="none">' + nf(s.val) + '</text>');
+      }
+      x += w;
+    });
+    if (act.id !== 'keep' && ref > 0) {
+      var xRef = Math.min(1000, ref * scale);
+      out.push('<line x1="' + xRef.toFixed(2) + '" y1="32" x2="' + xRef.toFixed(2) + '" y2="' + (barY + barH + 6) + '" stroke="#16120d" stroke-width="1.8" stroke-dasharray="4 3"/>');
+      out.push('<text x="' + Math.max(70, xRef - 4).toFixed(2) + '" y="' + (barY + barH + 19) + '" text-anchor="end" font-size="12.5" font-weight="800" fill="#16120d">유지 ' + nf(ref) + '원</text>');
+      if (xRef < 920) out.push('<text x="1000" y="' + (barY + barH + 19) + '" text-anchor="end" font-size="13" font-weight="700" fill="#7d7263">' + nf(scaleMax) + '원</text>');
+    } else {
+      out.push('<text x="1000" y="' + (barY + barH + 19) + '" text-anchor="end" font-size="13" font-weight="700" fill="#7d7263">' + nf(scaleMax) + '원</text>');
+    }
+    out.push('<text x="0" y="' + (barY + barH + 19) + '" font-size="13" font-weight="700" fill="#7d7263">0원</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ── SVG 차트 2: 옵션별 총비용 비교 ── */
+  function optionChartSvg(res) {
+    var m = res.metrics;
+    var opts = res.options;
+    if (!res.flags.hasTerm || !res.flags.hasMonthly || !res.flags.hasExitTerms) {
+      return '<div class="slot-empty">계약 조건을 입력하면 옵션별 총비용 비교 막대가 그려집니다</div>';
+    }
+    var maxAbs = 1;
+    opts.forEach(function (o) { maxAbs = Math.max(maxAbs, Math.abs(o.totalCost)); });
+    var x0 = 236, maxW = 600, rowH = 64, top = 8;
+    var H = top + opts.length * rowH + 12;
+    var out = [];
+    out.push('<svg class="chart-svg" id="optionSvg" viewBox="0 0 1000 ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="유지·해지+자가구매·해지+신규렌탈 옵션별 총비용 비교 막대" preserveAspectRatio="xMidYMid meet">');
+    opts.forEach(function (o, i) {
+      var y = top + i * rowH;
+      var active = o.id === m.activeOption;
+      if (active) out.push('<rect x="0" y="' + (y - 2) + '" width="1000" height="' + (rowH - 6) + '" rx="9" fill="#fdf3e6" stroke="#efd6b4" stroke-width="1.5"/>');
+      out.push('<text x="10" y="' + (y + 17) + '" font-size="15.5" font-weight="800" fill="#1b1712">' + esc(o.label) + (o.isBest ? ' ★' : '') + (active ? ' ●' : '') + '</text>');
+      out.push('<text x="10" y="' + (y + 35) + '" font-size="12.5" font-weight="600" fill="#7d7263">' + esc(o.id === 'keep' ? ('유지 대비 기준 · 월 환산 ' + nf(o.monthlyEquivalent) + '원') : ('유지 대비 ' + M.signed(o.diffVsKeep) + '원 · 월 환산 ' + nf(o.monthlyEquivalent) + '원')) + '</text>');
+      out.push('<text x="10" y="' + (y + 51) + '" font-size="12.5" font-weight="600" fill="#7d7263">' + esc(o.bePenalty == null ? ('남은 ' + m.remainingMonths + '개월 총비용') : ('손익분기 위약금 ' + nf(o.bePenalty) + '원')) + '</text>');
+      var tip = o.label + ' — 총비용 ' + nf(o.totalCost) + '원' + (o.id === 'keep' ? '' : ' (유지 대비 ' + M.signed(o.diffVsKeep) + '원)') + ' · 월 환산 ' + nf(o.monthlyEquivalent) + '원' + (o.bePenalty == null ? '' : ' · 손익분기 위약금 ' + nf(o.bePenalty) + '원');
+      var barY = y + 16, barH = 28;
+      if (o.totalCost >= 0) {
+        var w = Math.max(3, o.totalCost / maxAbs * maxW);
+        out.push('<rect class="ch-bar" data-option="' + o.id + '" data-total="' + M.round(o.totalCost) + '" x="' + x0 + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" rx="3" fill="' + (o.isBest ? '#0b6f4d' : (o.id === 'buy' ? '#2f5f8f' : (o.id === 'renew' ? '#c07a2c' : '#7d7263'))) + '"><title>' + esc(tip) + '</title></rect>');
+        out.push('<text x="' + (x0 + w + 8).toFixed(2) + '" y="' + (barY + 20) + '" font-size="14.5" font-weight="800" fill="' + (o.isBest ? '#0b6f4d' : '#1b1712') + '">' + esc(nf(o.totalCost) + '원' + (o.isBest ? ' ★최저' : '')) + '</text>');
+      } else {
+        var wn = Math.max(3, -o.totalCost / maxAbs * maxW);
+        out.push('<rect class="ch-bar neg" data-option="' + o.id + '" data-total="' + M.round(o.totalCost) + '" x="' + (x0 - wn).toFixed(2) + '" y="' + barY + '" width="' + wn.toFixed(2) + '" height="' + barH + '" rx="3" fill="url(#lossHatch)" stroke="#a8231c" stroke-width="1.2"><title>' + esc(tip) + '</title></rect>');
+        out.push('<text x="' + (x0 - wn - 8).toFixed(2) + '" y="' + (barY + 20) + '" text-anchor="end" font-size="14.5" font-weight="800" fill="#a8231c">' + esc(nf(o.totalCost) + '원') + '</text>');
+      }
+    });
+    out.push('<line x1="' + x0 + '" y1="6" x2="' + x0 + '" y2="' + (H - 6) + '" stroke="#aab4bd" stroke-width="1.5"/>');
+    out.push('<text x="' + x0 + '" y="' + (H - 1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#7d7263">0원</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function renderCharts(res) {
+    var m = res.metrics, act = res.active;
+    $('#costChart').innerHTML = costChartSvg(res);
+    $('#optionChart').innerHTML = optionChartSvg(res);
+    var total = 0;
+    act.segments.forEach(function (s) { total += s.val; });
+    $('#costLegend').innerHTML = act.segments.map(function (s) {
+      return '<span class="lg"><i style="background:' + segColor(s.key) + '"></i>' + esc(s.label) + ' <b>' + nf(s.val) + '원 · ' + M.pct(total > 0 ? s.val / total : 0) + '</b></span>';
+    }).join('');
+    $('#chartNote').textContent = '위 막대는 ' + m.activeOptionLabel + ' 총비용 ' + nf(act.totalCost) + '원의 구성이고 점선은 유지 비용 ' + nf(m.keepCost) + '원입니다' + (act.id === 'keep' ? '' : (act.totalCost > m.keepCost ? ' (막대 끝이 점선을 넘으면 유지보다 비쌉니다)' : ' (점선보다 짧으면 유지보다 쌉니다)')) + ' · 아래 차트는 세 옵션 총비용을 같은 눈금으로 비교하며 최저 옵션(★)과 선택 옵션(●)을 강조합니다';
+  }
+
+  /* ── 위약금 · 해지 정산표 ── */
+  function renderPenTable(res) {
+    var m = res.metrics, f = res.flags;
+    function row(id, label, amount, note, cls) {
+      return '<tr class="res-row' + (cls ? ' ' + cls : '') + '" data-row="' + id + '">' +
+        '<td><b>' + esc(label) + '</b></td>' +
+        '<td id="t-' + id + '">' + amount + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(note) + '</span></td>' +
+        '</tr>';
+    }
+    var rows = '';
+    rows += row('totalContract', '총 약정금액', nf(m.totalContract), '월 렌탈료 ' + nf(m.monthlyFee) + '원 × 약정 ' + m.termMonths + '개월');
+    rows += row('remainContract', '남은 약정액', nf(m.remainContract), '월 렌탈료 × 잔여 ' + m.remainingMonths + '개월');
+    rows += row('paidToDate', '누적 납부액', nf(m.paidToDate), '월 렌탈료 × 사용 ' + m.usedMonths + '개월 (초기 등록비 ' + nf(m.signupFee) + '원 별도)');
+    rows += row('discountMonthly', '월 할인액', nf(m.discountMonthly), '정상가 ' + nf(m.regularFee) + '원 − 약정가 ' + nf(m.monthlyFee) + '원');
+    rows += row('penaltyRaw', '기준 위약금 (산식)', nf(m.penaltyRaw), m.penaltyModeLabel + ' · ' + (m.penaltyMode === 'discountReturn' ? ('월 할인액 × 사용 ' + m.usedMonths + '개월 × 반환율 ' + M.fmtDec(m.penaltyRatePct, 0) + '%') : (m.penaltyMode === 'remainingPct' ? ('남은 약정액 × 위약금률 ' + M.fmtDec(m.penaltyRatePct, 0) + '%') : (m.penaltyMode === 'fixed' ? '계약서 정액' : '면제'))));
+    rows += row('capAmount', '위약금 상한', (m.hasCap ? nf(m.capAmount) : '없음'), m.hasCap ? ('총 약정금액의 ' + M.fmtDec(m.capPct, 0) + '%') : '상한 없음 (0%)');
+    rows += row('penalty', '기준 위약금 (상한 적용)', nf(m.penalty), m.penaltyCapped ? ('상한 적용 — 산식 ' + nf(m.penaltyRaw) + '원 → ' + nf(m.penalty) + '원') : '상한 이내', 'totalrow');
+    rows += row('quoted', '청구 위약금', nf(m.quotedPenalty), f.quoteEntered ? (m.excess === 0 ? '기준 위약금과 일치' : '기준 대비 ' + M.signed(m.excess) + '원' + (m.excessRate == null ? '' : ' (' + M.pct(m.excessRate, 1) + ')')) : '미입력 — 기준 위약금을 그대로 사용');
+    rows += row('excess', '기준 대비 차액', M.signed(m.excess), f.quoteEntered ? (m.excess > 0 ? '청구가 기준보다 큰 금액' : (m.excess < 0 ? '청구가 기준보다 작은 금액' : '일치')) : '청구 미입력 — 0원');
+    rows += row('removeFee', '철거·수거비', nf(m.removeFee), '회사 안내 수거·철거 비용');
+    rows += row('unpaidFee', '미납 요금', nf(m.unpaidFee), '연체·미납 렌탈료');
+    rows += row('refundAmount', '환급액', (m.refundAmount > 0 ? '-' + nf(m.refundAmount) : '0'), '등록비·보증금 환급 (차감)');
+    rows += row('exitCost', '해지 총비용', nf(m.exitCost), '위약금 + 철거·수거 + 미납 − 환급', 'totalrow');
+    rows += row('burden', '위약금 부담률', M.pct(m.penaltyBurdenTotal), '총 약정금액 대비 · 남은 약정액 대비 ' + (m.penaltyBurdenRemain == null ? '—' : M.pct(m.penaltyBurdenRemain)));
+    $('#penTableBody').innerHTML = rows;
+    $('#penNote').innerHTML = '기준 위약금 = <b>' + esc(m.penaltyModeShort) + ' 산식 ' + nf(m.penaltyRaw) + '원</b>' + (m.penaltyCapped ? ' → 상한 ' + nf(m.capAmount) + '원 적용 <b>' + nf(m.penalty) + '원</b>' : '') + ' · 청구 위약금 <b>' + nf(m.quotedPenalty) + '원</b>' + (f.quoteEntered ? ' (기준 대비 ' + M.signed(m.excess) + '원)' : ' (청구 미입력 — 기준값)') + ' · 위약금은 총 약정금액의 <b>' + M.pct(m.penaltyBurdenTotal) + '</b> · 해지 총비용 <b>' + nf(m.exitCost) + '원</b>';
+  }
+
+  /* ── 옵션별 총비용 비교표 ── */
+  function renderOptTable(res) {
+    var m = res.metrics;
+    var rows = res.options.map(function (o) {
+      var chip = o.isBest ? '<span class="chip ok">최저 비용</span>' : '<span class="chip mut">차선</span>';
+      return '<tr class="optrow' + (o.id === m.activeOption ? ' activeopt' : '') + '" data-option="' + o.id + '">' +
+        '<td><b>' + esc(o.label) + '</b>' + (o.id === m.activeOption ? ' <span class="chip warn">선택</span>' : '') + '<span class="note">' + esc(o.desc) + '</span></td>' +
+        '<td><b>' + nf(o.totalCost) + '</b></td>' +
+        '<td>' + (o.id === 'keep' ? '—' : M.signed(o.diffVsKeep)) + '</td>' +
+        '<td>' + nf(o.monthlyEquivalent) + '</td>' +
+        '<td>' + (o.bePenalty == null ? '—' : nf(o.bePenalty)) + '</td>' +
+        '<td>' + chip + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#optTableBody').innerHTML = rows;
+    $('#optNote').innerHTML = '남은 <b>' + m.remainingMonths + '개월</b> 기준 · 유지 <b>' + nf(m.keepCost) + '원</b> 대비 해지+자가구매 <b>' + M.signed(m.buyCost - m.keepCost) + '원</b> · 해지+신규렌탈 <b>' + M.signed(m.renewCost - m.keepCost) + '원</b> · 손익분기 위약금(자가구매) <b>' + nf(m.bePenaltyBuy) + '원</b> 이하이면 해지+자가구매 유리 · 손익분기 잔여 <b>' + (m.beRemainMonths == null ? '해당 없음' : m.beRemainMonths + '개월') + '</b>' + (m.discountAnnualPct > 0 ? ' · 연 할인율 ' + M.fmtDec(m.discountAnnualPct, 1) + '% 현재가치' : ' · 할인율 0%(단순 합계)') + ' · 표에서 옵션을 바꾸면 위 KPI·차트·판정 요약이 그 옵션 기준으로 다시 계산됩니다';
+  }
+
+  /* ── 진단 ── */
+  function renderFindings(res) {
+    var rank = { bad: 0, warn: 1, info: 2, ok: 3 };
+    var list = res.findings.map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) {
+      return (rank[a.f.level] - rank[b.f.level]) || (a.i - b.i);
+    }).map(function (x) { return x.f; });
+    var hiddenN = 0;
+    $('#finds').innerHTML = list.map(function (f, i) {
+      var hide = i >= 6;
+      if (hide) hiddenN++;
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amountText ? '<span class="amt">' + esc(f.amountText) + '</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 상위 6건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 계약이 없습니다 — "현재 계약 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · ' + esc(s.productLabel || '') + ' · 잔여 ' + esc(s.remain) + '개월 · 청구 위약금 ' + esc(s.quoted) + '원 · ' + esc(s.bestLabel || '') + ' ' + esc(s.bestCost) + '원 · ' + esc(s.verdict) + '</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var preset = inp.preset ? M.presetById(inp.preset) : null;
+    var now = new Date();
+    var label = (inp.contractName || '').trim() || (preset ? preset.label : '이름 없는 계약');
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      productLabel: res.metrics.productLabel, remain: res.metrics.remainingMonths,
+      quoted: M.fmt(res.metrics.quotedPenalty), bestLabel: res.metrics.bestOptionShort,
+      bestCost: M.fmt(res.metrics.bestCost), verdict: res.verdict.label, input: inp
+    });
+    if (S.slots.length > M.MAX_SLOTS) S.slots = S.slots.slice(0, M.MAX_SLOTS);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 계약을 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  $('#optionTabs').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-option]') : null;
+    if (!btn) return;
+    S.option = btn.getAttribute('data-option');
+    render();
+    toast(M.optionLabel(S.option) + ' 기준으로 계산했습니다');
+  });
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'water-purifier-ok');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 계약</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 계약을 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 계약을 삭제했습니다');
+    }
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.res), '정산 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('rentalexit-guard_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.type === 'file' || e.target.type === 'checkbox')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  loadSlots();
+  renderSlots();
+  fillPresets();
+  applyPreset('water-purifier-ok');
+})();
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 - 샘플 허브: https://kdjkdj1234567890-bit.github.io/kmong-samples/
 - 제작 문의: https://kmong.com/gig/893254
 
-## 업무 웹앱 38종
+## 업무 웹앱 39종
 
 | # | 도구 | 데모 |
 |---|---|---|
@@ -47,6 +47,7 @@
 | 36 | WoodCut Calc · 합판 2D 재단 최적화·로스율·자투리·견적 검증기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/woodcut-calc/) |
 | 37 | MeatYield Calc · 정육 지육 발골 수율·부위별 마진·손익분기 정산기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/meatyield-calc/) |
 | 38 | BakeryCost Calc · 베이커리 베이커스 퍼센트·굽기 감량·개당 실원가·채널별 마진 정산기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/bakerycost-calc/) |
+| 39 | RentalExit Guard · 정수기·비데·공기청정기·매트리스 렌탈 중도해지 위약금·철거비·손익분기 계산기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/rentalexit-guard/) |
 
 매물 안내 페이지 1건(sema-traum-84b)은 서비스 데모와 별개입니다
 
