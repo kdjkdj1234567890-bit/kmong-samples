@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kdjkdj1234567890-bit.github.io/kmong-samples/sitemap.xml
