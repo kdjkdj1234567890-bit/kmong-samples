@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PestQuote Guard — 방역·소독 용역 견적 검증기 (2026 원가계산표·법정 의무소독)</title>
+<meta name="description" content="방역·소독 용역 견적 검증기 — 시설 유형과 면적을 넣으면 (사)한국방역협회 2026년도 소독 대상시설별 방제용역비 원가계산표의 기본료·추가 단가로 기준 1회 원가를 계산하고, 견적 1회 단가를 80% 미만 저가 주의·80~110% 적정·110~140% 주의·140% 초과 과다청구 의심으로 판정합니다. 감염병예방법 시행규칙 별표 7의 법정 의무소독 횟수(연 9·5·3회)와 견적 방문 횟수를 대조하고, 방역업체 회당 실원가·마진·목표 마진 권장 견적가와 쥐 방서 먹이통·약제 소요량까지 계산합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta property="og:title" content="PestQuote Guard — 방역·소독 용역 견적 검증기 (2026 원가계산표·법정 의무소독)">
+<meta property="og:description" content="한국방역협회 2026 원가계산표·법정 의무소독 횟수 기준으로 방역·소독 견적을 적정·주의·과다청구 의심으로 판정하고 방역업체 회당 원가·마진까지 계산하는 정적 웹앱">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://kdjkdj1234567890-bit.github.io/kmong-samples/pestquote-guard/">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#101a16; --ink2:#33463d; --mut:#6b8077; --line:#dce5e0; --line2:#edf2ef;
+  --paper:#f2f5f3; --white:#fff;
+  --navy:#0b1f17; --navy2:#123024;
+  --accent:#157a52; --accent2:#0b5439; --accent-soft:#e8f6ef; --accent-bright:#9fe8c4;
+  --brass:#a67c28; --brass-soft:#fbf4e3;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(11,31,23,.08); --shadow-sm:0 2px 10px rgba(11,31,23,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2d6cc;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#2fa473,#0b5439);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(21,122,82,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8aa79a;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#c4f0dc;background:rgba(21,122,82,.28);border:1px solid rgba(47,164,115,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#9fe8c4;box-shadow:0 0 0 3px rgba(159,232,196,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#0b1f17;background:#8fd0b1;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#0f2a1f 60%,#16382a 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(21,122,82,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#c4f0dc;border:1px solid rgba(196,240,220,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(159,232,196,.16)}
+.hero p{margin:0;color:#a9c0b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-side span{font-size:11.5px;color:#86a193;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#c4f0dc;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b3dcc9;background:#f2fbf6}
+.pill.on{background:var(--accent-soft);border-color:#9ad2b7;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f5ef;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+.option-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.option-tabs .pill{flex:0 1 auto}
+.option-tabs .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.option-tabs .pill.on span{color:#c4f0dc}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+.row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2,.row2+.row1,.row3+.row1,.checks+.row2,.row2+.checks,.derived+.row2,.checks+.checks,.row3+.derived,.row2+.derived,.row1+.row3,.row1+.derived,.row1+.row1{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input:disabled{background:#f1f3f5;color:var(--mut)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8e3cf;outline-offset:1px;border-color:#45a47e}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%237d7263' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#eef9f3;border:1px solid #c9e7d8;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.derived.blue{background:#f3f7fc;border-color:#dce8f5}
+.derived.blue b{color:#123a6a}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f2fbf6;border-color:#b3dcc9}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict.none .vbadge{background:linear-gradient(150deg,#8c8578,#575046)}
+.verdict.none b{color:var(--ink2)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:12px;flex:none;text-align:right}
+.vstat div b{font-size:14px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+.vreasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.reason{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:#fbfdfc;color:var(--ink2)}
+.reason.ok{background:var(--ok-soft);border-color:#cbe9dd;color:var(--ok)}
+.reason.warn{background:var(--warn-soft);border-color:#f0dfbd;color:var(--warn)}
+.reason.bad{background:var(--bad-soft);border-color:#f0cfcb;color:var(--bad)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#eaf8f1,#d6f0e2);border-color:#bfe3d1}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfdfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* charts */
+.charts-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.chart-box{border:1px solid var(--line2);border-radius:12px;background:#f9fbfa;padding:10px;min-width:0}
+.chart-title{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--ink2)}
+.chart-svg{display:block;width:100%;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 0;font-size:10.5px;color:var(--mut)}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chart-legend .lg i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.chart-legend .lg b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.chart-note{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.5}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfdfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:92px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f3f8f6;font-weight:800;border-top:1px solid var(--line)}
+tr.activeopt td{background:#eaf8f1!important;font-weight:700;border-top:1px solid #ecd6b1;border-bottom:1px solid #ecd6b1}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.res-table{min-width:560px}
+.ch-table{min-width:600px}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li.info .dot{background:#5d7da3}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;line-height:1.45}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.ok .amt{color:var(--ok)}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.bad .amt{color:var(--bad)}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+.finds li.warn .amt{color:var(--warn)}
+
+/* slots */
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0b1f17;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0b1f17;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(11,31,23,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#86a193;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2d6cc;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#8fd0b1;color:#0b1f17}
+.cta-bar a.main:hover{background:#a3dcc0}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.9}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.slot-list,.print-hide-print,.vreasons,.chart-legend,.chart-note,.option-tabs{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #0b1f17}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .basis-cell{padding:2px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .charts-grid{grid-template-columns:1.05fr 1fr;gap:4px}
+  .chart-box{padding:3px;border-radius:5px;background:#fff}
+  .chart-title{font-size:7.6px;margin-bottom:1px}
+  .chart-svg{max-height:34mm}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.4px}
+  th,td{padding:0.8px 3px}
+  th{font-size:6.9px}
+  td .note{display:none}
+  .res-table,.ch-table{min-width:0}
+  .checkline{font-size:7.8px;margin-top:2px}
+  .chip{font-size:7.2px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px;line-height:1.25}
+  .finds li .amt{font-size:7.8px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#6b8077}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+  .charts-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand{min-height:44px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px;font-size:16px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .res-table{min-width:600px}
+  .ch-table{min-width:820px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+  .slot-btn{min-height:44px}
+}
+
+/* ── PestQuote Guard 추가분 ── */
+[hidden]{display:none!important}
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.derived.green{background:#eef8f3;border-color:#cbe9db}
+.derived.green b{color:var(--ok)}
+.derived.red{background:#fdf1f0;border-color:#f0cfcb}
+.derived.red b{color:var(--bad)}
+.limits{display:grid;gap:11px}
+.lbar .lhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.lbar .lhead b{font-variant-numeric:tabular-nums;font-size:12.5px}
+.lbar .lhead span{color:var(--mut);font-weight:600}
+.lbar .track{height:12px;border-radius:999px;background:#eef1f4;overflow:hidden;margin-top:5px}
+.lbar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#12a06f,#0b6f4d);transition:width .25s ease}
+.lbar.near .fill{background:linear-gradient(90deg,#e0ad3a,#b07a0b)}
+.lbar.over .fill{background:linear-gradient(90deg,#cf463b,#8c1a14)}
+.lbar .lsub{font-size:10.8px;color:var(--mut);margin-top:4px;line-height:1.45}
+.limit-box{margin-top:11px;padding:10px 12px;border-radius:10px;border:1px solid #cbe9db;background:#f2faf6;font-size:12px;color:var(--ink2);line-height:1.55}
+.limit-box.near{border-color:#f0dfbd;background:#fffbf1}
+.limit-box.over{border-color:#f0cfcb;background:#fff7f6;color:var(--bad)}
+.limit-box b{font-size:13px}
+.limit-box span{display:block;color:var(--mut);margin-top:2px;font-size:11.2px}
+.limit-box.near span{color:var(--warn)}
+.limit-box.over span{color:var(--bad)}
+.taxchip{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;vertical-align:middle}
+.taxchip.exempt{background:var(--ok-soft);color:var(--ok)}
+.taxchip.taxable{background:var(--bad-soft);color:var(--bad)}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.row4 .field>span{font-size:10px}
+.ch-table th:first-child,.ch-table td:first-child{min-width:158px}
+.ch-table td:last-child,.ch-table th:last-child{text-align:left;white-space:normal;min-width:150px}
+@media(max-width:560px){.ch-table th:first-child,.ch-table td:first-child{min-width:136px}.ch-table td:last-child,.ch-table th:last-child{min-width:140px}}
+@media print{
+  .limits{gap:3px}
+  .lbar .lhead{font-size:7.4px}
+  .lbar .lhead b{font-size:7.4px}
+  .lbar .track{height:5px;margin-top:1.5px}
+  .lbar .lsub{display:none}
+  .limit-box{margin-top:3px;padding:2px 7px;font-size:7.6px;line-height:1.35}
+  .limit-box b{font-size:8.2px}
+  .limit-box span{display:none}
+  .ch-table th:last-child,.ch-table td:last-child{display:none}
+  .ch-table th:first-child,.ch-table td:first-child{min-width:0}
+  .chart-title{font-size:7.2px}
+  .panel-body{padding:1px 8px 2px}
+  .kpi em{display:none}
+  .basis-grid{gap:1.5px}
+  .foot-note{display:none}
+  .calc-rule{display:none}
+}
+
+
+/* ── PestQuote Guard 신규 ── */
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.judge-scale{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.judge-scale span{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);background:#fbfdfc}
+.judge-scale span.on{border-color:#9ad2b7;background:#e8f6ef;color:#0b5439}
+.judge-scale span.on.bad{border-color:#f0cfcb;background:#fdebea;color:#a8231c}
+.judge-scale span.on.warn{border-color:#f0dfbd;background:#fff4de;color:#8a5a06}
+.judge-scale span.on.info{border-color:#c9dbef;background:#eef4fb;color:#1d3f66}
+
+/* 인쇄: 메모 열 숨김에 맞춰 3번째 열 제거 */
+@media print{
+  .res-table th:nth-child(3), .res-table td:nth-child(3){display:none}
+  .res-table{min-width:0}
+  .charts-grid{grid-template-columns:1fr 1fr}
+}
+
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21V11"/><path d="M12 11c0-4 3-6.5 7.5-6.5 0 4.5-2.5 7.5-7.5 7.5z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg></span>
+      <span><b>PestQuote Guard</b><span class="brandsub">방역·소독 용역 견적 검증기 — 2026 원가계산표·법정 의무소독</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">PESTQUOTE GUARD · 방역·소독 용역 견적 검증 · 2026 원가계산표 · 3초 판정</span>
+      <h1>방역·소독 견적, <em>원가계산표·법정 횟수</em>로 3초 검증</h1>
+      <p>시설 유형과 면적을 넣으면 (사)한국방역협회 「2026년도 소독 대상시설별 방제용역비 원가계산표」의 기본료·추가 단가로 기준 1회 원가를 계산하고, 견적 1회 단가를 기준의 80% 미만(저가 주의)·80~110%(적정)·110~140%(주의)·140% 초과(과다청구 의심)로 판정합니다. 감염병예방법 시행규칙 별표 7의 법정 의무소독 횟수(연 9·5·3회)와 견적 방문 횟수를 대조하고, 방역업체의 회당 실원가·마진·목표 마진 권장 견적가까지 계산합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-verdict">—</b><span>견적 판정</span></div>
+      <div><b id="h-ratio">—</b><span>기준 대비</span></div>
+      <div><b id="h-diff">—</b><span>연간 차액</span></div>
+      <div><b id="h-margin">—</b><span>회당 마진율</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>프리셋 · 시설 · 면적</h2>
+          <span class="hint">시설 유형과 면적을<br>먼저 고릅니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋 3종 — 식당 500㎡(적정) · 어린이집 300㎡(주의) · 학원 1,000㎡(과다청구 의심)을 고르면 값이 한 번에 채워집니다</p>
+          <div class="row1">
+            <label class="field"><span>현장명</span><input type="text" id="in-name" maxlength="60" value="한식당 500㎡" placeholder="예: 한식당 500㎡" aria-label="현장명"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>시설 유형 (원가계산표 대상)</span><select id="in-facility" aria-label="시설 유형"></select></label>
+            <label class="field"><span>면적 (㎡)</span><input type="number" id="in-area" min="0" step="10" inputmode="numeric" value="500" aria-label="면적"></label>
+          </div>
+          <div class="derived">
+            <span id="refDerived">기준 1회 원가 347,000원 = 기본료 313,000원 + 추가 200㎡ × 170원</span>
+            <span>기준 1회 원가 <b id="refQuick">347,000원</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="legalDerived">법정 의무소독 대상 — 연 9회 이상 (4~9월 매월 1회 · 10~3월 2개월마다 1회)</span>
+            <span>법정 연간 기준 <b id="legalQuick">3,123,000원</b></span>
+          </div>
+          <p class="sub"><b>한국방역협회 2026 원가계산표</b>(2026.1.1. 기준, 1회 실시 기준)는 기본료 + 기본 단위 초과분 × 추가 단가로 계산합니다. 기본 단위 미만 면적은 기본료를 면적 비례로 환산한 참고값입니다. <b>법정 의무소독</b>은 감염병의 예방 및 관리에 관한 법률 시행규칙 별표 7의 시설별 횟수(연 9·5·3회)를 표시하며, 인원·석·업종 조건이 있는 시설은 조건을 함께 확인하세요. 원가계산표 18개 대상 중 면적·단위 기준이 명시된 16개 시설을 지원합니다(항공기·여객선·철도차량·역사는 제외)</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>견적 조건</h2>
+          <span class="hint">견적서의 1회 단가와<br>연간 방문 횟수</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>견적 1회 단가 (원/회)</span><input type="number" id="in-quotePerVisit" min="0" step="1000" inputmode="numeric" value="340000" aria-label="견적 1회 단가"></label>
+            <label class="field"><span>연간 방문 횟수 (회/년)</span><input type="number" id="in-visitsPerYear" min="0" max="365" step="1" inputmode="numeric" value="9" aria-label="연간 방문 횟수"></label>
+          </div>
+          <p class="sub" style="margin-top:5px">월 1회 = 12회 · 격월 = 6회 · 분기 = 4회 · 반기 = 2회 · 이 시설 법정 기준 = <b id="visitsHint">9회</b></p>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>초기 설치비 (원, 1회)</span><input type="number" id="in-setupFee" min="0" step="10000" inputmode="numeric" value="0" aria-label="초기 설치비"></label>
+            <label class="field"><span>계약 기간 (개월)</span><input type="number" id="in-contractMonths" min="1" max="120" step="1" inputmode="numeric" value="12" aria-label="계약 기간"></label>
+          </div>
+          <div class="derived">
+            <span id="quoteDerived">연간 견적 3,060,000원 = 340,000원 × 9회 + 초기비 0원</span>
+            <span>기준 대비 <b id="ratioQuick">98.0%</b></span>
+          </div>
+          <p class="sub"><b>연간 차액</b>은 같은 방문 횟수에서 (견적 1회 − 기준 1회) × 연간 횟수로 계산합니다. <b>법정 최소 횟수</b>보다 적으면 미달 경고, 많으면 추가 방문 비용을 기준 원가로 보여줍니다. 기준 1회 원가는 공공 예정가격 작성기준에 따른 참고값이라 민간 실속형 정찰가와 차이가 있을 수 있습니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>방역업체 원가 (선택)</h2>
+          <span class="hint">견적을 내는 입장의<br>회당 실원가·마진</span>
+        </div>
+        <div class="panel-body">
+          <div class="row3">
+            <label class="field"><span>작업 시간 (분/회)</span><input type="number" id="in-workMin" min="0" max="600" step="5" inputmode="numeric" value="50" aria-label="작업 시간"></label>
+            <label class="field"><span>이동·준비 시간 (분/회)</span><input type="number" id="in-travelMin" min="0" max="600" step="5" inputmode="numeric" value="40" aria-label="이동 준비 시간"></label>
+            <label class="field"><span>기사 시급 (원/시)</span><input type="number" id="in-wageHourly" min="0" step="500" inputmode="numeric" value="12000" aria-label="기사 시급"></label>
+          </div>
+          <div class="row3" style="margin-top:9px">
+            <label class="field"><span>약제·재료비 (원/회)</span><input type="number" id="in-chemCost" min="0" step="500" inputmode="numeric" value="4500" aria-label="약제 재료비"></label>
+            <label class="field"><span>유류·차량비 (원/회)</span><input type="number" id="in-fuelCost" min="0" step="500" inputmode="numeric" value="3000" aria-label="유류 차량비"></label>
+            <label class="field"><span>소모품·장비 (원/회)</span><input type="number" id="in-supplyCost" min="0" step="500" inputmode="numeric" value="1500" aria-label="소모품 장비"></label>
+          </div>
+          <div class="row4" style="margin-top:9px">
+            <label class="field"><span>기타 (원/회)</span><input type="number" id="in-otherCost" min="0" step="500" inputmode="numeric" value="0" aria-label="기타 원가"></label>
+            <label class="field"><span>월 고정비 (원)</span><input type="number" id="in-monthFixed" min="0" step="10000" inputmode="numeric" value="300000" aria-label="월 고정비"></label>
+            <label class="field"><span>월 방문 (회)</span><input type="number" id="in-monthVisits" min="0" step="1" inputmode="numeric" value="60" aria-label="월 방문 횟수"></label>
+            <label class="field"><span>목표 마진 (%)</span><input type="number" id="in-targetMarginPct" min="0" max="80" step="1" inputmode="decimal" value="35" aria-label="목표 마진"></label>
+          </div>
+          <div class="derived">
+            <span id="opsDerived">인건비 18,000 + 약제 4,500 + 유류 3,000 + 소모품 1,500 + 고정비 5,000 = 32,000원</span>
+            <span>회당 마진 <b id="opsQuick">308,000원</b></span>
+          </div>
+          <p class="sub">인건비 = (작업 + 이동·준비 분) ÷ 60 × 시급(2026년 최저임금 10,320원) · 고정비 배분 = 월 고정비 ÷ 월 방문 건수 · <b>권장 견적가</b> = 회당 실원가 ÷ (1 − 목표 마진), 1,000원 올림</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">입력 대기</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-ratio">0</b><span>기준 대비</span></div>
+          <div><b id="v-diff">0</b><span>연간 차액</span></div>
+          <div><b id="v-margin">0</b><span>회당 마진율</span></div>
+        </div>
+      </div>
+      <div class="vreasons" id="vReasons"></div>
+
+      <div class="print-head">
+        <h1>방역·소독 용역 견적 검증 리포트 — <span id="p-title">—</span></h1>
+        <p>판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi hl" id="kpi-ref"><span>기준 1회 원가</span><b><span id="k-ref">0</span><i>원</i></b><em id="k-ref-s">—</em></div>
+        <div class="kpi" id="kpi-quote"><span>견적 1회 단가</span><b><span id="k-quote">0</span><i>원</i></b><em id="k-quote-s">—</em></div>
+        <div class="kpi" id="kpi-ratio"><span>기준 대비</span><b><span id="k-ratio">0</span><i>%</i></b><em id="k-ratio-s">—</em></div>
+        <div class="kpi" id="kpi-diff"><span>연간 차액</span><b><span id="k-diff">0</span><i>원</i></b><em id="k-diff-s">—</em></div>
+        <div class="kpi" id="kpi-legalfee"><span>법정 연간 기준 비용</span><b><span id="k-legalfee">0</span><i>원</i></b><em id="k-legalfee-s">—</em></div>
+        <div class="kpi" id="kpi-cost"><span>회당 실원가</span><b><span id="k-cost">0</span><i>원</i></b><em id="k-cost-s">—</em></div>
+        <div class="kpi" id="kpi-margin"><span>회당 마진</span><b><span id="k-margin">0</span><i>원</i></b><em id="k-margin-s">—</em></div>
+        <div class="kpi" id="kpi-rec"><span>목표 마진 권장 견적가</span><b><span id="k-rec">0</span><i>원</i></b><em id="k-rec-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>판정 요약</h2>
+          <span class="hint">시설·면적·기준 원가·견적<br>판정·차액·법정 의무를 한눈에</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>시설 · 면적</span><b id="b-fac">—</b></div>
+            <div class="basis-cell"><span>기준 1회 원가 (2026 원가계산표)</span><b id="b-ref">—</b></div>
+            <div class="basis-cell"><span>견적 · 연간 방문</span><b id="b-quote">—</b></div>
+            <div class="basis-cell"><span>판정</span><b id="b-verdict">—</b></div>
+            <div class="basis-cell"><span>연간 차액</span><b id="b-diff">—</b></div>
+            <div class="basis-cell"><span>법정 의무소독</span><b id="b-legal">—</b></div>
+          </div>
+          <p class="basis-reason" id="b-note">—</p>
+          <p class="basis-rule" id="b-rule">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="chartPanel">
+        <div class="panel-head">
+          <h2>기준 대비 위치 · 회당 원가 구성 차트 (SVG)</h2>
+          <span class="hint">위: 견적이 기준 원가의 어디인지<br>아래: 실원가 + 마진 = 견적 단가</span>
+        </div>
+        <div class="panel-body">
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">기준 1회 원가 대비 견적 위치 — 80% 미만 저가 · 80~110% 적정 · 110~140% 주의 · 140% 초과 과다청구 의심</h3>
+              <div class="judge-scale" id="judgeScale">
+                <span data-zone="low">80% 미만 · 저가 주의</span>
+                <span data-zone="fair">80~110% · 적정</span>
+                <span data-zone="caution">110~140% · 주의</span>
+                <span data-zone="over">140% 초과 · 과다청구 의심</span>
+              </div>
+              <div id="gaugeChart"></div>
+              <div class="chart-legend" id="gaugeLegend"></div>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">회당 원가 구성 vs 견적 1회 단가 — 인건비·약제·유류·소모품·고정비·마진 (점선 = 견적 단가)</h3>
+              <div id="costChart"></div>
+              <div class="chart-legend" id="costLegend"></div>
+            </div>
+          </div>
+          <p class="chart-note" id="chartNote">위 게이지는 견적 1회 단가 ÷ 기준 1회 원가(100%)를 0~200% 눈금에 표시합니다. 아래 막대는 견적 1회 단가를 회당 실원가 항목과 마진으로 나눈 구성이고 점선은 견적 1회 단가입니다(막대 끝이 점선을 넘으면 적자)</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>견적 대조표 (2026 원가계산표 기준)</h2>
+          <span class="hint">기본료·추가 단위·법정 횟수<br>견적·차액·계약기간 총액</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="cmpTable">
+              <thead><tr><th>항목</th><th>금액 · 값</th><th>기준 · 메모</th></tr></thead>
+              <tbody id="cmpBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="cmpNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>방역업체 회당 원가 · 마진표</h2>
+          <span class="hint">인건비·약제·유류·고정비<br>실원가·마진·권장 견적가</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="opsTable">
+              <thead><tr><th>항목</th><th>금액 · 값</th><th>기준 · 메모</th></tr></thead>
+              <tbody id="opsBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="opsNote"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide" id="refPanel">
+        <div class="panel-head">
+          <h2>시설별 법정 소독횟수 · 원가계산표 기본료 (16개 시설)</h2>
+          <span class="hint">한국방역협회 2026 원가계산표<br>(2026.1.1 · 1회 실시 기준)</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="ch-table" id="refTable">
+              <thead><tr><th>시설</th><th>법정 소독횟수</th><th>기준 단위</th><th>기본료 (원/회)</th><th>추가 단가 (원)</th><th>비고</th></tr></thead>
+              <tbody id="refBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="refNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">기준 대비·법정 횟수·초기비<br>원가·마진을 근거와 금액으로</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 현장 저장</button>
+            <button class="btn" id="btnSummary" type="button">검증 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 현장은 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 시설·면적·견적·원가 입력으로 바로 계산합니다</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 방역·소독 용역 견적을 한국방역협회 2026 원가계산표와 감염병예방법 시행규칙 별표 7의 법정 의무소독 횟수에 비추어 시뮬레이션하는 참고용 도구이며 법률·세무 자문이 아닙니다. 원가계산표는 기획재정부 예정가격 작성기준에 따른 공공 발주 참고값이고, 실제 견적·법정 대상 여부는 보건소와 계약서로 확인하세요 · PestQuote Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 현장 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 기준 1회 원가는 (사)한국방역협회 「2026년도 소독 대상시설별 방제용역비 원가계산표」(2026.1.1. 현재 · 1회 실시 기준 · 계약예규 제822호)를 옮긴 참고값이고, 법정 소독횟수는 감염병의 예방 및 관리에 관한 법률 시행규칙 별표 7(제36조제4항) 기준입니다. 소독업 신고 기준은 같은 법 제52조·시행규칙 별표 8, 2026년 최저임금은 시간급 10,320원(고용노동부)입니다. 모든 값은 화면에서 고칠 수 있습니다
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 41종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 41종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.PQG;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'pestquote-guard.slots.v1';
+  var S = { preset: 'restaurant', input: null, res: null, slots: [], lastFacility: null };
+  var TODAY = M.todayISO();
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  var ZONE = { low: '#dbe9f6', fair: '#cfeedd', caution: '#fbe8c2', over: '#f6d2ce' };
+  var ZONE_TXT = { low: '#1d3f66', fair: '#0b5439', caution: '#8a5a06', over: '#a8231c' };
+  var COST_COL = { labor: '#2f5f8f', chem: '#157a52', fuel: '#c07a2c', supply: '#8a8578', other: '#6b8077', fixed: '#6d5aa8', profit: '#0b6f4d' };
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-facility').innerHTML = M.FACILITIES.map(function (f) {
+      return '<option value="' + f.id + '">' + esc(f.opt || f.name) + '</option>';
+    }).join('');
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    $('#in-name').value = inp.name === '현장' ? '' : inp.name;
+    $('#in-facility').value = inp.facility;
+    $('#in-area').value = inp.area;
+    $('#in-quotePerVisit').value = inp.quotePerVisit;
+    $('#in-visitsPerYear').value = inp.visitsPerYear;
+    $('#in-setupFee').value = inp.setupFee;
+    $('#in-contractMonths').value = inp.contractMonths;
+    $('#in-workMin').value = inp.workMin;
+    $('#in-travelMin').value = inp.travelMin;
+    $('#in-wageHourly').value = inp.wageHourly;
+    $('#in-chemCost').value = inp.chemCost;
+    $('#in-fuelCost').value = inp.fuelCost;
+    $('#in-supplyCost').value = inp.supplyCost;
+    $('#in-otherCost').value = inp.otherCost;
+    $('#in-monthFixed').value = inp.monthFixed;
+    $('#in-monthVisits').value = inp.monthVisits;
+    $('#in-targetMarginPct').value = inp.targetMarginPct;
+  }
+  function readInput() {
+    return {
+      preset: S.preset, today: TODAY,
+      name: $('#in-name').value,
+      facility: $('#in-facility').value,
+      area: M.num($('#in-area').value),
+      quotePerVisit: M.num($('#in-quotePerVisit').value),
+      visitsPerYear: $('#in-visitsPerYear').value === '' ? '' : M.num($('#in-visitsPerYear').value),
+      setupFee: M.num($('#in-setupFee').value),
+      contractMonths: $('#in-contractMonths').value === '' ? M.DEFAULT_CONTRACT_MONTHS : M.num($('#in-contractMonths').value),
+      workMin: $('#in-workMin').value === '' ? M.DEFAULT_OPS.workMin : M.num($('#in-workMin').value),
+      travelMin: $('#in-travelMin').value === '' ? M.DEFAULT_OPS.travelMin : M.num($('#in-travelMin').value),
+      wageHourly: $('#in-wageHourly').value === '' ? M.DEFAULT_WAGE_HOURLY : M.num($('#in-wageHourly').value),
+      chemCost: $('#in-chemCost').value === '' ? M.DEFAULT_OPS.chemCost : M.num($('#in-chemCost').value),
+      fuelCost: $('#in-fuelCost').value === '' ? M.DEFAULT_OPS.fuelCost : M.num($('#in-fuelCost').value),
+      supplyCost: $('#in-supplyCost').value === '' ? M.DEFAULT_OPS.supplyCost : M.num($('#in-supplyCost').value),
+      otherCost: $('#in-otherCost').value === '' ? M.DEFAULT_OPS.otherCost : M.num($('#in-otherCost').value),
+      monthFixed: $('#in-monthFixed').value === '' ? M.DEFAULT_MONTH_FIXED : M.num($('#in-monthFixed').value),
+      monthVisits: $('#in-monthVisits').value === '' ? M.DEFAULT_MONTH_VISITS : M.num($('#in-monthVisits').value),
+      targetMarginPct: $('#in-targetMarginPct').value === '' ? M.DEFAULT_TARGET_MARGIN_PCT : M.num($('#in-targetMarginPct').value)
+    };
+  }
+
+  /* ── 파생 문구 ── */
+  function refShortExplain(m) {
+    if (m.refScaled) return '면적 비례 ' + nf(m.baseFee) + '×' + nf(m.area) + '/' + nf(m.baseM2);
+    if (m.extraSteps > 0) return '기본 ' + nf(m.baseFee) + ' + 추가 ' + m.extraSteps + m.extraName + '×' + nf(m.extraFee);
+    return '기본료 ' + nf(m.baseFee) + ' (' + nf(m.baseM2) + '㎡ 기준)';
+  }
+  function legalLine(m) {
+    if (!(m.bandVisits > 0)) return m.lawText;
+    if (m.lawText.indexOf(m.bandSchedule) >= 0) return m.lawText;
+    return m.lawText + ' · ' + m.bandSchedule;
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    S.input = input; S.res = res;
+    S.lastFacility = res.input.facility;
+    var m = res.metrics, v = res.verdict, f = res.flags, inp = res.input;
+
+    /* 파생 표시 */
+    if (!f.hasArea) {
+      $('#refDerived').textContent = '면적을 입력하면 기준 1회 원가를 계산합니다';
+      $('#refQuick').textContent = '—';
+    } else if (m.refScaled) {
+      $('#refDerived').textContent = '기준 1회 원가 ' + nf(m.refPerVisit) + '원 = 기본료 ' + nf(m.baseFee) + '원 × ' + nf(m.area) + '/' + nf(m.baseM2) + '㎡ (기준 미만 면적 비례)';
+      $('#refQuick').textContent = nf(m.refPerVisit) + '원';
+    } else if (m.extraSteps > 0) {
+      $('#refDerived').textContent = '기준 1회 원가 ' + nf(m.refPerVisit) + '원 = 기본료 ' + nf(m.baseFee) + '원 + 추가 ' + m.extraSteps + m.extraName + ' × ' + nf(m.extraFee) + '원';
+      $('#refQuick').textContent = nf(m.refPerVisit) + '원';
+    } else {
+      $('#refDerived').textContent = '기준 1회 원가 ' + nf(m.refPerVisit) + '원 = 기본료 ' + nf(m.baseFee) + '원 (' + nf(m.baseM2) + '㎡ 기준)';
+      $('#refQuick').textContent = nf(m.refPerVisit) + '원';
+    }
+    $('#legalDerived').textContent = legalLine(m);
+    $('#legalQuick').textContent = m.bandVisits > 0 ? nf(m.refAnnualLegal) + '원' : '—';
+    $('#visitsHint').textContent = m.bandVisits > 0 ? (m.bandVisits + '회') : '12회 (권장)';
+    if (f.hasQuote) {
+      $('#quoteDerived').textContent = '연간 견적 ' + nf(m.annualQuote) + '원 = ' + nf(m.quotePerVisit) + '원 × ' + m.visitsPerYear + '회 + 초기비 ' + nf(m.setupFee) + '원';
+      $('#ratioQuick').textContent = m.refPerVisit > 0 ? M.pct(m.ratio, 1) : '—';
+    } else {
+      $('#quoteDerived').textContent = '견적 1회 단가를 입력하면 연간 견적과 기준 대비를 계산합니다';
+      $('#ratioQuick').textContent = '—';
+    }
+    $('#opsDerived').textContent = '인건비 ' + nf(m.laborCost) + ' + 약제 ' + nf(m.chemCost) + ' + 유류 ' + nf(m.fuelCost) + ' + 소모품 ' + nf(m.supplyCost) +
+      (m.otherCost > 0 ? ' + 기타 ' + nf(m.otherCost) : '') + ' + 고정비 ' + nf(m.fixedAlloc) + ' = ' + nf(m.costPerVisit) + '원';
+    $('#opsQuick').textContent = f.hasQuote ? (M.signed(m.marginPerVisit) + '원') : '—';
+
+    /* hero */
+    $('#h-verdict').textContent = v.label;
+    $('#h-ratio').innerHTML = f.hasQuote && m.refPerVisit > 0 ? (M.fmtDec(m.ratioPct, 1) + '<i>%</i>') : '—';
+    $('#h-diff').innerHTML = f.hasQuote ? (M.signed(m.annualDiff) + '<i>원</i>') : '—';
+    $('#h-margin').innerHTML = f.hasQuote && m.costPerVisit > 0 ? (M.fmtDec(m.marginRate * 100, 1) + '<i>%</i>') : '—';
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + v.level;
+    $('#vbadgeText').textContent = v.label;
+    $('#vtitle').textContent = v.title;
+    $('#vsub').textContent = v.sub;
+    $('#v-ratio').textContent = f.hasQuote && m.refPerVisit > 0 ? M.pct(m.ratio, 1) : '—';
+    $('#v-diff').textContent = f.hasQuote ? (M.signed(m.annualDiff) + '원') : '—';
+    $('#v-margin').textContent = f.hasQuote && m.costPerVisit > 0 ? M.pct(m.marginRate, 1) : '—';
+    var vr = $('#vReasons');
+    if (v.reasons.length) {
+      vr.style.display = '';
+      vr.innerHTML = v.reasons.map(function (r) { return '<span class="reason ' + r.level + '">' + esc(r.text) + '</span>'; }).join('');
+    } else {
+      vr.style.display = 'none';
+      vr.innerHTML = '';
+    }
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = m.name + ' · ' + m.facilityShort + ' · ' + nf(m.area) + '㎡';
+    $('#p-verdict').textContent = v.label;
+    $('#p-summary').textContent = '기준 1회 ' + nf(m.refPerVisit) + '원 · 견적 1회 ' + nf(m.quotePerVisit) + '원(' + M.pct(m.ratio, 1) + ') · 연간 차액 ' + M.signed(m.annualDiff) + '원 · ' + m.bandLabel;
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-ref').textContent = f.hasArea ? nf(m.refPerVisit) : '—';
+    $('#k-ref-s').textContent = f.hasArea ? refShortExplain(m) : '면적을 입력하세요';
+    $('#k-quote').textContent = nf(m.quotePerVisit);
+    $('#k-quote-s').textContent = '초기비 ' + nf(m.setupFee) + '원 · 계약 ' + m.contractMonths + '개월';
+    $('#k-ratio').textContent = f.hasQuote && m.refPerVisit > 0 ? M.fmtDec(m.ratioPct, 1) : '—';
+    $('#k-ratio-s').textContent = '80% 미만 저가 · 110%↑ 주의 · 140%↑ 과다';
+    $('#k-diff').textContent = f.hasQuote ? M.signed(m.annualDiff) : '—';
+    $('#k-diff-s').textContent = '연간 견적 ' + nf(m.annualQuote) + '원 · 회당 ' + M.signed(m.diffPerVisit) + '원';
+    $('#k-legalfee').textContent = m.bandVisits > 0 ? nf(m.refAnnualLegal) : '—';
+    $('#k-legalfee-s').textContent = m.bandVisits > 0 ? ('연 ' + m.bandVisits + '회 × ' + nf(m.refPerVisit) + '원') : '법정 의무 없음';
+    $('#k-cost').textContent = nf(m.costPerVisit);
+    $('#k-cost-s').textContent = '인건비 ' + nf(m.laborCost) + ' + 약제 ' + nf(m.chemCost) + ' + 유류 ' + nf(m.fuelCost) + ' …';
+    $('#k-margin').textContent = f.hasQuote ? M.signed(m.marginPerVisit) : '—';
+    $('#k-margin-s').textContent = '마진율 ' + M.pct(m.marginRate, 1) + ' · 목표 ' + m.targetMarginPct + '%';
+    $('#k-rec').textContent = m.recommendedQuote ? nf(m.recommendedQuote) : '—';
+    $('#k-rec-s').textContent = m.recommendedQuote ? ('목표 ' + m.targetMarginPct + '% · 기준 원가 대비 ' + M.pct(m.refPerVisit > 0 ? m.recommendedQuote / m.refPerVisit : 0, 1)) : '회당 원가를 입력하세요';
+
+    $('#kpi-quote').className = 'kpi' + (f.over ? ' bad' : (f.caution ? ' warn' : ''));
+    $('#kpi-ratio').className = 'kpi' + (f.over ? ' bad' : (f.caution ? ' warn' : (f.low ? '' : (f.fair ? ' hl' : ''))));
+    $('#kpi-diff').className = 'kpi' + (f.over || f.caution ? ' bad' : '');
+    $('#kpi-margin').className = 'kpi' + (f.hasQuote && f.hasCost ? (f.loss ? ' bad' : (f.meetsTarget ? '' : ' warn')) : '');
+    $('#kpi-cost').className = 'kpi';
+
+    /* 판정 요약 */
+    $('#b-fac').textContent = m.facilityShort + ' · ' + nf(m.area) + '㎡' + (m.unit !== '㎡' ? ' (' + M.qtyText(m) + ')' : '');
+    $('#b-ref').textContent = nf(m.refPerVisit) + '원 · ' + refShortExplain(m);
+    $('#b-quote').textContent = nf(m.quotePerVisit) + '원 × 연 ' + m.visitsPerYear + '회' + (m.setupFee > 0 ? ' + 초기 ' + nf(m.setupFee) + '원' : '');
+    $('#b-verdict').textContent = v.label + (m.refPerVisit > 0 ? ' · 기준의 ' + M.pct(m.ratio, 1) : '');
+    $('#b-diff').textContent = M.signed(m.annualDiff) + '원 (연간)';
+    $('#b-legal').textContent = m.bandVisits > 0 ? ('연 ' + m.bandVisits + '회 · ' + (m.mandatory ? '의무' : (m.lawKey === 'under' ? '비대상(면적 미만)' : (m.lawKey === 'table' ? '원가계산표 기준' : '조건')))) : '법정 의무 없음';
+    $('#b-note').textContent = m.name + ' · ' + m.facilityName + ' · ' + nf(m.area) + '㎡' + (m.unit !== '㎡' ? ' (' + M.qtyText(m) + ')' : '') + ' · ' + m.lawText + ' · 견적 1회 ' + nf(m.quotePerVisit) + '원 / 연 ' + m.visitsPerYear + '회 / 초기 ' + nf(m.setupFee) + '원 / 계약 ' + m.contractMonths + '개월';
+    if (f.hasArea && f.hasQuote) {
+      var rule = '';
+      if (m.refScaled) rule = '기준 1회 원가 = 기본료 ' + nf(m.baseFee) + '원 × ' + nf(m.area) + '/' + nf(m.baseM2) + '㎡ = <b>' + nf(m.refPerVisit) + '원</b>';
+      else rule = '기준 1회 원가 = 기본료 ' + nf(m.baseFee) + '원' + (m.extraSteps > 0 ? ' + (' + nf(m.area) + ' − ' + nf(m.baseM2) + ') × ' + nf(m.extraFee) + '원' : '') + ' = <b>' + nf(m.refPerVisit) + '원</b>';
+      rule += ' · 견적 ' + nf(m.quotePerVisit) + '원 ÷ ' + nf(m.refPerVisit) + '원 = <b>' + M.pct(m.ratio, 1) + '</b> → ' + esc(v.label);
+      rule += ' · 연간 차액 = (' + nf(m.quotePerVisit) + ' − ' + nf(m.refPerVisit) + ') × ' + m.visitsPerYear + '회 = <b>' + M.signed(m.annualDiff) + '원</b>';
+      rule += ' · 회당 실원가 ' + nf(m.costPerVisit) + '원 → 마진 <b>' + M.signed(m.marginPerVisit) + '원</b> (' + M.pct(m.marginRate, 1) + ')';
+      $('#b-rule').innerHTML = rule;
+    } else {
+      $('#b-rule').innerHTML = '면적과 견적 1회 단가를 입력하면 원가계산표 기준 원가·법정 횟수·연간 차액을 계산합니다';
+    }
+
+    renderCharts(res);
+    renderCmpTable(res);
+    renderOpsTable(res);
+    renderRefTable(res);
+    renderFindings(res);
+  }
+
+  /* ── SVG 차트 1: 기준 대비 위치 게이지 ── */
+  function gaugeChartSvg(res) {
+    var m = res.metrics;
+    if (!res.flags.hasArea || !res.flags.hasQuote || !(m.refPerVisit > 0)) {
+      return '<div class="slot-empty">면적과 견적 1회 단가를 입력하면 기준 대비 위치 게이지가 그려집니다</div>';
+    }
+    var x0 = 70, x1 = 970, W = x1 - x0, MAXP = 200;
+    var sx = function (p) { return x0 + Math.min(MAXP, Math.max(0, p)) * W / MAXP; };
+    var barY = 60, barH = 36;
+    var df = function (v) { return v.toFixed(1); };
+    var out = [];
+    out.push('<svg class="chart-svg" id="gaugeSvg" viewBox="0 0 1000 174" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="기준 원가 대비 견적 위치 게이지" preserveAspectRatio="xMidYMid meet" data-ratio="' + M.round1(m.ratioPct) + '">');
+    out.push('<defs><clipPath id="gaugeClip"><rect x="' + x0 + '" y="' + barY + '" width="' + W + '" height="' + barH + '" rx="9"/></clipPath></defs>');
+    out.push('<text x="0" y="18" font-size="15.5" font-weight="800" fill="#33463d">' + esc(m.facilityShort + ' ' + nf(m.area) + '㎡ · 기준 ' + nf(m.refPerVisit) + '원 · 견적 ' + nf(m.quotePerVisit) + '원 = ' + M.pct(m.ratio, 1)) + '</text>');
+    out.push('<g clip-path="url(#gaugeClip)">');
+    out.push('<rect x="' + df(sx(0)) + '" y="' + barY + '" width="' + df(sx(80) - sx(0)) + '" height="' + barH + '" fill="' + ZONE.low + '"/>');
+    out.push('<rect x="' + df(sx(80)) + '" y="' + barY + '" width="' + df(sx(110) - sx(80)) + '" height="' + barH + '" fill="' + ZONE.fair + '"/>');
+    out.push('<rect x="' + df(sx(110)) + '" y="' + barY + '" width="' + df(sx(140) - sx(110)) + '" height="' + barH + '" fill="' + ZONE.caution + '"/>');
+    out.push('<rect x="' + df(sx(140)) + '" y="' + barY + '" width="' + df(sx(200) - sx(140)) + '" height="' + barH + '" fill="' + ZONE.over + '"/>');
+    out.push('</g>');
+    out.push('<text x="' + df((sx(0) + sx(80)) / 2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' + ZONE_TXT.low + '">저가 주의</text>');
+    out.push('<text x="' + df((sx(80) + sx(110)) / 2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' + ZONE_TXT.fair + '">적정</text>');
+    out.push('<text x="' + df((sx(110) + sx(140)) / 2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' + ZONE_TXT.caution + '">주의</text>');
+    out.push('<text x="' + df((sx(140) + sx(200)) / 2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' + ZONE_TXT.over + '">과다청구 의심</text>');
+    /* 100% 기준선 */
+    out.push('<line x1="' + df(sx(100)) + '" y1="' + (barY - 5) + '" x2="' + df(sx(100)) + '" y2="' + (barY + barH + 5) + '" stroke="#0b1f17" stroke-width="2" stroke-dasharray="5 3"/>');
+    /* 마커 */
+    var xm = sx(m.ratioPct);
+    var col = res.flags.over ? '#a8231c' : (res.flags.caution ? '#8a5a06' : (res.flags.low ? '#1d3f66' : '#0b6f4d'));
+    out.push('<line x1="' + df(xm) + '" y1="' + (barY - 10) + '" x2="' + df(xm) + '" y2="' + (barY + barH) + '" stroke="' + col + '" stroke-width="3"/>');
+    out.push('<polygon points="' + df(xm - 9) + ',' + (barY - 17) + ' ' + df(xm + 9) + ',' + (barY - 17) + ' ' + df(xm) + ',' + (barY - 3) + '" fill="' + col + '"/>');
+    var label = '견적 ' + nf(m.quotePerVisit) + '원 · ' + M.pct(m.ratio, 1) + (m.ratioPct > 200 ? ' (200% 초과)' : '');
+    var anchor = xm < 240 ? 'start' : (xm > 800 ? 'end' : 'middle');
+    var lx = xm < 240 ? Math.max(0, xm - 12) : (xm > 800 ? Math.min(1000, xm + 12) : xm);
+    out.push('<text x="' + df(lx) + '" y="' + (barY - 24) + '" text-anchor="' + anchor + '" font-size="14.5" font-weight="800" fill="' + col + '">' + esc(label) + '</text>');
+    /* 눈금 */
+    [[0, '0%', 'start'], [80, '80%', 'middle'], [110, '110%', 'middle'], [140, '140%', 'middle'], [200, '200%', 'end']].forEach(function (t) {
+      var tx = sx(t[0]);
+      out.push('<line x1="' + df(tx) + '" y1="' + (barY + barH) + '" x2="' + df(tx) + '" y2="' + (barY + barH + 6) + '" stroke="#6b8077" stroke-width="1.5"/>');
+      out.push('<text x="' + df(tx) + '" y="' + (barY + barH + 22) + '" text-anchor="' + t[2] + '" font-size="12.5" font-weight="700" fill="#6b8077">' + t[1] + '</text>');
+    });
+    out.push('<text x="0" y="170" font-size="12.5" font-weight="600" fill="#6b8077">점선 = 기준 1회 원가 100% (' + nf(m.refPerVisit) + '원) · 눈금 0~200% · 판정 기준 80% / 110% / 140%</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ── SVG 차트 2: 회당 원가 구성 vs 견적 단가 ── */
+  function costSegs(res) {
+    var m = res.metrics;
+    var segs = [
+      { key: 'labor', label: '인건비', val: m.laborCost },
+      { key: 'chem', label: '약제·재료', val: m.chemCost },
+      { key: 'fuel', label: '유류·차량', val: m.fuelCost },
+      { key: 'supply', label: '소모품·장비', val: m.supplyCost },
+      { key: 'other', label: '기타', val: m.otherCost },
+      { key: 'fixed', label: '고정비 배분', val: m.fixedAlloc }
+    ];
+    if (m.marginPerVisit >= 0) segs.push({ key: 'profit', label: '마진', val: m.marginPerVisit });
+    return segs;
+  }
+  function costChartSvg(res) {
+    var m = res.metrics;
+    if (!res.flags.hasQuote) {
+      return '<div class="slot-empty">견적 1회 단가를 입력하면 회당 원가 구성 막대가 그려집니다</div>';
+    }
+    var segs = costSegs(res);
+    var total = 0;
+    segs.forEach(function (s) { total += Math.max(0, s.val); });
+    if (total <= 0) total = 1;
+    var ref = Math.max(1, m.quotePerVisit);
+    var scaleMax = Math.max(total, ref, 1);
+    var scale = 1000 / scaleMax;
+    var barY = 38, barH = 46;
+    var out = [];
+    out.push('<svg class="chart-svg" id="costSvg" viewBox="0 0 1000 122" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="회당 원가 구성 가로 막대" preserveAspectRatio="xMidYMid meet">');
+    var head = '견적 ' + nf(m.quotePerVisit) + '원 = 실원가 ' + nf(m.costPerVisit) + '원 + 마진 ' + M.signed(m.marginPerVisit) + '원 (' + M.pct(m.marginRate, 1) + ')';
+    out.push('<text x="0" y="18" font-size="15.5" font-weight="800" fill="#33463d">' + esc(head) + '</text>');
+    var x = 0;
+    segs.forEach(function (s) {
+      if (s.val <= 0) return;
+      var w = s.val * scale;
+      out.push('<rect class="cost-seg" data-seg="' + s.key + '" x="' + x.toFixed(2) + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" fill="' + COST_COL[s.key] + '" stroke="#ffffff" stroke-width="1.5"><title>' +
+        esc(s.label + ' ' + nf(s.val) + '원 · 견적 단가의 ' + M.pct(m.quotePerVisit > 0 ? s.val / m.quotePerVisit : 0, 1)) + '</title></rect>');
+      if (w >= 92) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 20) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff" pointer-events="none">' + esc(s.label) + '</text>');
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 38) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff" pointer-events="none">' + nf(s.val) + '원</text>');
+      } else if (w >= 44) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 29) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff" pointer-events="none">' + nf(s.val) + '</text>');
+      }
+      x += w;
+    });
+    var xRef = Math.min(1000, ref * scale);
+    out.push('<line x1="' + xRef.toFixed(2) + '" y1="32" x2="' + xRef.toFixed(2) + '" y2="' + (barY + barH + 6) + '" stroke="#0b1f17" stroke-width="1.8" stroke-dasharray="4 3"/>');
+    out.push('<text x="' + Math.max(90, xRef - 4).toFixed(2) + '" y="' + (barY + barH + 19) + '" text-anchor="end" font-size="12.5" font-weight="800" fill="#0b1f17">견적 1회 ' + nf(ref) + '원</text>');
+    out.push('<text x="0" y="' + (barY + barH + 19) + '" font-size="13" font-weight="700" fill="#6b8077">0원</text>');
+    if (xRef <= 880) out.push('<text x="1000" y="' + (barY + barH + 19) + '" text-anchor="end" font-size="13" font-weight="700" fill="#6b8077">' + nf(scaleMax) + '원</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function renderCharts(res) {
+    var m = res.metrics, f = res.flags;
+    $('#gaugeChart').innerHTML = gaugeChartSvg(res);
+    $('#costChart').innerHTML = costChartSvg(res);
+    if (f.hasArea && f.hasQuote && m.refPerVisit > 0) {
+      var z = f.over ? 'over' : (f.caution ? 'caution' : (f.low ? 'low' : 'fair'));
+      $$('#judgeScale span').forEach(function (s) { s.className = (s.getAttribute('data-zone') === z ? 'on ' + z : ''); });
+      $('#gaugeLegend').innerHTML =
+        '<span class="lg"><i style="background:#0b6f4d"></i>견적 <b>' + nf(m.quotePerVisit) + '원 · ' + M.pct(m.ratio, 1) + '</b></span>' +
+        '<span class="lg"><i style="background:#0b1f17"></i>기준 1회 원가 <b>' + nf(m.refPerVisit) + '원 = 100%</b></span>' +
+        '<span class="lg"><i style="background:' + ZONE.low + '"></i>저가 주의 <b>80% 미만</b></span>' +
+        '<span class="lg"><i style="background:' + ZONE.fair + '"></i>적정 <b>80~110%</b></span>' +
+        '<span class="lg"><i style="background:' + ZONE.caution + '"></i>주의 <b>110~140%</b></span>' +
+        '<span class="lg"><i style="background:' + ZONE.over + '"></i>과다청구 의심 <b>140% 초과</b></span>';
+    } else {
+      $$('#judgeScale span').forEach(function (s) { s.className = ''; });
+      $('#gaugeLegend').innerHTML = '';
+    }
+    var segs = costSegs(res);
+    $('#costLegend').innerHTML = segs.map(function (s) {
+      return '<span class="lg"><i style="background:' + COST_COL[s.key] + '"></i>' + esc(s.label) + ' <b>' + nf(s.val) + '원' + (m.quotePerVisit > 0 ? ' · ' + M.pct(s.val / m.quotePerVisit, 1) : '') + '</b></span>';
+    }).join('') + (f.loss ? ' <span class="lg"><b style="color:#a8231c">적자 ' + nf(-m.marginPerVisit) + '원/회 — 실원가가 견적을 넘음</b></span>' : '');
+    if (!f.hasQuote || !f.hasArea) {
+      $('#chartNote').textContent = '면적과 견적 1회 단가를 입력하면 기준 대비 위치 게이지와 회당 원가 구성 막대가 그려집니다';
+      return;
+    }
+    $('#chartNote').textContent = '위 게이지는 견적 1회 단가 ' + nf(m.quotePerVisit) + '원을 기준 1회 원가 ' + nf(m.refPerVisit) + '원(100%)과 비교한 위치입니다(0~200% 눈금, 점선 = 100%). ' +
+      '아래 막대는 견적 1회 단가를 인건비·약제·유류·소모품·고정비 배분과 마진으로 나눈 구성이고 점선은 견적 1회 단가 ' + nf(m.quotePerVisit) + '원입니다' +
+      (f.loss ? ' — 실원가 ' + nf(m.costPerVisit) + '원이 견적을 넘어 막대 끝이 점선을 넘는 적자입니다' : '') + '.';
+  }
+
+  /* ── 견적 대조표 ── */
+  function renderCmpTable(res) {
+    var m = res.metrics, f = res.flags;
+    function row(id, label, amount, note, cls) {
+      return '<tr class="res-row' + (cls ? ' ' + cls : '') + '" data-row="' + id + '">' +
+        '<td><b>' + esc(label) + '</b></td>' +
+        '<td id="t-' + id + '">' + amount + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(note) + '</span></td>' +
+        '</tr>';
+    }
+    var rows = '';
+    rows += row('base', '기본료 (' + nf(m.baseM2) + '㎡ 기준)', nf(m.baseFee) + '원', '한국방역협회 2026 원가계산표 · 1회 실시 기준 · ' + m.facilityShort);
+    rows += row('extra', '추가 단위 · 추가료', nf(m.extraAmount) + '원',
+      m.refScaled ? ('기본 단위 미만 — 기본료 × ' + nf(m.area) + '/' + nf(m.baseM2) + '㎡ = ' + nf(m.refPerVisit) + '원') :
+        (m.extraSteps > 0 ? (m.extraSteps + m.extraName + ' × ' + nf(m.extraFee) + '원') : '기본 단위 이내 — 추가료 없음'));
+    rows += row('ref', '기준 1회 원가', nf(m.refPerVisit) + '원', M.refExplain(m), 'totalrow');
+    rows += row('legalvisits', '법정 소독횟수', m.bandVisits > 0 ? ('연 ' + m.bandVisits + '회') : '—', m.bandVisits > 0 ? (m.bandLabel + ' · ' + m.bandSchedule) : m.lawText);
+    rows += row('legalannual', '법정 연간 기준 비용', m.bandVisits > 0 ? (nf(m.refAnnualLegal) + '원') : '—', m.bandVisits > 0 ? ('기준 1회 × ' + m.bandVisits + '회 · ' + m.lawText) : '법정 의무소독 대상 아님');
+    rows += row('quote', '견적 1회 단가', nf(m.quotePerVisit) + '원', '견적서 1회 실시 금액 (부가세·출장비 포함 총액으로 입력)');
+    rows += row('visits', '연간 방문 횟수', m.visitsPerYear + '회', m.bandVisits > 0 ? ('법정 ' + m.bandVisits + '회 ' + (f.legalMissing ? '미달 — ' + (m.visitsPerYear - m.bandVisits) + '회 부족' : (m.visitsPerYear > m.bandVisits ? '+ ' + (m.visitsPerYear - m.bandVisits) + '회 추가' : '충족'))) : '법정 기준 없음 · 권장 정기 방문');
+    rows += row('annualvisit', '연간 견적 (방문분)', nf(m.annualQuoteVisits) + '원', nf(m.quotePerVisit) + '원 × ' + m.visitsPerYear + '회');
+    rows += row('setup', '초기 설치비', nf(m.setupFee) + '원', m.setupFee > 0 ? ('연간 견적의 ' + M.pct(m.setupShare, 1) + ' · 1회성 트랩·장비 설치') : '없음');
+    rows += row('annual', '연간 견적 총액', nf(m.annualQuote) + '원', '방문분 ' + nf(m.annualQuoteVisits) + '원 + 초기비 ' + nf(m.setupFee) + '원', 'totalrow');
+    rows += row('ratio', '기준 대비', (m.refPerVisit > 0 && f.hasQuote) ? M.pct(m.ratio, 1) : '—', '80% 미만 저가 주의 · 80~110% 적정 · 110~140% 주의 · 140% 초과 과다청구 의심');
+    rows += row('diffvisit', '회당 차액', M.signed(m.diffPerVisit) + '원', '견적 1회 − 기준 1회 (+ 초과 / − 절감)');
+    rows += row('diff', '연간 차액', M.signed(m.annualDiff) + '원', '같은 방문 횟수 기준 (' + nf(m.quotePerVisit) + ' − ' + nf(m.refPerVisit) + ') × ' + m.visitsPerYear + '회 · 법정 최소 ' + m.bandVisits + '회 기준 ' + nf(m.refAnnualLegal) + '원', 'totalrow');
+    rows += row('contract', '계약기간 총액', nf(M.round(m.contractTotal)) + '원', m.contractMonths + '개월 · 월 환산 ' + nf(M.round(m.monthlyQuote)) + '원');
+    $('#cmpBody').innerHTML = rows;
+    var note = '';
+    if (f.hasArea && f.hasQuote && m.refPerVisit > 0) {
+      note = '기준 1회 원가 <b>' + nf(m.refPerVisit) + '원</b> = ' + esc(refShortExplain(m)) +
+        ' · 견적 <b>' + nf(m.quotePerVisit) + '원</b> ÷ 기준 <b>' + nf(m.refPerVisit) + '원</b> = <b>' + M.pct(m.ratio, 1) + '</b> → <b>' + esc(res.verdict.label) + '</b>' +
+        ' · 연간 차액 <b>' + M.signed(m.annualDiff) + '원</b> · 연간 견적 총액 <b>' + nf(m.annualQuote) + '원</b>';
+    } else {
+      note = '면적과 견적 1회 단가를 입력하면 기준 1회 원가·법정 연간 기준 비용·연간 차액을 계산합니다';
+    }
+    note += ' · 참고: 쥐 방서 먹이통 <b>' + m.baitStations + '개</b>(둘레 추정 ' + M.fmtDec(m.perimeterM, 0) + 'm · 15m 간격, 최소 4개) · 잔류분무 희석액 <b>' + M.fmtDec(m.sprayLiters, 1) + 'L</b>(㎡당 40㎖) · ULV 희석액 <b>' + M.fmtDec(m.ulvLiters, 1) + 'L</b>(㎡당 0.4㎖)';
+    $('#cmpNote').innerHTML = note;
+  }
+
+  /* ── 방역업체 원가·마진표 ── */
+  function renderOpsTable(res) {
+    var m = res.metrics, f = res.flags;
+    function row(id, label, amount, note, cls) {
+      return '<tr class="res-row' + (cls ? ' ' + cls : '') + '" data-row="' + id + '">' +
+        '<td><b>' + esc(label) + '</b></td>' +
+        '<td id="t-' + id + '">' + amount + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(note) + '</span></td>' +
+        '</tr>';
+    }
+    var rows = '';
+    rows += row('o-labor', '인건비', nf(m.laborCost) + '원', '작업 ' + m.workMin + '분 + 이동·준비 ' + m.travelMin + '분 = ' + (m.workMin + m.travelMin) + '분 ÷ 60 × 시급 ' + nf(m.wageHourly) + '원 (2026 최저임금 10,320원)');
+    rows += row('o-chem', '약제·재료비', nf(m.chemCost) + '원', '약제 원액·겔·먹이 등 1회 사용량');
+    rows += row('o-fuel', '유류·차량비', nf(m.fuelCost) + '원', '이동 거리·유류·감가');
+    rows += row('o-supply', '소모품·장비', nf(m.supplyCost) + '원', '장갑·마스크·보호복·분무기·트랩 소모');
+    if (m.otherCost > 0) rows += row('o-other', '기타', nf(m.otherCost) + '원', '기타 현장 비용');
+    rows += row('o-fixed', '고정비 배분', nf(m.fixedAlloc) + '원', '월 고정비 ' + nf(m.monthFixed) + '원 ÷ 월 방문 ' + m.monthVisits + '회 (사무실·보험·교육·장비)');
+    rows += row('o-cost', '회당 실원가', nf(m.costPerVisit) + '원', '인건비 + 약제 + 유류 + 소모품 + 기타 + 고정비 배분', 'totalrow');
+    rows += row('o-quote', '견적 1회 단가', nf(m.quotePerVisit) + '원', '견적서 1회 실시 금액');
+    rows += row('o-margin', '회당 마진', M.signed(m.marginPerVisit) + '원', '견적 1회 − 회당 실원가', 'totalrow');
+    rows += row('o-rate', '마진율', f.hasQuote ? M.pct(m.marginRate, 1) : '—', '회당 마진 ÷ 견적 1회 · 목표 ' + m.targetMarginPct + '% · ' + (f.loss ? '적자' : (f.meetsTarget ? '목표 달성' : '목표 미달')));
+    rows += row('o-be', '손익분기 견적가', nf(m.breakEven) + '원', '이 금액 미만이면 적자');
+    rows += row('o-rec', '목표 마진 권장 견적가', m.recommendedQuote ? (nf(m.recommendedQuote) + '원') : '—', m.recommendedQuote ? ('회당 실원가 ÷ (1 − ' + m.targetMarginPct + '%) · 1,000원 올림 · 기준 원가 대비 ' + M.pct(m.refPerVisit > 0 ? m.recommendedQuote / m.refPerVisit : 0, 1) + ' · 이 가격의 마진 ' + nf(m.recommendedMargin) + '원') : '목표 마진이 너무 높아 계산 불가');
+    rows += row('o-annual', '연간 마진 (방문 ' + m.visitsPerYear + '회)', M.signed(m.annualMargin) + '원', '회당 마진 × 연간 방문 횟수 · 초기비 별도');
+    $('#opsBody').innerHTML = rows;
+    var note = '회당 실원가 <b>' + nf(m.costPerVisit) + '원</b> = 인건비 ' + nf(m.laborCost) + ' + 약제 ' + nf(m.chemCost) + ' + 유류 ' + nf(m.fuelCost) + ' + 소모품 ' + nf(m.supplyCost) + (m.otherCost > 0 ? ' + 기타 ' + nf(m.otherCost) : '') + ' + 고정비 배분 ' + nf(m.fixedAlloc) +
+      ' · 견적 1회 <b>' + nf(m.quotePerVisit) + '원</b> → 마진 <b>' + M.signed(m.marginPerVisit) + '원</b> (' + M.pct(m.marginRate, 1) + ') · 손익분기 <b>' + nf(m.breakEven) + '원</b> · 목표 ' + m.targetMarginPct + '% 권장 견적가 <b>' + (m.recommendedQuote ? nf(m.recommendedQuote) + '원' : '—') + '</b>';
+    $('#opsNote').innerHTML = note;
+  }
+
+  /* ── 시설별 기준표 ── */
+  function renderRefTable(res) {
+    var cur = res.metrics.facilityId;
+    $('#refBody').innerHTML = M.FACILITIES.map(function (f) {
+      var band = M.BANDS[f.band];
+      var baseM2 = f.baseQty * f.unitArea;
+      var unitTxt = (f.unit === '㎡') ? (nf(baseM2) + '㎡') : (nf(f.baseQty) + f.unit + ' (' + nf(baseM2) + '㎡)');
+      var extraTxt = nf(f.extraFee) + '원 / ' + f.extraName;
+      var cond = f.lawBasis === 'condition' ? ('조건: ' + f.lawCond) : (f.lawBasis === 'area' ? ('면적 기준: ' + f.lawCond) : (f.lawBasis === 'table' ? '원가계산표 주석' : '법정 의무 없음'));
+      return '<tr class="optrow' + (f.id === cur ? ' activeopt' : '') + '" data-fac="' + f.id + '">' +
+        '<td><b>' + esc(f.short) + '</b>' + (f.id === cur ? ' <span class="chip warn">현재</span>' : '') + '<span class="note">' + esc(f.name) + '</span></td>' +
+        '<td>' + esc(band.short) + '</td>' +
+        '<td>' + esc(unitTxt) + '</td>' +
+        '<td><b>' + nf(f.baseFee) + '</b></td>' +
+        '<td>' + esc(extraTxt) + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(cond) + '</span></td>' +
+        '</tr>';
+    }).join('');
+    $('#refNote').innerHTML = '출처: (사)한국방역협회 「2026년도 소독 대상시설별 방제용역비 원가계산표」(2026.1.1. 현재 · 1회 실시 기준 · 기획재정부 예정가격 작성기준 계약예규 제822호) · 법정 소독횟수는 감염병의 예방 및 관리에 관한 법률 시행규칙 별표 7 · 원가계산표 18개 대상 중 면적·단위 기준이 명시된 16개 시설 · 항공기(311,000원)·여객선(219,000원)·철도차량(242,000원)·역사(219,000원)는 별도 기본료 · 표의 금액은 공공 예정가격 참고값으로 민간 정찰가와 다를 수 있습니다';
+  }
+
+  /* ── 진단 ── */
+  function renderFindings(res) {
+    var rank = { bad: 0, urgent: 0, warn: 1, info: 2, ok: 3 };
+    var list = res.findings.map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) {
+      return (rank[a.f.level] - rank[b.f.level]) || (a.i - b.i);
+    }).map(function (x) { return x.f; });
+    var hiddenN = 0;
+    $('#finds').innerHTML = list.map(function (f, i) {
+      var hide = i >= 6;
+      if (hide) hiddenN++;
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amountText ? '<span class="amt">' + esc(f.amountText) + '</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 상위 6건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 현장이 없습니다 — "현재 현장 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · ' + esc(s.facilityShort || '') + ' · ' + esc(s.area) + '㎡ · 견적 ' + esc(s.quote) + '원 · ' + esc(s.verdict || '') + ' · 기준의 ' + esc(s.ratio || '') + '</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var now = new Date();
+    var label = (inp.name || '').trim() || '이름 없는 현장';
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      facilityShort: res.metrics.facilityShort, area: M.fmt(res.metrics.area), quote: M.fmt(res.metrics.quotePerVisit),
+      verdict: res.verdict.label, ratio: res.metrics.refPerVisit > 0 ? M.pct(res.metrics.ratio, 1) : '—', input: inp
+    });
+    if (S.slots.length > M.MAX_SLOTS) S.slots = S.slots.slice(0, M.MAX_SLOTS);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 현장을 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'restaurant');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 현장</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 현장을 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 현장을 삭제했습니다');
+    }
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.res), '검증 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('pestquote-guard_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  /* 시설 유형을 바꾸면 방문 횟수가 이전 시설의 법정 횟수와 같았을 때 새 시설의 법정 횟수로 맞춰 줍니다 */
+  $('#in-facility').addEventListener('change', function () {
+    var newFac = $('#in-facility').value;
+    var prev = S.lastFacility || newFac;
+    if (prev !== newFac) {
+      var oldBand = M.bandOf(M.facilityById(prev)).visits || 12;
+      var cur = M.num($('#in-visitsPerYear').value);
+      if (cur === oldBand) {
+        var nb = M.bandOf(M.facilityById(newFac)).visits || 12;
+        $('#in-visitsPerYear').value = nb;
+      }
+      S.lastFacility = newFac;
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.type === 'file' || e.target.type === 'checkbox')) return;
+    if (e.target && e.target.id === 'in-facility') return;   /* 시설 변경은 change 핸들러에서 방문 횟수 동기화 후 render */
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  fillPresets();
+  loadSlots();
+  renderSlots();
+  applyPreset('restaurant');
+  window.__ready = true;
+})();
+
+</script>
+</body>
+</html>
