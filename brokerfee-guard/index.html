@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrokerFee Guard — 부동산 중개보수 법정 상한 검증기 (환산보증금·부가세·손해배상)</title>
+<meta name="description" content="부동산 중개보수 법정 상한 검증기 — 물건 유형(주택·주거용 오피스텔·주택 외)과 거래 유형(매매·교환·전세·월세), 거래금액을 넣으면 공인중개사법 시행규칙 별표 1·2와 제20조 상한요율로 법정 중개보수 상한을 계산합니다. 월세는 보증금+월세×100(5천만 원 미만은 ×70) 환산보증금을 적용하고, 한도액(25만·80만·20만·30만 원)과 상한요율을 함께 대조합니다. 견적 받은 중개보수를 법정 상한의 90% 이하 적정·90~100% 주의(한도 근접)·100% 초과 과다청구 의심으로 판정하고 초과 차액, 일반과세자 10%·간이과세자 4% 상당 부가세, 손해배상 보장금액(개인 2억·법인 4억)까지 계산합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta property="og:title" content="BrokerFee Guard — 부동산 중개보수 법정 상한 검증기 (환산보증금·부가세·손해배상)">
+<meta property="og:description" content="공인중개사법 시행규칙 별표 1 상한요율·한도액과 월세 환산보증금(×100, 5천만 원 미만 ×70)으로 중개보수 견적을 적정·주의·과다청구 의심으로 판정하고 부가세·손해배상 보장금액까지 계산하는 정적 웹앱">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://kdjkdj1234567890-bit.github.io/kmong-samples/brokerfee-guard/">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#101a16; --ink2:#33463d; --mut:#6b8077; --line:#dce5e0; --line2:#edf2ef;
+  --paper:#f2f5f3; --white:#fff;
+  --navy:#0b1f17; --navy2:#123024;
+  --accent:#157a52; --accent2:#0b5439; --accent-soft:#e8f6ef; --accent-bright:#9fe8c4;
+  --brass:#a67c28; --brass-soft:#fbf4e3;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(11,31,23,.08); --shadow-sm:0 2px 10px rgba(11,31,23,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2d6cc;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#2fa473,#0b5439);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(21,122,82,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8aa79a;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#c4f0dc;background:rgba(21,122,82,.28);border:1px solid rgba(47,164,115,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#9fe8c4;box-shadow:0 0 0 3px rgba(159,232,196,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#0b1f17;background:#8fd0b1;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#0f2a1f 60%,#16382a 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(21,122,82,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#c4f0dc;border:1px solid rgba(196,240,220,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(159,232,196,.16)}
+.hero p{margin:0;color:#a9c0b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-side span{font-size:11.5px;color:#86a193;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#c4f0dc;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b3dcc9;background:#f2fbf6}
+.pill.on{background:var(--accent-soft);border-color:#9ad2b7;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f5ef;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+.option-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.option-tabs .pill{flex:0 1 auto}
+.option-tabs .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.option-tabs .pill.on span{color:#c4f0dc}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+.row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2,.row2+.row1,.row3+.row1,.checks+.row2,.row2+.checks,.derived+.row2,.checks+.checks,.row3+.derived,.row2+.derived,.row1+.row3,.row1+.derived,.row1+.row1{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input:disabled{background:#f1f3f5;color:var(--mut)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8e3cf;outline-offset:1px;border-color:#45a47e}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%237d7263' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#eef9f3;border:1px solid #c9e7d8;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.derived.blue{background:#f3f7fc;border-color:#dce8f5}
+.derived.blue b{color:#123a6a}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f2fbf6;border-color:#b3dcc9}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict.none .vbadge{background:linear-gradient(150deg,#8c8578,#575046)}
+.verdict.none b{color:var(--ink2)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:12px;flex:none;text-align:right}
+.vstat div b{font-size:14px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+.vreasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.reason{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:#fbfdfc;color:var(--ink2)}
+.reason.ok{background:var(--ok-soft);border-color:#cbe9dd;color:var(--ok)}
+.reason.warn{background:var(--warn-soft);border-color:#f0dfbd;color:var(--warn)}
+.reason.bad{background:var(--bad-soft);border-color:#f0cfcb;color:var(--bad)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#eaf8f1,#d6f0e2);border-color:#bfe3d1}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfdfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* charts */
+.charts-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.chart-box{border:1px solid var(--line2);border-radius:12px;background:#f9fbfa;padding:10px;min-width:0}
+.chart-title{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--ink2)}
+.chart-svg{display:block;width:100%;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 0;font-size:10.5px;color:var(--mut)}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chart-legend .lg i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.chart-legend .lg b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.chart-note{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.5}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfdfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:92px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f3f8f6;font-weight:800;border-top:1px solid var(--line)}
+tr.activeopt td{background:#eaf8f1!important;font-weight:700;border-top:1px solid #ecd6b1;border-bottom:1px solid #ecd6b1}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.res-table{min-width:560px}
+.ch-table{min-width:600px}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li.info .dot{background:#5d7da3}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;line-height:1.45}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.ok .amt{color:var(--ok)}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.bad .amt{color:var(--bad)}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+.finds li.warn .amt{color:var(--warn)}
+
+/* slots */
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0b1f17;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0b1f17;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(11,31,23,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#86a193;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2d6cc;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#8fd0b1;color:#0b1f17}
+.cta-bar a.main:hover{background:#a3dcc0}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.9}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.slot-list,.print-hide-print,.vreasons,.chart-legend,.chart-note,.option-tabs{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #0b1f17}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .basis-cell{padding:2px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .charts-grid{grid-template-columns:1.05fr 1fr;gap:4px}
+  .chart-box{padding:3px;border-radius:5px;background:#fff}
+  .chart-title{font-size:7.6px;margin-bottom:1px}
+  .chart-svg{max-height:34mm}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.4px}
+  th,td{padding:0.8px 3px}
+  th{font-size:6.9px}
+  td .note{display:none}
+  .res-table,.ch-table{min-width:0}
+  .checkline{font-size:7.8px;margin-top:2px}
+  .chip{font-size:7.2px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px;line-height:1.25}
+  .finds li .amt{font-size:7.8px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#6b8077}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+  .charts-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand{min-height:44px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px;font-size:16px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .res-table{min-width:600px}
+  .ch-table{min-width:820px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+  .slot-btn{min-height:44px}
+}
+
+/* ── PestQuote Guard 추가분 ── */
+[hidden]{display:none!important}
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.derived.green{background:#eef8f3;border-color:#cbe9db}
+.derived.green b{color:var(--ok)}
+.derived.red{background:#fdf1f0;border-color:#f0cfcb}
+.derived.red b{color:var(--bad)}
+.limits{display:grid;gap:11px}
+.lbar .lhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.lbar .lhead b{font-variant-numeric:tabular-nums;font-size:12.5px}
+.lbar .lhead span{color:var(--mut);font-weight:600}
+.lbar .track{height:12px;border-radius:999px;background:#eef1f4;overflow:hidden;margin-top:5px}
+.lbar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#12a06f,#0b6f4d);transition:width .25s ease}
+.lbar.near .fill{background:linear-gradient(90deg,#e0ad3a,#b07a0b)}
+.lbar.over .fill{background:linear-gradient(90deg,#cf463b,#8c1a14)}
+.lbar .lsub{font-size:10.8px;color:var(--mut);margin-top:4px;line-height:1.45}
+.limit-box{margin-top:11px;padding:10px 12px;border-radius:10px;border:1px solid #cbe9db;background:#f2faf6;font-size:12px;color:var(--ink2);line-height:1.55}
+.limit-box.near{border-color:#f0dfbd;background:#fffbf1}
+.limit-box.over{border-color:#f0cfcb;background:#fff7f6;color:var(--bad)}
+.limit-box b{font-size:13px}
+.limit-box span{display:block;color:var(--mut);margin-top:2px;font-size:11.2px}
+.limit-box.near span{color:var(--warn)}
+.limit-box.over span{color:var(--bad)}
+.taxchip{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;vertical-align:middle}
+.taxchip.exempt{background:var(--ok-soft);color:var(--ok)}
+.taxchip.taxable{background:var(--bad-soft);color:var(--bad)}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.row4 .field>span{font-size:10px}
+.ch-table th:first-child,.ch-table td:first-child{min-width:158px}
+.ch-table td:last-child,.ch-table th:last-child{text-align:left;white-space:normal;min-width:150px}
+@media(max-width:560px){.ch-table th:first-child,.ch-table td:first-child{min-width:136px}.ch-table td:last-child,.ch-table th:last-child{min-width:140px}}
+@media print{
+  .limits{gap:3px}
+  .lbar .lhead{font-size:7.4px}
+  .lbar .lhead b{font-size:7.4px}
+  .lbar .track{height:5px;margin-top:1.5px}
+  .lbar .lsub{display:none}
+  .limit-box{margin-top:3px;padding:2px 7px;font-size:7.6px;line-height:1.35}
+  .limit-box b{font-size:8.2px}
+  .limit-box span{display:none}
+  .ch-table th:last-child,.ch-table td:last-child{display:none}
+  .ch-table th:first-child,.ch-table td:first-child{min-width:0}
+  .chart-title{font-size:7.2px}
+  .panel-body{padding:1px 8px 2px}
+  .kpi em{display:none}
+  .basis-grid{gap:1.5px}
+  .foot-note{display:none}
+  .calc-rule{display:none}
+}
+
+
+/* ── PestQuote Guard 신규 ── */
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.judge-scale{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.judge-scale span{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);background:#fbfdfc}
+.judge-scale span.on{border-color:#9ad2b7;background:#e8f6ef;color:#0b5439}
+.judge-scale span.on.bad{border-color:#f0cfcb;background:#fdebea;color:#a8231c}
+.judge-scale span.on.warn{border-color:#f0dfbd;background:#fff4de;color:#8a5a06}
+.judge-scale span.on.info{border-color:#c9dbef;background:#eef4fb;color:#1d3f66}
+
+/* 인쇄: 메모 열 숨김에 맞춰 3번째 열 제거 */
+@media print{
+  .res-table th:nth-child(3), .res-table td:nth-child(3){display:none}
+  .res-table{min-width:0}
+  .charts-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ── BrokerFee Guard 추가분 ── */
+.judge-scale span.on{font-weight:800}
+@media print{.calc-rule{display:none}}
+</style>
+<meta property="og:url" content="https://kdjkdj1234567890-bit.github.io/kmong-samples/brokerfee-guard/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BrokerFee Guard — 부동산 중개보수 법정 상한 검증기 (환산보증금·부가세·손해배상)","url":"https://kdjkdj1234567890-bit.github.io/kmong-samples/brokerfee-guard/","description":"부동산 중개보수 법정 상한 검증기 — 물건 유형(주택·주거용 오피스텔·주택 외)과 거래 유형(매매·교환·전세·월세), 거래금액을 넣으면 공인중개사법 시행규칙 별표 1·2와 제20조 상한요율로 법정 중개보수 상한을 계산합니다. 월세는 보증금+월세×100(5천만 원 미만은 ×70) 환산보증금을 적용하고, 한도액(25만·80만·20만·30만 원)과 상한요율을 함께 대조합니다. 견적 받은 중개보수를 법정 상한의 90% 이하 적정·90~100% 주의(한도 근접)·100% 초과 과다청구 의심으로 판정하고 초과 차액, 일반과세자 10%·간이과세자 4% 상당 부가세, 손해배상 보장금액(개인 2억·법인 4억)까지 계산합니다 · 모든 계산은 브라우저에서만 처리합니다","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg></span>
+      <span><b>BrokerFee Guard</b><span class="brandsub">부동산 중개보수 법정 상한 검증기 — 환산보증금·부가세·손해배상</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">BROKERFEE GUARD · 중개보수 법정 상한 검증 · 2021.10 개정 요율 · 3초 판정</span>
+      <h1>부동산 중개보수, <em>법정 상한</em>으로 3초 검증</h1>
+      <p>물건 유형(주택·주거용 오피스텔·주택 외)과 거래 유형, 거래금액을 넣으면 공인중개사법 시행규칙 별표 1·2와 제20조 상한요율로 법정 중개보수 상한을 계산합니다. 월세는 보증금 + 월세 × 100(합계가 5천만 원 미만이면 × 70) 환산보증금을 적용하고, 한도액(25만·80만·20만·30만 원)과 상한요율을 함께 대조합니다. 견적 받은 중개보수를 법정 상한의 90% 이하(적정)·90~100%(주의 · 한도 근접)·100% 초과(과다청구 의심)로 판정하고, 초과 차액과 일반과세자 10%·간이과세자 4% 상당 부가세, 손해배상 보장금액(개인 2억·법인 4억)까지 계산합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-verdict">—</b><span>견적 판정</span></div>
+      <div><b id="h-ratio">—</b><span>법정 상한 대비</span></div>
+      <div><b id="h-diff">—</b><span>초과 · 여유 차액</span></div>
+      <div><b id="h-gross">—</b><span>부가세 포함 총액</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>프리셋 · 물건 · 거래금액</h2>
+          <span class="hint">물건 유형과 거래 유형을<br>먼저 고릅니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋 3종 — 아파트 매매 5억(적정) · 주거용 오피스텔 전세 2억(주의) · 원룸 월세 500/40(과다청구 의심)을 고르면 값이 한 번에 채워집니다</p>
+          <div class="row1">
+            <label class="field"><span>매물명</span><input type="text" id="in-name" maxlength="60" value="래미안 아파트 매매 5억" placeholder="예: 래미안 아파트 매매 5억" aria-label="매물명"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>물건 유형</span><select id="in-property" aria-label="물건 유형"></select></label>
+            <label class="field"><span>거래 유형</span><select id="in-dealType" aria-label="거래 유형"></select></label>
+          </div>
+          <div class="row2" style="margin-top:9px" id="rowPriceWrap">
+            <label class="field" style="grid-column:1/-1"><span id="lbl-price">매매·교환 가액 (원 · 교환은 큰 쪽)</span><input type="number" id="in-price" min="0" step="1000000" inputmode="numeric" value="500000000" aria-label="매매 가액"></label>
+          </div>
+          <div class="row2" style="margin-top:9px" id="rowMonthlyWrap" hidden>
+            <label class="field"><span>월세 보증금 (원)</span><input type="number" id="in-deposit" min="0" step="1000000" inputmode="numeric" value="0" aria-label="월세 보증금"></label>
+            <label class="field"><span>월세 (원/월)</span><input type="number" id="in-monthlyRent" min="0" step="10000" inputmode="numeric" value="0" aria-label="월세"></label>
+          </div>
+          <div class="derived">
+            <span id="dealDerived">거래금액 500,000,000원 = 매매·교환 가액</span>
+            <span>거래금액 <b id="dealQuick">500,000,000원</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="capDerived">법정 상한 2,000,000원 = 500,000,000원 × 0.4% (한도액 없음)</span>
+            <span>법정 상한 <b id="capQuick">2,000,000원</b></span>
+          </div>
+          <p class="sub"><b>주택</b>은 공인중개사법 시행규칙 별표 1 (2021.10.19 개정)의 거래금액 구간별 상한요율과 한도액을, <b>주거용 오피스텔</b>(전용 85㎡ 이하 + 전용입식 부엌·전용수세식 화장실·목욕시설)은 별표 2(매매 0.5%·임대차 0.4%), <b>주택 외</b>(상가·토지·업무용·85㎡ 초과 오피스텔)는 0.9% 이내 협의를 적용합니다. <b>월세</b>는 보증금 + 월세 × 100이 5천만 원 미만이면 보증금 + 월세 × 70으로 다시 계산합니다. 건축물 중 주택 면적이 1/2 이상이면 주택 요율, 1/2 미만이면 주택 외 요율입니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>견적 조건 · 부가세</h2>
+          <span class="hint">견적서의 중개보수와<br>중개사 과세 유형</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>중개사 과세 유형</span><select id="in-taxType" aria-label="중개사 과세 유형"></select></label>
+            <label class="field"><span>견적 중개보수 (원)</span><input type="number" id="in-quote" min="0" step="10000" inputmode="numeric" value="1700000" aria-label="견적 중개보수"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>견적 금액 기준</span><select id="in-quoteVatMode" aria-label="견적 금액 기준">
+              <option value="excluded">부가세 별도 금액</option>
+              <option value="included">부가세 포함 총액</option>
+            </select></label>
+            <label class="field"><span>부담 구분</span><select id="in-parties" aria-label="부담 구분">
+              <option value="both">쌍방 각각 (매도·매수 / 임대·임차)</option>
+              <option value="one">한쪽만 부담</option>
+            </select></label>
+          </div>
+          <div class="row1" style="margin-top:9px">
+            <label class="field"><span>실비 별도 청구 (원, 선택 · 영수증 첨부 시)</span><input type="number" id="in-extraFee" min="0" step="10000" inputmode="numeric" value="0" aria-label="실비 별도 청구"></label>
+          </div>
+          <div class="derived">
+            <span id="quoteDerived">견적 총액 1,870,000원 = 공급가액 1,700,000원 + 부가세 170,000원 (일반과세자 10%)</span>
+            <span>상한 대비 <b id="quoteQuick">85.0%</b></span>
+          </div>
+          <p class="sub"><b>부가세</b>는 중개보수와 별도입니다. 일반과세자는 공급가액의 10%(세금계산서), 간이과세자는 업종별 부가가치율 40% × 10% = 4% 상당이 별도이며, 국토교통부 2026 유권해석상 간이과세자가 10%를 징수하면 초과보수 금지 위반입니다. 한도 초과 여부는 부가세를 뺀 공급가액으로 판정합니다(법제처 15-0523). <b>실비</b>는 권리관계 확인·계약금 반환채무이행 보장 비용만 영수증 첨부로 별도 청구할 수 있고 판정에는 넣지 않습니다. 법정 상한의 90% 이하 적정 · 90~100% 주의(한도 근접) · 100% 초과 과다청구 의심</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>손해배상 보장 점검 (선택)</h2>
+          <span class="hint">중개사 보증보험·공제<br>보장금액과 손해액</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>중개사 형태</span><select id="in-brokerForm" aria-label="중개사 형태"></select></label>
+            <label class="field"><span>보장금액 (원)</span><input type="number" id="in-coverage" min="0" step="10000000" inputmode="numeric" value="200000000" aria-label="보장금액"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>실제 손해액 (원, 선택)</span><input type="number" id="in-damage" min="0" step="1000000" inputmode="numeric" value="0" aria-label="실제 손해액"></label>
+            <label class="field"><span>중개사 고의·과실로 무효·취소·해제</span><select id="in-brokerFault" aria-label="중개사 귀책 여부">
+              <option value="no">아니오</option>
+              <option value="yes">예 — 중개보수 지급 대상 아님</option>
+            </select></label>
+          </div>
+          <div class="derived">
+            <span id="covDerived">보장금액 200,000,000원 ≥ 법정 최소 200,000,000원 (개인) — 충족</span>
+            <span>보장 <b id="covQuick">충족</b></span>
+          </div>
+          <p class="sub">개업공인중개사는 업무 개시 전 <b>손해배상책임</b>을 보장하기 위해 보증보험·공제·공탁에 가입해야 합니다(공인중개사법 제30조 제3항 · 시행령 제24조 — <b>개인 2억 원, 법인 4억 원 이상</b>, 분사무소마다 2억 원 추가). 중개 완성 시 보장금액·보증기관·보장기간을 설명하고 증서 사본을 교부해야 합니다(제30조 제5항). 중개사 고의·과실로 거래가 무효·취소·해제되면 중개보수를 지급하지 않습니다(제32조 제1항 단서)</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">입력 대기</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-ratio">0</b><span>상한 대비</span></div>
+          <div><b id="v-diff">0</b><span>초과·여유</span></div>
+          <div><b id="v-gross">0</b><span>부가세 포함 총액</span></div>
+        </div>
+      </div>
+      <div class="vreasons" id="vReasons"></div>
+
+      <div class="print-head">
+        <h1>부동산 중개보수 법정 상한 검증 리포트 — <span id="p-title">—</span></h1>
+        <p>판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi hl" id="kpi-cap"><span>법정 중개보수 상한 (일방)</span><b><span id="k-cap">0</span><i>원</i></b><em id="k-cap-s">—</em></div>
+        <div class="kpi" id="kpi-deal"><span>거래금액</span><b><span id="k-deal">0</span><i>원</i></b><em id="k-deal-s">—</em></div>
+        <div class="kpi" id="kpi-rate"><span>상한요율 · 한도액</span><b><span id="k-rate">0</span><i>%</i></b><em id="k-rate-s">—</em></div>
+        <div class="kpi" id="kpi-quote"><span>견적 중개보수 (공급가액)</span><b><span id="k-quote">0</span><i>원</i></b><em id="k-quote-s">—</em></div>
+        <div class="kpi" id="kpi-ratio"><span>법정 상한 대비</span><b><span id="k-ratio">0</span><i>%</i></b><em id="k-ratio-s">—</em></div>
+        <div class="kpi" id="kpi-diff"><span>초과 · 여유 차액</span><b><span id="k-diff">0</span><i>원</i></b><em id="k-diff-s">—</em></div>
+        <div class="kpi" id="kpi-gross"><span>부가세 포함 총액</span><b><span id="k-gross">0</span><i>원</i></b><em id="k-gross-s">—</em></div>
+        <div class="kpi" id="kpi-cov"><span>손해배상 보장금액</span><b><span id="k-cov">0</span><i>원</i></b><em id="k-cov-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>판정 요약</h2>
+          <span class="hint">물건·거래금액·상한·견적<br>판정·차액·부가세를 한눈에</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>물건 · 거래 유형</span><b id="b-prop">—</b></div>
+            <div class="basis-cell"><span>법정 상한 (일방)</span><b id="b-cap">—</b></div>
+            <div class="basis-cell"><span>견적 중개보수 (공급가액)</span><b id="b-quote">—</b></div>
+            <div class="basis-cell"><span>판정</span><b id="b-verdict">—</b></div>
+            <div class="basis-cell"><span>초과 · 여유 차액</span><b id="b-diff">—</b></div>
+            <div class="basis-cell"><span>부가세 · 총액</span><b id="b-vat">—</b></div>
+          </div>
+          <p class="basis-reason" id="b-note">—</p>
+          <p class="basis-rule" id="b-rule">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="chartPanel">
+        <div class="panel-head">
+          <h2>법정 상한 대비 위치 · 견적 구성 차트 (SVG)</h2>
+          <span class="hint">위: 견적이 법정 상한의 어디인지<br>아래: 견적 공급가액 + 부가세 구성</span>
+        </div>
+        <div class="panel-body">
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">법정 중개보수 상한 대비 견적 위치 — 90% 이하 적정 · 90~100% 주의(한도 근접) · 100% 초과 과다청구 의심</h3>
+              <div class="judge-scale" id="judgeScale">
+                <span data-zone="good">90% 이하 · 적정</span>
+                <span data-zone="caution">90~100% · 주의(한도 근접)</span>
+                <span data-zone="over">100% 초과 · 과다청구 의심</span>
+              </div>
+              <div id="gaugeChart"></div>
+              <div class="chart-legend" id="gaugeLegend"></div>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">견적 구성 vs 법정 상한 — 상한 내 중개보수 · 상한 초과분 · 부가세 (점선 = 법정 상한)</h3>
+              <div id="costChart"></div>
+              <div class="chart-legend" id="costLegend"></div>
+            </div>
+          </div>
+          <p class="chart-note" id="chartNote">위 게이지는 견적 공급가액 ÷ 법정 상한(100%)을 0~150% 눈금에 표시합니다. 아래 막대는 견적 공급가액을 상한 내 중개보수와 상한 초과분으로 나누고 부가세를 더한 구성이고, 점선은 법정 상한입니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>견적 대조표 (공인중개사법 시행규칙 기준)</h2>
+          <span class="hint">거래금액·구간 요율·한도액<br>상한·견적·차액</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="cmpTable">
+              <thead><tr><th>항목</th><th>금액 · 값</th><th>기준 · 메모</th></tr></thead>
+              <tbody id="cmpBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="cmpNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>부가세 · 손해배상 보장표</h2>
+          <span class="hint">과세 유형별 부가세<br>보장금액·손해액·귀책</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="opsTable">
+              <thead><tr><th>항목</th><th>금액 · 값</th><th>기준 · 메모</th></tr></thead>
+              <tbody id="opsBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="opsNote"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide" id="refPanel">
+        <div class="panel-head">
+          <h2>물건·거래별 법정 중개보수 상한요율 (15구간)</h2>
+          <span class="hint">공인중개사법 시행규칙<br>별표 1·2 · 제20조 제4항</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="ch-table" id="refTable">
+              <thead><tr><th>물건 · 거래</th><th>거래금액 구간</th><th>상한요율</th><th>한도액</th><th>비고</th></tr></thead>
+              <tbody id="refBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="refNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">상한 근거·환산보증금·판정<br>부가세·손해배상을 근거와 금액으로</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 매물 저장</button>
+            <button class="btn" id="btnSummary" type="button">검증 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 매물은 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 물건·거래·금액·견적 입력으로 바로 계산합니다</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 부동산 중개보수 견적을 공인중개사법 시행규칙 별표 1(주택 상한요율·한도액)·별표 2(주거용 오피스텔)·제20조 제4항(주택 외 0.9% 이내 협의)과 월세 환산보증금 규정(제20조 제5항)에 비추어 시뮬레이션하는 참고용 도구이며 법률·세무 자문이 아닙니다. 실제 중개보수는 법정 상한 이내에서 협의로 정하고, 시·도 조례와 개정 법령을 확인하세요 · BrokerFee Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 매물 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 요율·한도액은 「공인중개사법 시행규칙」 제20조·별표 1·별표 2(2021.10.19 신설, 2026.8.28 시행본 동일) 기준입니다. 월세 거래금액은 보증금 + 월차임 × 100, 합계가 5천만 원 미만이면 보증금 + 월차임 × 70입니다. 부가세는 일반과세자 10% 별도, 간이과세자 4% 상당(업종별 부가가치율 40% × 10%)이며, 손해배상 보장금액은 시행령 제24조(개인 2억 원·법인 4억 원 이상·분사무소마다 2억 원 추가) 기준입니다. 모든 값은 화면에서 고칠 수 있습니다
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 42종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 42종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.BFG;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'brokerfee-guard.slots.v1';
+  var S = { preset: 'fair', input: null, res: null, slots: [], lastForm: null };
+  var TODAY = M.todayISO();
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  var ZONE = { good: '#cfeedd', caution: '#fbe8c2', over: '#f6d2ce' };
+  var ZONE_TXT = { good: '#0b5439', caution: '#8a5a06', over: '#a8231c' };
+  var SEG_COL = { recognized: '#157a52', excess: '#cf463b', vat: '#2f5f8f' };
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-property').innerHTML = M.PROPERTY_TYPES.map(function (p) {
+      return '<option value="' + p.id + '">' + esc(p.label) + '</option>';
+    }).join('');
+    $('#in-dealType').innerHTML = M.DEAL_TYPES.map(function (d) {
+      return '<option value="' + d.id + '">' + esc(d.label) + '</option>';
+    }).join('');
+    $('#in-taxType').innerHTML = M.TAX_TYPES.map(function (t) {
+      return '<option value="' + t.id + '">' + esc(t.label) + '</option>';
+    }).join('');
+    $('#in-brokerForm').innerHTML = M.BROKER_FORMS.map(function (f) {
+      return '<option value="' + f.id + '">' + esc(f.label) + '</option>';
+    }).join('');
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 거래 유형별 행 표시 ── */
+  function syncDealRows() {
+    var dt = $('#in-dealType').value;
+    var monthly = dt === 'monthly';
+    $('#rowPriceWrap').hidden = monthly;
+    $('#rowMonthlyWrap').hidden = !monthly;
+    $('#lbl-price').textContent = dt === 'jeonse' ? '전세 보증금 (원)' : '매매·교환 가액 (원 · 교환은 큰 쪽)';
+    $('#in-price').setAttribute('aria-label', dt === 'jeonse' ? '전세 보증금' : '매매 가액');
+    $('#in-deposit').setAttribute('aria-label', '월세 보증금');
+    $('#in-monthlyRent').setAttribute('aria-label', '월세');
+    $('#in-monthlyRent').disabled = !monthly;
+    $('#in-deposit').disabled = !monthly;
+    $('#in-price').disabled = monthly;
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    $('#in-name').value = inp.name === '매물' ? '' : inp.name;
+    $('#in-property').value = inp.property;
+    $('#in-dealType').value = inp.dealType;
+    $('#in-price').value = inp.price;
+    $('#in-deposit').value = inp.deposit;
+    $('#in-monthlyRent').value = inp.monthlyRent;
+    $('#in-taxType').value = inp.taxType;
+    $('#in-quote').value = inp.quote;
+    $('#in-quoteVatMode').value = inp.quoteVatMode;
+    $('#in-parties').value = inp.parties;
+    $('#in-extraFee').value = inp.extraFee;
+    $('#in-brokerForm').value = inp.brokerForm;
+    $('#in-coverage').value = inp.coverage;
+    $('#in-damage').value = inp.damage;
+    $('#in-brokerFault').value = inp.brokerFault ? 'yes' : 'no';
+    S.lastForm = inp.brokerForm;
+    syncDealRows();
+  }
+  function readInput() {
+    return {
+      preset: S.preset, today: TODAY,
+      name: $('#in-name').value,
+      property: $('#in-property').value,
+      dealType: $('#in-dealType').value,
+      price: M.num($('#in-price').value),
+      deposit: M.num($('#in-deposit').value),
+      monthlyRent: M.num($('#in-monthlyRent').value),
+      taxType: $('#in-taxType').value,
+      quote: M.num($('#in-quote').value),
+      quoteVatMode: $('#in-quoteVatMode').value,
+      parties: $('#in-parties').value,
+      extraFee: M.num($('#in-extraFee').value),
+      brokerForm: $('#in-brokerForm').value,
+      coverage: $('#in-coverage').value === '' ? '' : M.num($('#in-coverage').value),
+      damage: M.num($('#in-damage').value),
+      brokerFault: $('#in-brokerFault').value === 'yes'
+    };
+  }
+
+  /* ── 파생 문구 ── */
+  function dealShortExplain(m) {
+    if (m.dealType === 'monthly') return (m.monthlySmall ? '월세 70배 환산' : '월세 100배 환산') + ' · 보증금 ' + nf(m.deposit) + ' + 월세 ' + nf(m.monthlyRent) + ' × ' + m.monthlyMult;
+    if (m.dealType === 'jeonse') return '전세보증금';
+    return '매매·교환 가액 (교환은 큰 쪽)';
+  }
+  function capShortExplain(m) {
+    if (m.capBasis === 'limit') return '한도액 ' + nf(m.capAmount) + '원 적용 (요율 금액 ' + nf(m.rateAmount) + '원)';
+    if (m.capAmount != null) return '한도액 ' + nf(m.capAmount) + '원 이하';
+    return '한도액 없음';
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    S.input = input; S.res = res;
+    var m = res.metrics, v = res.verdict, f = res.flags, inp = res.input;
+
+    /* 파생 표시 */
+    if (!f.hasDeal) {
+      $('#dealDerived').textContent = inp.dealType === 'monthly' ? '보증금과 월세를 입력하면 환산보증금을 계산합니다' : '가액을 입력하면 거래금액을 계산합니다';
+      $('#dealQuick').textContent = '—';
+      $('#capDerived').textContent = '거래금액을 입력하면 법정 중개보수 상한을 계산합니다';
+      $('#capQuick').textContent = '—';
+    } else {
+      if (m.dealType === 'monthly') {
+        $('#dealDerived').textContent = '거래금액 ' + nf(m.dealAmount) + '원 = 보증금 ' + nf(m.deposit) + '원 + 월세 ' + nf(m.monthlyRent) + '원 × ' + m.monthlyMult +
+          (m.monthlySmall ? ' (×100 합계 ' + nf(m.monthlyBase100) + '원 < 5천만원 → 70배)' : ' (×100 합계 ' + nf(m.monthlyBase100) + '원 ≥ 5천만원 → 100배)');
+      } else {
+        $('#dealDerived').textContent = '거래금액 ' + nf(m.dealAmount) + '원 = ' + (m.dealType === 'jeonse' ? '전세 보증금' : '매매·교환 가액 (교환은 큰 쪽 가액)');
+      }
+      $('#dealQuick').textContent = nf(m.dealAmount) + '원';
+      if (m.capBasis === 'limit') {
+        $('#capDerived').textContent = '법정 상한 ' + nf(m.cap) + '원 = ' + nf(m.dealAmount) + '원 × ' + M.fmtDec(m.ratePct, 1) + '% = ' + nf(m.rateAmount) + '원 → 한도액 ' + nf(m.capAmount) + '원 적용';
+      } else {
+        $('#capDerived').textContent = '법정 상한 ' + nf(m.cap) + '원 = ' + nf(m.dealAmount) + '원 × ' + M.fmtDec(m.ratePct, 1) + '%' + (m.capAmount != null ? ' (한도액 ' + nf(m.capAmount) + '원 이하)' : ' (한도액 없음)');
+      }
+      $('#capQuick').textContent = nf(m.cap) + '원';
+    }
+    if (f.hasQuote) {
+      $('#quoteDerived').textContent = '견적 총액 ' + nf(m.quoteGross) + '원 = 공급가액 ' + nf(m.quoteSupply) + '원' +
+        (m.vatRate > 0 ? ' + 부가세 ' + nf(m.quoteVat) + '원 (' + m.taxShort + ')' : ' · 과세 유형 모름(부가세 제외)') +
+        (f.hasExtra ? ' · 실비 ' + nf(m.extraFee) + '원 별도' : '');
+      $('#quoteQuick').textContent = f.hasDeal && m.cap > 0 ? '상한 대비 ' + M.pct(m.ratio, 1) : '—';
+    } else {
+      $('#quoteDerived').textContent = '견적 중개보수를 입력하면 상한 대비 판정과 부가세를 계산합니다';
+      $('#quoteQuick').textContent = '—';
+    }
+    $('#covDerived').textContent = '보장금액 ' + nf(m.coverage) + '원 ' + (m.coverageOK ? '≥' : '<') + ' 법정 최소 ' + nf(m.minCoverage) + '원 (' + m.brokerFormShort + ') — ' + (m.coverageOK ? '충족' : '부족');
+    $('#covQuick').textContent = f.hasDamage ? (m.damageOver ? '부족분 ' + nf(m.shortfall) + '원' : '보장 범위 내') : (m.coverageOK ? '충족' : '보충 필요');
+
+    /* hero */
+    $('#h-verdict').textContent = v.label;
+    $('#h-ratio').innerHTML = f.hasDeal && f.hasQuote && m.cap > 0 ? (M.fmtDec(m.ratioPct, 1) + '<i>%</i>') : '—';
+    $('#h-diff').innerHTML = f.hasQuote && f.hasDeal ? (M.signed(m.diff) + '<i>원</i>') : '—';
+    $('#h-gross').innerHTML = f.hasQuote ? (nf(m.quoteGross) + '<i>원</i>') : '—';
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + v.level;
+    $('#vbadgeText').textContent = v.label;
+    $('#vtitle').textContent = v.title;
+    $('#vsub').textContent = v.sub;
+    $('#v-ratio').textContent = f.hasDeal && f.hasQuote && m.cap > 0 ? M.pct(m.ratio, 1) : '—';
+    $('#v-diff').textContent = f.hasQuote && f.hasDeal ? (M.signed(m.diff) + '원') : '—';
+    $('#v-gross').textContent = f.hasQuote ? (nf(m.quoteGross) + '원') : '—';
+    var vr = $('#vReasons');
+    if (v.reasons.length) {
+      vr.style.display = '';
+      vr.innerHTML = v.reasons.map(function (r) { return '<span class="reason ' + r.level + '">' + esc(r.text) + '</span>'; }).join('');
+    } else {
+      vr.style.display = 'none';
+      vr.innerHTML = '';
+    }
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = m.name + ' · ' + m.propertyShort + ' · ' + m.dealShort;
+    $('#p-verdict').textContent = v.label;
+    $('#p-summary').textContent = '거래금액 ' + nf(m.dealAmount) + '원 · 법정 상한 ' + nf(m.cap) + '원 · 견적 ' + nf(m.quoteSupply) + '원(' + M.pct(m.ratio, 1) + ') · ' + M.signed(m.diff) + '원 · ' + m.taxShort;
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-cap').textContent = f.hasDeal ? nf(m.cap) : '—';
+    $('#k-cap-s').textContent = f.hasDeal ? (m.bracketLabel + ' · ' + capShortExplain(m)) : '거래금액을 입력하세요';
+    $('#k-deal').textContent = f.hasDeal ? nf(m.dealAmount) : '—';
+    $('#k-deal-s').textContent = f.hasDeal ? dealShortExplain(m) : '—';
+    $('#k-rate').textContent = f.hasDeal ? M.fmtDec(m.ratePct, 1) : '—';
+    $('#k-rate-s').textContent = f.hasDeal ? (m.capAmount != null ? ('한도액 ' + nf(m.capAmount) + '원' + (m.capBasis === 'limit' ? ' 적용' : ' 이하')) : '한도액 없음') : '—';
+    $('#k-quote').textContent = f.hasQuote ? nf(m.quoteSupply) : '—';
+    $('#k-quote-s').textContent = f.hasQuote ? (m.taxShort + (m.quoteVat > 0 ? ' · 부가세 ' + nf(m.quoteVat) + '원' : ' · 부가세 0원') + (m.extraFee > 0 ? ' · 실비 ' + nf(m.extraFee) : '')) : '견적을 입력하세요';
+    $('#k-ratio').textContent = f.hasDeal && f.hasQuote && m.cap > 0 ? M.fmtDec(m.ratioPct, 1) : '—';
+    $('#k-ratio-s').textContent = '90% 이하 적정 · 100%↑ 과다';
+    $('#k-diff').textContent = f.hasDeal && f.hasQuote ? M.signed(m.diff) : '—';
+    $('#k-diff-s').textContent = f.hasDeal && f.hasQuote ? ('부가세 포함 ' + M.signed(m.diffGross) + '원 · 쌍방 ' + M.signed(m.bothSidesDiffGross) + '원') : '—';
+    $('#k-gross').textContent = f.hasQuote ? nf(m.quoteGross) : '—';
+    $('#k-gross-s').textContent = f.hasQuote ? ('부가세 ' + nf(m.quoteVat) + '원 (' + M.fmtDec(m.vatPct, 0) + '%)' + (m.extraFee > 0 ? ' · 실비 ' + nf(m.extraFee) + '원 별도' : '')) : '—';
+    $('#k-cov').textContent = nf(m.coverage);
+    $('#k-cov-s').textContent = m.brokerFormShort + ' 최소 ' + nf(m.minCoverage) + '원 · ' + (m.coverageOK ? '충족' : '부족') + (f.hasDamage ? (m.damageOver ? ' · 부족분 ' + nf(m.shortfall) : ' · 보장 범위 내') : '');
+
+    $('#kpi-quote').className = 'kpi' + (f.over ? ' bad' : (f.caution ? ' warn' : ''));
+    $('#kpi-ratio').className = 'kpi' + (f.over ? ' bad' : (f.caution ? ' warn' : (f.good ? ' hl' : '')));
+    $('#kpi-diff').className = 'kpi' + (f.over ? ' bad' : (f.caution ? ' warn' : ''));
+    $('#kpi-gross').className = 'kpi' + (f.over ? ' bad' : '');
+    $('#kpi-cov').className = 'kpi' + (f.coverageShort || f.damageOver ? ' bad' : '');
+
+    /* 판정 요약 */
+    $('#b-prop').textContent = m.propertyShort + ' · ' + m.dealShort;
+    $('#b-cap').textContent = f.hasDeal ? (nf(m.cap) + '원 · ' + M.fmtDec(m.ratePct, 1) + '%' + (m.capBasis === 'limit' ? ' (한도 ' + nf(m.capAmount) + ')' : (m.capAmount != null ? ' (한도 ' + nf(m.capAmount) + ' 이하)' : ''))) : '—';
+    $('#b-quote').textContent = f.hasQuote ? (nf(m.quoteSupply) + '원' + (m.extraFee > 0 ? ' + 실비 ' + nf(m.extraFee) : '')) : '—';
+    $('#b-verdict').textContent = v.label + (f.hasDeal && f.hasQuote && m.cap > 0 ? ' · 상한의 ' + M.pct(m.ratio, 1) : '');
+    $('#b-diff').textContent = f.hasDeal && f.hasQuote ? (M.signed(m.diff) + '원') : '—';
+    $('#b-vat').textContent = f.hasQuote ? ('부가세 ' + nf(m.quoteVat) + '원 · 총액 ' + nf(m.quoteGross) + '원') : '—';
+    $('#b-note').textContent = m.name + ' · ' + m.propertyLabel + ' · ' + m.dealLabel + ' · 거래금액 ' + nf(m.dealAmount) + '원 · ' + m.taxNote;
+    if (f.hasDeal && f.hasQuote) {
+      var rule = '';
+      rule += (m.dealType === 'monthly' ? ('월세 환산 = 보증금 ' + nf(m.deposit) + ' + 월세 ' + nf(m.monthlyRent) + ' × ' + m.monthlyMult + ' = <b>' + nf(m.dealAmount) + '원</b>') : ('거래금액 = <b>' + nf(m.dealAmount) + '원</b>'));
+      rule += ' · ' + nf(m.dealAmount) + '원 × ' + M.fmtDec(m.ratePct, 1) + '% = ' + nf(m.rateAmount) + '원' + (m.capBasis === 'limit' ? ' → 한도액 <b>' + nf(m.capAmount) + '원</b> 적용' : ' → 법정 상한 <b>' + nf(m.cap) + '원</b>');
+      rule += ' · 견적 ' + nf(m.quoteSupply) + '원 ÷ 상한 ' + nf(m.cap) + '원 = <b>' + M.pct(m.ratio, 1) + '</b> → ' + esc(v.label);
+      rule += ' · 차액 = ' + nf(m.quoteSupply) + ' − ' + nf(m.cap) + ' = <b>' + M.signed(m.diff) + '원</b> (부가세 포함 ' + M.signed(m.diffGross) + '원)';
+      rule += ' · 부가세 ' + nf(m.quoteVat) + '원 → 부가세 포함 총액 <b>' + nf(m.quoteGross) + '원</b>';
+      $('#b-rule').innerHTML = rule;
+    } else {
+      $('#b-rule').innerHTML = '거래금액과 견적 중개보수를 입력하면 공인중개사법 시행규칙 요율로 법정 상한·판정·차액을 계산합니다';
+    }
+
+    renderCharts(res);
+    renderCmpTable(res);
+    renderOpsTable(res);
+    renderRefTable(res);
+    renderFindings(res);
+  }
+
+  /* ── SVG 차트 1: 법정 상한 대비 위치 게이지 (0~150%) ── */
+  function gaugeChartSvg(res) {
+    var m = res.metrics, f = res.flags;
+    if (!f.hasDeal || !f.hasQuote || !(m.cap > 0)) {
+      return '<div class="slot-empty">거래금액과 견적 중개보수를 입력하면 법정 상한 대비 위치 게이지가 그려집니다</div>';
+    }
+    var x0 = 70, x1 = 970, W = x1 - x0, MAXP = 150;
+    var sx = function (p) { return x0 + Math.min(MAXP, Math.max(0, p)) * W / MAXP; };
+    var barY = 60, barH = 36;
+    var df = function (v) { return v.toFixed(1); };
+    var out = [];
+    out.push('<svg class="chart-svg" id="gaugeSvg" viewBox="0 0 1000 174" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="법정 상한 대비 견적 위치 게이지" preserveAspectRatio="xMidYMid meet" data-ratio="' + M.round1(m.ratioPct) + '">');
+    out.push('<defs><clipPath id="gaugeClip"><rect x="' + x0 + '" y="' + barY + '" width="' + W + '" height="' + barH + '" rx="9"/></clipPath></defs>');
+    out.push('<text x="0" y="18" font-size="15.5" font-weight="800" fill="#33463d">' + esc(m.bracketLabel + ' · 법정 상한 ' + nf(m.cap) + '원 · 견적 ' + nf(m.quoteSupply) + '원 = ' + M.pct(m.ratio, 1)) + '</text>');
+    out.push('<g clip-path="url(#gaugeClip)">');
+    out.push('<rect x="' + df(sx(0)) + '" y="' + barY + '" width="' + df(sx(90) - sx(0)) + '" height="' + barH + '" fill="' + ZONE.good + '"/>');
+    out.push('<rect x="' + df(sx(90)) + '" y="' + barY + '" width="' + df(sx(100) - sx(90)) + '" height="' + barH + '" fill="' + ZONE.caution + '"/>');
+    out.push('<rect x="' + df(sx(100)) + '" y="' + barY + '" width="' + df(sx(150) - sx(100)) + '" height="' + barH + '" fill="' + ZONE.over + '"/>');
+    out.push('</g>');
+    out.push('<text x="' + df((sx(0) + sx(90)) / 2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' + ZONE_TXT.good + '">적정</text>');
+    out.push('<text x="' + df((sx(90) + sx(100)) / 2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="' + ZONE_TXT.caution + '">주의</text>');
+    out.push('<text x="' + df((sx(100) + sx(150)) / 2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' + ZONE_TXT.over + '">과다청구 의심</text>');
+    out.push('<line x1="' + df(sx(100)) + '" y1="' + (barY - 5) + '" x2="' + df(sx(100)) + '" y2="' + (barY + barH + 5) + '" stroke="#0b1f17" stroke-width="2" stroke-dasharray="5 3"/>');
+    var xm = sx(m.ratioPct);
+    var col = f.over ? '#a8231c' : (f.caution ? '#8a5a06' : '#0b6f4d');
+    out.push('<line x1="' + df(xm) + '" y1="' + (barY - 10) + '" x2="' + df(xm) + '" y2="' + (barY + barH) + '" stroke="' + col + '" stroke-width="3"/>');
+    out.push('<polygon points="' + df(xm - 9) + ',' + (barY - 17) + ' ' + df(xm + 9) + ',' + (barY - 17) + ' ' + df(xm) + ',' + (barY - 3) + '" fill="' + col + '"/>');
+    var label = '견적 ' + nf(m.quoteSupply) + '원 · ' + M.pct(m.ratio, 1) + (m.ratioPct > 150 ? ' (150% 초과)' : '');
+    var anchor = xm < 240 ? 'start' : (xm > 800 ? 'end' : 'middle');
+    var lx = xm < 240 ? Math.max(0, xm - 12) : (xm > 800 ? Math.min(1000, xm + 12) : xm);
+    out.push('<text x="' + df(lx) + '" y="' + (barY - 24) + '" text-anchor="' + anchor + '" font-size="14.5" font-weight="800" fill="' + col + '">' + esc(label) + '</text>');
+    [[0, '0%', 'start'], [90, '90%', 'middle'], [100, '100%', 'middle'], [150, '150%', 'end']].forEach(function (t) {
+      var tx = sx(t[0]);
+      out.push('<line x1="' + df(tx) + '" y1="' + (barY + barH) + '" x2="' + df(tx) + '" y2="' + (barY + barH + 6) + '" stroke="#6b8077" stroke-width="1.5"/>');
+      out.push('<text x="' + df(tx) + '" y="' + (barY + barH + 22) + '" text-anchor="' + t[2] + '" font-size="12.5" font-weight="700" fill="#6b8077">' + t[1] + '</text>');
+    });
+    out.push('<text x="0" y="170" font-size="12.5" font-weight="600" fill="#6b8077">점선 = 법정 상한 100% (' + esc(nf(m.cap) + '원 · 부가세 제외') + ') · 눈금 0~150% · 판정 기준 90% / 100%</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ── SVG 차트 2: 견적 구성 (상한 내 중개보수 · 상한 초과분 · 부가세) ── */
+  function segsOf(res) {
+    var m = res.metrics;
+    var recognized = Math.min(m.quoteSupply, m.cap);
+    var excess = Math.max(0, m.quoteSupply - m.cap);
+    var segs = [{ key: 'recognized', label: '상한 내 중개보수', val: recognized }];
+    if (excess > 0) segs.push({ key: 'excess', label: '상한 초과분', val: excess });
+    if (m.quoteVat > 0) segs.push({ key: 'vat', label: '부가세', val: m.quoteVat });
+    return segs;
+  }
+  function costChartSvg(res) {
+    var m = res.metrics, f = res.flags;
+    if (!f.hasQuote) {
+      return '<div class="slot-empty">견적 중개보수를 입력하면 견적 구성 막대가 그려집니다</div>';
+    }
+    var segs = segsOf(res);
+    var total = 0;
+    segs.forEach(function (s) { total += Math.max(0, s.val); });
+    if (total <= 0) total = 1;
+    var capGross = M.round(m.cap * (1 + m.vatRate)) * (m.vatRate > 0 ? 1 : 0);
+    var scaleMax = Math.max(total, m.cap, capGross, 1);
+    var scale = 1000 / scaleMax;
+    var barY = 38, barH = 46;
+    var out = [];
+    out.push('<svg class="chart-svg" id="costSvg" viewBox="0 0 1000 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="견적 구성 가로 막대" preserveAspectRatio="xMidYMid meet">');
+    var head = '견적 공급가액 ' + nf(m.quoteSupply) + '원' + (m.quoteVat > 0 ? ' + 부가세 ' + nf(m.quoteVat) + '원 = 총액 ' + nf(m.quoteGross) + '원' : ' (부가세 제외)') +
+      ' · 법정 상한 ' + nf(m.cap) + '원 대비 ' + M.pct(m.ratio, 1);
+    out.push('<text x="0" y="18" font-size="15.5" font-weight="800" fill="#33463d">' + esc(head) + '</text>');
+    var x = 0;
+    segs.forEach(function (s) {
+      if (s.val <= 0) return;
+      var w = s.val * scale;
+      out.push('<rect class="cost-seg" data-seg="' + s.key + '" x="' + x.toFixed(2) + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" fill="' + SEG_COL[s.key] + '" stroke="#ffffff" stroke-width="1.5"><title>' +
+        esc(s.label + ' ' + nf(s.val) + '원' + (m.quoteGross > 0 ? ' · 견적 총액의 ' + M.pct(s.val / m.quoteGross, 1) : '')) + '</title></rect>');
+      if (w >= 92) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 20) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff" pointer-events="none">' + esc(s.label) + '</text>');
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 38) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff" pointer-events="none">' + nf(s.val) + '원</text>');
+      } else if (w >= 44) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 29) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff" pointer-events="none">' + nf(s.val) + '</text>');
+      }
+      x += w;
+    });
+    var xCap = Math.min(1000, m.cap * scale);
+    out.push('<line x1="' + xCap.toFixed(2) + '" y1="32" x2="' + xCap.toFixed(2) + '" y2="' + (barY + barH + 6) + '" stroke="#0b1f17" stroke-width="1.8" stroke-dasharray="4 3"/>');
+    out.push('<text x="' + Math.max(90, xCap - 4).toFixed(2) + '" y="' + (barY + barH + 20) + '" text-anchor="end" font-size="12.5" font-weight="800" fill="#0b1f17">법정 상한 ' + nf(m.cap) + '원</text>');
+    if (m.vatRate > 0) {
+      var xCapG = Math.min(1000, capGross * scale);
+      out.push('<line x1="' + xCapG.toFixed(2) + '" y1="32" x2="' + xCapG.toFixed(2) + '" y2="' + (barY + barH + 6) + '" stroke="#6b8077" stroke-width="1.5" stroke-dasharray="2 3"/>');
+      out.push('<text x="' + Math.min(996, xCapG + 4).toFixed(2) + '" y="' + (barY + barH + 20) + '" text-anchor="start" font-size="12" font-weight="700" fill="#6b8077">상한+부가세 ' + nf(capGross) + '원</text>');
+    }
+    out.push('<text x="0" y="' + (barY + barH + 20) + '" font-size="13" font-weight="700" fill="#6b8077">0원</text>');
+    if (Math.max(xCap, capGross * scale) <= 880) out.push('<text x="1000" y="' + (barY + barH + 20) + '" text-anchor="end" font-size="13" font-weight="700" fill="#6b8077">' + nf(scaleMax) + '원</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function renderCharts(res) {
+    var m = res.metrics, f = res.flags;
+    $('#gaugeChart').innerHTML = gaugeChartSvg(res);
+    $('#costChart').innerHTML = costChartSvg(res);
+    if (f.hasDeal && f.hasQuote && m.cap > 0) {
+      var z = f.over ? 'over' : (f.caution ? 'caution' : 'good');
+      $$('#judgeScale span').forEach(function (s) {
+        var zone = s.getAttribute('data-zone');
+        s.className = zone === z ? ('on' + (z === 'caution' ? ' warn' : (z === 'over' ? ' bad' : ''))) : '';
+      });
+      $('#gaugeLegend').innerHTML =
+        '<span class="lg"><i style="background:#0b6f4d"></i>견적 <b>' + nf(m.quoteSupply) + '원 · ' + M.pct(m.ratio, 1) + '</b></span>' +
+        '<span class="lg"><i style="background:#0b1f17"></i>법정 상한 <b>' + nf(m.cap) + '원 = 100%</b></span>' +
+        '<span class="lg"><i style="background:' + ZONE.good + '"></i>적정 <b>90% 이하</b></span>' +
+        '<span class="lg"><i style="background:' + ZONE.caution + '"></i>주의(한도 근접) <b>90~100%</b></span>' +
+        '<span class="lg"><i style="background:' + ZONE.over + '"></i>과다청구 의심 <b>100% 초과</b></span>';
+    } else {
+      $$('#judgeScale span').forEach(function (s) { s.className = ''; });
+      $('#gaugeLegend').innerHTML = '';
+    }
+    var segs = segsOf(res);
+    $('#costLegend').innerHTML = segs.map(function (s) {
+      return '<span class="lg"><i style="background:' + SEG_COL[s.key] + '"></i>' + esc(s.label) + ' <b>' + nf(s.val) + '원' + (m.quoteGross > 0 ? ' · ' + M.pct(s.val / m.quoteGross, 1) : '') + '</b></span>';
+    }).join('') +
+      '<span class="lg"><i style="background:#0b1f17"></i>법정 상한 <b>' + nf(m.cap) + '원 (부가세 제외)</b></span>' +
+      (f.over ? ' <span class="lg"><b style="color:#a8231c">상한 초과 ' + nf(m.diff) + '원</b></span>' : '');
+    if (!f.hasQuote || !f.hasDeal) {
+      $('#chartNote').textContent = '거래금액과 견적 중개보수를 입력하면 법정 상한 대비 위치 게이지와 견적 구성 막대가 그려집니다';
+      return;
+    }
+    $('#chartNote').textContent = '위 게이지는 견적 공급가액 ' + nf(m.quoteSupply) + '원을 법정 상한 ' + nf(m.cap) + '원(100%)과 비교한 위치입니다(0~150% 눈금, 점선 = 100%). ' +
+      '아래 막대는 견적 공급가액을 상한 내 중개보수와 상한 초과분으로 나누고 부가세 ' + nf(m.quoteVat) + '원을 더한 구성이고, 굵은 점선은 법정 상한 ' + nf(m.cap) + '원(부가세 제외)' +
+      (m.vatRate > 0 ? ', 얇은 점선은 법정 상한에 부가세를 더한 ' + nf(M.round(m.cap * (1 + m.vatRate))) + '원' : '') + '입니다' +
+      (f.over ? ' — 견적 공급가액이 상한을 ' + nf(m.diff) + '원 넘어 초과분이 빨갛게 표시됩니다' : '') + '.';
+  }
+
+  /* ── 견적 대조표 ── */
+  function renderCmpTable(res) {
+    var m = res.metrics, f = res.flags;
+    function row(id, label, amount, note, cls) {
+      return '<tr class="res-row' + (cls ? ' ' + cls : '') + '" data-row="' + id + '">' +
+        '<td><b>' + esc(label) + '</b></td>' +
+        '<td id="t-' + id + '">' + amount + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(note) + '</span></td>' +
+        '</tr>';
+    }
+    var rows = '';
+    rows += row('deal', '거래금액', f.hasDeal ? (nf(m.dealAmount) + '원') : '—', f.hasDeal ? M.dealAmountExplain(m) : '물건 유형·거래 유형과 금액을 입력하세요');
+    rows += row('bracket', '적용 구간 · 상한요율', f.hasDeal ? (M.fmtDec(m.ratePct, 1) + '%') : '—', m.bracketLabel + ' · ' + (m.propertyId === 'house' ? '공인중개사법 시행규칙 별표 1' : (m.propertyId === 'officetel' ? '별표 2' : '제20조 제4항 제2호')));
+    rows += row('rateamt', '요율 금액 (거래금액 × 상한요율)', f.hasDeal ? (nf(m.rateAmount) + '원') : '—', f.hasDeal ? (nf(m.dealAmount) + '원 × ' + M.fmtDec(m.ratePct, 1) + '% (원 미만 내림)') : '—');
+    rows += row('limit', '한도액', m.capAmount != null ? (nf(m.capAmount) + '원') : '없음', m.capAmount != null ? (m.capBasis === 'limit' ? '한도액 적용 — 요율 금액보다 작음' : '요율 금액이 한도액 이하') : '한도액 없는 구간');
+    rows += row('cap', '법정 상한 (일방)', f.hasDeal ? (nf(m.cap) + '원') : '—', '요율 금액과 한도액 중 적은 금액', 'totalrow');
+    rows += row('both', '쌍방 합계 최대', f.hasDeal ? (nf(m.bothSidesCap) + '원') : '—', '일방 상한 × 2 · 부가세 포함 최대 ' + nf(m.bothSidesGrossCap) + '원 (중개보수는 쌍방으로부터 각각 받되 일방 한도 적용)');
+    rows += row('quote', '견적 중개보수 (공급가액)', f.hasQuote ? (nf(m.quoteSupply) + '원') : '—', m.quoteVatMode === 'included' ? ('입력 ' + nf(m.quote) + '원(부가세 포함) ÷ ' + M.fmtDec(1 + m.vatRate, 2) + ' = 공급가액') : '견적서의 부가세 별도 금액');
+    rows += row('vat', '부가세 (' + m.taxShort + ')', f.hasQuote ? (nf(m.quoteVat) + '원') : '—', m.vatNoteShort ? m.vatNoteShort : (m.taxId === 'general' ? '일반과세자 10% 별도' : (m.taxId === 'simple' ? '간이과세자 — 부가가치율 40% × 10% = 4% 상당' : '과세 유형 모름 — 부가세 제외로 판정')));
+    rows += row('gross', '부가세 포함 총액', f.hasQuote ? (nf(m.quoteGross) + '원') : '—', '공급가액 + 부가세 · 한도 판정은 공급가액 기준 (법제처 15-0523)', 'totalrow');
+    rows += row('extra', '실비 별도 청구', nf(m.extraFee) + '원', m.extraFee > 0 ? '영수증 첨부 시 인정 — 중개보수 한도와 별개 (시행규칙 제20조 제2항)' : '없음');
+    rows += row('ratio', '법정 상한 대비', f.hasDeal && f.hasQuote && m.cap > 0 ? M.pct(m.ratio, 1) : '—', '90% 이하 적정 · 90~100% 주의(한도 근접) · 100% 초과 과다청구 의심');
+    rows += row('diff', '차액 (공급가액)', f.hasDeal && f.hasQuote ? (M.signed(m.diff) + '원') : '—', '견적 공급가액 − 법정 상한 (+ 초과 / − 여유)');
+    rows += row('diffgross', '차액 (부가세 포함)', f.hasDeal && f.hasQuote ? (M.signed(m.diffGross) + '원') : '—', '쌍방 합계 시 ' + M.signed(m.bothSidesDiffGross) + '원 · 초과분은 사례·증여 명목으로도 받을 수 없음(제33조 제1항 제3호)', 'totalrow');
+    rows += row('asked', '견적 요율', f.hasDeal && f.hasQuote ? (M.fmtDec(m.askedRatePct, 3) + '%') : '—', '공급가액 ÷ 거래금액 · 상한요율 ' + M.fmtDec(m.ratePct, 1) + '%');
+    rows += row('bothquote', '쌍방 합계 견적 (부가세 포함)', f.hasQuote ? (nf(m.bothSidesQuoteGross) + '원') : '—', '견적 총액 × 2 · 쌍방 합계 상한(부가세 포함) ' + nf(m.bothSidesGrossCap) + '원');
+    $('#cmpBody').innerHTML = rows;
+    var note = '';
+    if (f.hasDeal && f.hasQuote) {
+      note = '거래금액 <b>' + nf(m.dealAmount) + '원</b> × 상한요율 <b>' + M.fmtDec(m.ratePct, 1) + '%</b> = ' + nf(m.rateAmount) + '원' +
+        (m.capBasis === 'limit' ? ' → 한도액 <b>' + nf(m.capAmount) + '원</b> 적용' : '') +
+        ' → 법정 상한 <b>' + nf(m.cap) + '원</b> · 견적 공급가액 <b>' + nf(m.quoteSupply) + '원</b> = 상한의 <b>' + M.pct(m.ratio, 1) + '</b> → <b>' + esc(res.verdict.label) + '</b>' +
+        ' · 차액 <b>' + M.signed(m.diff) + '원</b> (부가세 포함 ' + M.signed(m.diffGross) + '원) · 부가세 포함 총액 <b>' + nf(m.quoteGross) + '원</b>';
+    } else {
+      note = '거래금액과 견적 중개보수를 입력하면 법정 상한·차액·부가세 포함 총액을 계산합니다';
+    }
+    note += ' · 지급 시기: 다른 약정이 없으면 거래대금 지급이 완료된 날 (시행령 제27조의2) · 현금영수증 의무발행업종(10만원 이상)';
+    $('#cmpNote').innerHTML = note;
+  }
+
+  /* ── 부가세·손해배상 표 ── */
+  function renderOpsTable(res) {
+    var m = res.metrics, f = res.flags;
+    function row(id, label, amount, note, cls) {
+      return '<tr class="res-row' + (cls ? ' ' + cls : '') + '" data-row="' + id + '">' +
+        '<td><b>' + esc(label) + '</b></td>' +
+        '<td id="t-' + id + '">' + amount + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(note) + '</span></td>' +
+        '</tr>';
+    }
+    var rows = '';
+    rows += row('o-tax', '중개사 과세 유형', m.taxShort, m.taxNote);
+    rows += row('o-vatrate', '적용 부가세율', M.fmtDec(m.vatPct, 0) + '%', m.taxId === 'general' ? '일반과세자 — 공급가액의 10% 별도 (세금계산서)' : (m.taxId === 'simple' ? '간이과세자 — 공급대가 × 부가가치율 40% × 10% = 4% 상당' : '면세·모름 — 부가세 제외 금액으로 판정'));
+    rows += row('o-vat', '부가세', nf(m.quoteVat) + '원', f.hasQuote ? (m.quoteVatMode === 'included' ? '견적 총액에 포함된 부가세를 역산' : '견적 공급가액에 별도 가산') : '견적을 입력하세요');
+    rows += row('o-gross', '부가세 포함 총액', nf(m.quoteGross) + '원', f.hasQuote ? ('공급가액 ' + nf(m.quoteSupply) + '원 + 부가세 ' + nf(m.quoteVat) + '원') : '—', 'totalrow');
+    rows += row('o-mincov', '법정 최소 보장금액', nf(m.minCoverage) + '원', '공인중개사법 시행령 제24조 — ' + (m.brokerForm === 'corp' ? '법인 4억원 이상 (분사무소마다 2억원 추가)' : '법인 아닌 개업공인중개사 2억원 이상'));
+    rows += row('o-cov', '보장금액 (보증보험·공제·공탁)', nf(m.coverage) + '원', (m.coverageOK ? '법정 최소 충족' : '법정 최소 미달 — ' + nf(m.minCoverage - m.coverage) + '원 부족') + ' · 중개 완성 시 보장금액·보증기관·보장기간 설명·증서 교부 의무(제30조 제5항)');
+    rows += row('o-covdiff', '보장금액 과부족', M.signed(m.coverage - m.minCoverage) + '원', '보장금액 − 법정 최소 (+ 초과 / − 부족)');
+    rows += row('o-damage', '실제 손해액', nf(m.damage) + '원', m.damage > 0 ? '중개사 고의·과실로 입은 재산상 손해 (법 제30조 제1항)' : '손해가 없으면 0원');
+    rows += row('o-damageratio', '보장 비율', m.coverage > 0 ? M.pct(m.damageRatio, 1) : '—', '손해액 ÷ 보장금액');
+    rows += row('o-shortfall', '보장 초과 부족분', nf(m.shortfall) + '원', m.damageOver ? '보장금액을 넘는 부분은 중개사 별도 재산에 손해배상 청구' : '보장 범위 내', m.damageOver ? 'totalrow' : '');
+    rows += row('o-fault', '중개사 고의·과실 무효·취소·해제', m.brokerFault ? '예' : '아니오', m.brokerFault ? '중개보수 지급 대상 아님 (법 제32조 제1항 단서) · 손해가 있으면 제30조 손해배상 청구' : '단순 변심·당사자 사정에 따른 해제와 구분');
+    $('#opsBody').innerHTML = rows;
+    var note = '과세 유형 <b>' + esc(m.taxShort) + '</b> → 부가세 <b>' + nf(m.quoteVat) + '원</b> · 부가세 포함 총액 <b>' + nf(m.quoteGross) + '원</b> · 손해배상 보장금액 <b>' + nf(m.coverage) + '원</b> (' + m.brokerFormShort + ' 법정 최소 ' + nf(m.minCoverage) + '원 · ' + (m.coverageOK ? '충족' : '부족') + ')' +
+      (m.damage > 0 ? ' · 손해액 <b>' + nf(m.damage) + '원</b> (' + (m.damageOver ? '보장 초과 — 부족분 ' + nf(m.shortfall) + '원' : '보장 범위 내 ' + M.pct(m.damageRatio, 1)) + ')' : '');
+    $('#opsNote').innerHTML = note;
+  }
+
+  /* ── 요율 기준표 ── */
+  function renderRefTable(res) {
+    var cur = res.metrics.bracketId;
+    $('#refBody').innerHTML = M.RATE_ROWS.map(function (r) {
+      var propShort = r.property === 'house' ? '주택' : (r.property === 'officetel' ? '주거용 오피스텔' : '주택 외');
+      return '<tr class="optrow' + (r.id === cur ? ' activeopt' : '') + '" data-row="' + r.id + '">' +
+        '<td><b>' + esc(propShort + ' · ' + r.deal) + '</b>' + (r.id === cur ? ' <span class="chip warn">현재</span>' : '') + '</td>' +
+        '<td>' + esc(r.amount) + '</td>' +
+        '<td><b>' + esc(r.rate) + '</b></td>' +
+        '<td>' + esc(r.cap) + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(r.note) + '</span></td>' +
+        '</tr>';
+    }).join('');
+    $('#refNote').innerHTML = '출처: 「공인중개사법 시행규칙」 제20조 제1항·별표 1(주택, 2021.10.19 신설)·별표 2(주거용 오피스텔)·제20조 제4항 제2호(주택 외 0.9% 이내 협의) · 2026.8.28. 시행본 기준 · 월세 거래금액 = 보증금 + 월차임 × 100 (합계 5천만 원 미만이면 × 70) · 상한은 중개의뢰인 쌍방으로부터 각각 받되 그 일방 한도 · 실제 보수는 상한 이내 협의 · 시·도 조례도 같은 상한을 준용합니다';
+  }
+
+  /* ── 진단 ── */
+  function renderFindings(res) {
+    var rank = { bad: 0, urgent: 0, warn: 1, info: 2, ok: 3 };
+    var list = res.findings.map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) {
+      return (rank[a.f.level] - rank[b.f.level]) || (a.i - b.i);
+    }).map(function (x) { return x.f; });
+    var hiddenN = 0;
+    $('#finds').innerHTML = list.map(function (f, i) {
+      var hide = i >= 6;
+      if (hide) hiddenN++;
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amountText ? '<span class="amt">' + esc(f.amountText) + '</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 상위 6건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 매물이 없습니다 — "현재 매물 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · ' + esc(s.propertyShort || '') + ' · ' + esc(s.dealShort || '') + ' · 상한 ' + esc(s.cap) + '원 · 견적 ' + esc(s.quote) + '원 · ' + esc(s.verdict || '') + ' · 상한의 ' + esc(s.ratio || '') + '</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var now = new Date();
+    var label = (inp.name || '').trim() || '이름 없는 매물';
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      propertyShort: res.metrics.propertyShort, dealShort: res.metrics.dealShort,
+      cap: M.fmt(res.metrics.cap), quote: M.fmt(res.metrics.quoteSupply),
+      verdict: res.verdict.label, ratio: res.metrics.cap > 0 ? M.pct(res.metrics.ratio, 1) : '—', input: inp
+    });
+    if (S.slots.length > M.MAX_SLOTS) S.slots = S.slots.slice(0, M.MAX_SLOTS);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 매물을 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'fair');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 매물</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 매물을 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 매물을 삭제했습니다');
+    }
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.res), '검증 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('brokerfee-guard_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  $('#in-dealType').addEventListener('change', function () {
+    syncDealRows();
+    render();
+  });
+  $('#in-brokerForm').addEventListener('change', function () {
+    var prev = S.lastForm || 'person';
+    var next = $('#in-brokerForm').value;
+    var prevDef = prev === 'corp' ? M.DEFAULT_COVERAGE_CORP : M.DEFAULT_COVERAGE_PERSON;
+    var nextDef = next === 'corp' ? M.DEFAULT_COVERAGE_CORP : M.DEFAULT_COVERAGE_PERSON;
+    if (M.num($('#in-coverage').value) === prevDef) $('#in-coverage').value = nextDef;
+    S.lastForm = next;
+    render();
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.type === 'file' || e.target.type === 'checkbox')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  fillPresets();
+  loadSlots();
+  renderSlots();
+  applyPreset('fair');
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
