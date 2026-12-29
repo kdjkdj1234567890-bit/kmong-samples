@@ -5,7 +5,7 @@
 - 샘플 허브: https://kdjkdj1234567890-bit.github.io/kmong-samples/
 - 제작 문의: https://kmong.com/gig/893254
 
-## 업무 웹앱 41종
+## 업무 웹앱 43종
 
 | # | 도구 | 데모 |
 |---|---|---|
@@ -50,6 +50,8 @@
 | 39 | RentalExit Guard · 정수기·비데·공기청정기·매트리스 렌탈 중도해지 위약금·철거비·손익분기 계산기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/rentalexit-guard/) |
 | 40 | AgriMargin Calc · 농수산물 위탁판매 마진·수수료·무사업자 한도 계산기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/agri-margin-calc/) |
 | 41 | PestQuote Guard · 방역·소독 용역 견적 검증기 (2026 원가계산표·법정 의무소독·회당 원가·마진) | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/pestquote-guard/) |
+| 42 | BrokerFee Guard · 부동산 중개보수 법정 상한·환산보증금·부가세·손해배상 검증기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/brokerfee-guard/) |
+| 43 | CarReg Guard · 자동차 취득세·공채 매입/할인·이전·말소 실비용 검증기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/carreg-guard/) |
 
 매물 안내 페이지 1건(sema-traum-84b)은 서비스 데모와 별개입니다
 

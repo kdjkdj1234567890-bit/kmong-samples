@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarReg Guard — 자동차 취득세·공채 매입/할인·이전·말소 실비용 검증기</title>
+<meta name="description" content="자동차 등록 실비용 검증기 — 신차 신규등록·중고차 이전등록·말소(폐차) 참고. 차종(비영업용 승용 7%·경차 4%·승합/화물 5%·영업용 4%)과 연료(전기 140만 원·수소 140만 원·경차 75만 원 감면)에 따라 취득세를 계산하고, 출고가는 부가세를 뺀 공급가액(÷1.1)을 과세표준으로 씁니다. 서울 도시철도공채와 경기·인천·부산·대구·광주·대전·울산·기타 지역개발채권의 배기량별 매입률로 채권 매입액과 즉시 매도 할인 부담(할인율 조정 가능)을 계산합니다. 수입인지 3,000원·증지대·번호판대·상사 매도비·성능보험료·등록대행료를 더한 표준 실비용과 딜러·대행사 제시 총액을 대조해 100% 이하 적정·100~110% 주의·110% 초과 과다청구 의심으로 판정합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta property="og:title" content="CarReg Guard — 자동차 취득세·공채 매입/할인·이전·말소 실비용 검증기">
+<meta property="og:description" content="취득세(승용 7%·경차 4%·전기·수소 140만 원 감면)·공채 매입액과 즉시 매도 할인·번호판대·인지·증지·상사 매도비·대행료를 표준 실비용으로 계산해 제시 총액을 적정·주의·과다청구 의심으로 판정하는 정적 웹앱">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kdjkdj1234567890-bit.github.io/kmong-samples/carreg-guard/">
+<link rel="canonical" href="https://kdjkdj1234567890-bit.github.io/kmong-samples/carreg-guard/">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#101a16; --ink2:#33463d; --mut:#6b8077; --line:#dce5e0; --line2:#edf2ef;
+  --paper:#f2f5f3; --white:#fff;
+  --navy:#0b1f17; --navy2:#123024;
+  --accent:#157a52; --accent2:#0b5439; --accent-soft:#e8f6ef; --accent-bright:#9fe8c4;
+  --brass:#a67c28; --brass-soft:#fbf4e3;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(11,31,23,.08); --shadow-sm:0 2px 10px rgba(11,31,23,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2d6cc;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#2fa473,#0b5439);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(21,122,82,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8aa79a;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#c4f0dc;background:rgba(21,122,82,.28);border:1px solid rgba(47,164,115,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#9fe8c4;box-shadow:0 0 0 3px rgba(159,232,196,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#0b1f17;background:#8fd0b1;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#0f2a1f 60%,#16382a 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(21,122,82,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#c4f0dc;border:1px solid rgba(196,240,220,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(159,232,196,.16)}
+.hero p{margin:0;color:#a9c0b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-side span{font-size:11.5px;color:#86a193;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#c4f0dc;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b3dcc9;background:#f2fbf6}
+.pill.on{background:var(--accent-soft);border-color:#9ad2b7;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f5ef;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+.option-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.option-tabs .pill{flex:0 1 auto}
+.option-tabs .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.option-tabs .pill.on span{color:#c4f0dc}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+.row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2,.row2+.row1,.row3+.row1,.checks+.row2,.row2+.checks,.derived+.row2,.checks+.checks,.row3+.derived,.row2+.derived,.row1+.row3,.row1+.derived,.row1+.row1{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input:disabled{background:#f1f3f5;color:var(--mut)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8e3cf;outline-offset:1px;border-color:#45a47e}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%237d7263' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#eef9f3;border:1px solid #c9e7d8;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.derived.blue{background:#f3f7fc;border-color:#dce8f5}
+.derived.blue b{color:#123a6a}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f2fbf6;border-color:#b3dcc9}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict.none .vbadge{background:linear-gradient(150deg,#8c8578,#575046)}
+.verdict.none b{color:var(--ink2)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:12px;flex:none;text-align:right}
+.vstat div b{font-size:14px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+.vreasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.reason{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:#fbfdfc;color:var(--ink2)}
+.reason.ok{background:var(--ok-soft);border-color:#cbe9dd;color:var(--ok)}
+.reason.warn{background:var(--warn-soft);border-color:#f0dfbd;color:var(--warn)}
+.reason.bad{background:var(--bad-soft);border-color:#f0cfcb;color:var(--bad)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#eaf8f1,#d6f0e2);border-color:#bfe3d1}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfdfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* charts */
+.charts-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.chart-box{border:1px solid var(--line2);border-radius:12px;background:#f9fbfa;padding:10px;min-width:0}
+.chart-title{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--ink2)}
+.chart-svg{display:block;width:100%;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 0;font-size:10.5px;color:var(--mut)}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chart-legend .lg i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.chart-legend .lg b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.chart-note{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.5}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfdfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:92px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f3f8f6;font-weight:800;border-top:1px solid var(--line)}
+tr.activeopt td{background:#eaf8f1!important;font-weight:700;border-top:1px solid #ecd6b1;border-bottom:1px solid #ecd6b1}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.res-table{min-width:560px}
+.ch-table{min-width:600px}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li.info .dot{background:#5d7da3}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;line-height:1.45}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.ok .amt{color:var(--ok)}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.bad .amt{color:var(--bad)}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+.finds li.warn .amt{color:var(--warn)}
+
+/* slots */
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0b1f17;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0b1f17;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(11,31,23,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#86a193;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2d6cc;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#8fd0b1;color:#0b1f17}
+.cta-bar a.main:hover{background:#a3dcc0}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.9}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.slot-list,.print-hide-print,.vreasons,.chart-legend,.chart-note,.option-tabs{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #0b1f17}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .basis-cell{padding:2px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .charts-grid{grid-template-columns:1.05fr 1fr;gap:4px}
+  .chart-box{padding:3px;border-radius:5px;background:#fff}
+  .chart-title{font-size:7.6px;margin-bottom:1px}
+  .chart-svg{max-height:34mm}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.4px}
+  th,td{padding:0.8px 3px}
+  th{font-size:6.9px}
+  td .note{display:none}
+  .res-table,.ch-table{min-width:0}
+  .checkline{font-size:7.8px;margin-top:2px}
+  .chip{font-size:7.2px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px;line-height:1.25}
+  .finds li .amt{font-size:7.8px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#6b8077}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+  .charts-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand{min-height:44px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px;font-size:16px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .res-table{min-width:600px}
+  .ch-table{min-width:820px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+  .slot-btn{min-height:44px}
+}
+
+/* ── PestQuote Guard 추가분 ── */
+[hidden]{display:none!important}
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.derived.green{background:#eef8f3;border-color:#cbe9db}
+.derived.green b{color:var(--ok)}
+.derived.red{background:#fdf1f0;border-color:#f0cfcb}
+.derived.red b{color:var(--bad)}
+.limits{display:grid;gap:11px}
+.lbar .lhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.lbar .lhead b{font-variant-numeric:tabular-nums;font-size:12.5px}
+.lbar .lhead span{color:var(--mut);font-weight:600}
+.lbar .track{height:12px;border-radius:999px;background:#eef1f4;overflow:hidden;margin-top:5px}
+.lbar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#12a06f,#0b6f4d);transition:width .25s ease}
+.lbar.near .fill{background:linear-gradient(90deg,#e0ad3a,#b07a0b)}
+.lbar.over .fill{background:linear-gradient(90deg,#cf463b,#8c1a14)}
+.lbar .lsub{font-size:10.8px;color:var(--mut);margin-top:4px;line-height:1.45}
+.limit-box{margin-top:11px;padding:10px 12px;border-radius:10px;border:1px solid #cbe9db;background:#f2faf6;font-size:12px;color:var(--ink2);line-height:1.55}
+.limit-box.near{border-color:#f0dfbd;background:#fffbf1}
+.limit-box.over{border-color:#f0cfcb;background:#fff7f6;color:var(--bad)}
+.limit-box b{font-size:13px}
+.limit-box span{display:block;color:var(--mut);margin-top:2px;font-size:11.2px}
+.limit-box.near span{color:var(--warn)}
+.limit-box.over span{color:var(--bad)}
+.taxchip{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;vertical-align:middle}
+.taxchip.exempt{background:var(--ok-soft);color:var(--ok)}
+.taxchip.taxable{background:var(--bad-soft);color:var(--bad)}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.row4 .field>span{font-size:10px}
+.ch-table th:first-child,.ch-table td:first-child{min-width:158px}
+.ch-table td:last-child,.ch-table th:last-child{text-align:left;white-space:normal;min-width:150px}
+@media(max-width:560px){.ch-table th:first-child,.ch-table td:first-child{min-width:136px}.ch-table td:last-child,.ch-table th:last-child{min-width:140px}}
+@media print{
+  .limits{gap:3px}
+  .lbar .lhead{font-size:7.4px}
+  .lbar .lhead b{font-size:7.4px}
+  .lbar .track{height:5px;margin-top:1.5px}
+  .lbar .lsub{display:none}
+  .limit-box{margin-top:3px;padding:2px 7px;font-size:7.6px;line-height:1.35}
+  .limit-box b{font-size:8.2px}
+  .limit-box span{display:none}
+  .ch-table th:last-child,.ch-table td:last-child{display:none}
+  .ch-table th:first-child,.ch-table td:first-child{min-width:0}
+  .chart-title{font-size:7.2px}
+  .panel-body{padding:1px 8px 2px}
+  .kpi em{display:none}
+  .basis-grid{gap:1.5px}
+  .foot-note{display:none}
+  .calc-rule{display:none}
+}
+
+
+/* ── PestQuote Guard 신규 ── */
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.judge-scale{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.judge-scale span{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);background:#fbfdfc}
+.judge-scale span.on{border-color:#9ad2b7;background:#e8f6ef;color:#0b5439}
+.judge-scale span.on.bad{border-color:#f0cfcb;background:#fdebea;color:#a8231c}
+.judge-scale span.on.warn{border-color:#f0dfbd;background:#fff4de;color:#8a5a06}
+.judge-scale span.on.info{border-color:#c9dbef;background:#eef4fb;color:#1d3f66}
+
+/* 인쇄: 메모 열 숨김에 맞춰 3번째 열 제거 */
+@media print{
+  .res-table th:nth-child(3), .res-table td:nth-child(3){display:none}
+  .res-table{min-width:0}
+  .charts-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ── BrokerFee Guard 추가분 ── */
+.judge-scale span.on{font-weight:800}
+@media print{.calc-rule{display:none}}
+/* ── CarReg Guard 추가분 ── */
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.derived.green{background:#eef8f3;border-color:#cbe9db}
+.derived.green b{color:var(--ok)}
+.ch-table th:first-child,.ch-table td:first-child{min-width:170px}
+.ch-table td{white-space:normal;text-align:left;vertical-align:top;line-height:1.45}
+.ch-table th:nth-child(2),.ch-table td:nth-child(2),.ch-table th:nth-child(3),.ch-table td:nth-child(3){white-space:nowrap;text-align:right}
+@media(max-width:560px){.ch-table th:first-child,.ch-table td:first-child{min-width:150px}}
+@media print{.ch-table td{white-space:normal}.ch-table th:last-child,.ch-table td:last-child{display:none}.ch-table th:nth-child(3),.ch-table td:nth-child(3){display:table-cell}}
+
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CarReg Guard — 자동차 취득세·공채 매입/할인·이전·말소 실비용 검증기","url":"https://kdjkdj1234567890-bit.github.io/kmong-samples/carreg-guard/","description":"자동차 등록 실비용 검증기 — 신차 신규등록·중고차 이전등록·말소(폐차) 참고. 차종별 취득세율(비영업용 승용 7%·경차 4%·승합/화물 5%·영업용 4%)과 감면(경차 75만 원·전기 140만 원·수소 140만 원), 부가세 제외 과세표준(출고가 ÷ 1.1)을 계산하고, 서울 도시철도공채·지역별 지역개발채권 매입률로 채권 매입액과 즉시 매도 할인 부담을 산정합니다. 수입인지·증지대·번호판대·등록면허세·상사 매도비·성능보험료·등록대행료를 더한 표준 실비용과 제시 총액을 대조해 적정·주의·과다청구 의심으로 판정합니다","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 15l1.6-5.2A2 2 0 017.5 8.4h9a2 2 0 011.9 1.4L20 15"/><path d="M3 15h18v3.2h-2.2v-1.4H5.2v1.4H3z"/><circle cx="7.4" cy="16.6" r="1.1"/><circle cx="16.6" cy="16.6" r="1.1"/></svg></span>
+      <span><b>CarReg Guard</b><span class="brandsub">자동차 취득세·공채 매입/할인·이전·말소 실비용 검증기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">CARREG GUARD · 자동차 취득세·공채 할인·등록 실비용 검증 · 2026 기준 · 3초 판정</span>
+      <h1>자동차 등록·이전 비용, <em>법정 실비용</em>으로 3초 검증</h1>
+      <p>거래 유형(신차 신규등록 · 중고차 이전등록 · 말소·폐차 참고)과 차종·연료, 가격·배기량, 지역을 넣으면 지방세법 제12조 세율과 지방세특례제한법 감면(경차 75만 원 · 전기차 140만 원 · 수소차 140만 원 · 하이브리드 감면 없음)으로 취득세를 계산합니다. 신차는 출고가 ÷ 1.1(부가세 제외 공급가액)을 과세표준으로 쓰고, 중고차는 실거래가와 시가표준액 중 큰 금액을 과세표준으로 합니다. 서울 도시철도공채와 경기·인천·부산·대구·광주·대전·울산·기타 지역개발채권의 배기량별 매입률로 채권 매입액과 즉시 매도 할인 부담(할인율 조정 가능)을 계산하고, 수입인지 3,000원 · 증지대 · 번호판대 · 등록면허세 · 상사 매도비 · 성능보험료 · 등록대행료를 더한 표준 실비용과 제시 총 부대비용을 대조해 100% 이하 적정 · 100~110% 주의 · 110% 초과 과다청구 의심으로 판정합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-verdict">—</b><span>견적 판정</span></div>
+      <div><b id="h-ratio">—</b><span>표준 대비</span></div>
+      <div><b id="h-diff">—</b><span>초과 · 여유 차액</span></div>
+      <div><b id="h-standard">—</b><span>표준 실비용</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>프리셋 · 거래 유형 · 차량 제원</h2>
+          <span class="hint">거래 유형과 차종·연료를<br>먼저 고릅니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋 3종 — 중고 준중형 승용 2,000만(적정) · 신차 전기차 4,500만(주의) · 중고 대형 승용 3,500만(과다청구 의심)을 고르면 값이 한 번에 채워집니다</p>
+          <div class="row1">
+            <label class="field"><span>차량명</span><input type="text" id="in-name" maxlength="60" value="중고 준중형 승용 2,000만 (적정)" placeholder="예: 중고 준중형 승용 2,000만" aria-label="차량명"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>거래 유형</span><select id="in-dealType" aria-label="거래 유형"></select></label>
+            <label class="field"><span>차종</span><select id="in-vehicleType" aria-label="차종"></select></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>연료</span><select id="in-fuel" aria-label="연료"></select></label>
+            <label class="field"><span>등록 지역 (공채)</span><select id="in-region" aria-label="등록 지역"></select></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field" id="ccWrap"><span>배기량 (cc · 1,600·2,000 경계)</span><input type="number" id="in-cc" min="0" step="1" inputmode="numeric" value="1998" aria-label="배기량"></label>
+            <label class="field" id="evSizeWrap" hidden><span>전기·수소 차체 등급 (서울)</span><select id="in-evSize" aria-label="전기·수소 차체 등급"></select></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span id="lbl-price">차량 가격 (원 · 부가세 포함 출고가)</span><input type="number" id="in-price" min="0" step="100000" inputmode="numeric" value="20000000" aria-label="차량 가격"></label>
+            <label class="field" id="priceModeWrap" hidden><span>가격 기준</span><select id="in-priceMode" aria-label="가격 기준">
+              <option value="included">부가세 포함 출고가</option>
+              <option value="excluded">공급가액(부가세 제외)</option>
+            </select></label>
+          </div>
+          <div class="row2" style="margin-top:9px" id="rowStdWrap" hidden>
+            <label class="field" style="grid-column:1/-1"><span>시가표준액 (원, 선택 — 실거래가보다 크면 그 금액으로 과세)</span><input type="number" id="in-stdValue" min="0" step="100000" inputmode="numeric" value="0" aria-label="시가표준액"></label>
+          </div>
+          <div class="derived">
+            <span id="taxableDerived">과세표준 20,000,000원 = 실거래가 20,000,000원</span>
+            <span>과세표준 <b id="taxableQuick">20,000,000원</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="taxDerived">취득세 1,400,000원 = 20,000,000원 × 7% − 감면 0원</span>
+            <span>취득세 <b id="taxQuick">1,400,000원</b></span>
+          </div>
+          <p class="sub"><b>취득세</b>는 「지방세법」 제12조 제1항 제2호 — 비영업용 승용 7% · 경자동차 4% · 비영업용 승합·화물·특수 5% · 영업용 4%. <b>신차</b>는 출고가에서 부가세를 뺀 공급가액(÷1.1, 개별소비세·교육세 포함)이, <b>중고차</b>는 실거래가와 시가표준액 중 큰 금액이 과세표준입니다. <b>경차</b>는 취득세 75만 원 공제(2027.12.31까지), <b>전기차</b>는 140만 원 공제(2026.12.31 취득분까지), <b>수소차</b>는 140만 원 공제(2027.12.31까지)이고 <b>하이브리드</b>는 2025년부터 취득세 감면이 없습니다. 2011년부터 등록세가 취득세로 통합되어 자동차 취득에 별도 등록면허세는 없습니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>공채(채권) 매입 · 즉시 매도 할인</h2>
+          <span class="hint">지역·배기량별 매입률과<br>당일 할인율</span>
+        </div>
+        <div class="panel-body">
+          <div class="derived">
+            <span id="bondDerived">공채 매입액 800,000원</span>
+            <span>채권 매입액 <b id="bondQuick">800,000원</b></span>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>즉시 매도 할인율 (%, 당일 시세로 조정)</span><input type="number" id="in-discountPct" min="0" max="100" step="0.1" inputmode="decimal" value="10" aria-label="공채 즉시 매도 할인율"></label>
+            <label class="field"><span>공채 처리</span><select id="in-bondMode" aria-label="공채 처리">
+              <option value="sell">즉시 매도 (할인 부담)</option>
+              <option value="hold">만기 보유 (할인 없음 · 원금 묶임)</option>
+            </select></label>
+          </div>
+          <div class="row1" style="margin-top:9px">
+            <label class="field"><span>채권 매입액 직접 입력 (원, 선택 — 비우면 지역·배기량 자동 · 승합·화물·영업용은 직접 입력)</span><input type="number" id="in-bondFaceOverride" min="0" step="1000" inputmode="numeric" value="" placeholder="비우면 자동 계산" aria-label="채권 매입액 직접 입력"></label>
+          </div>
+          <div class="derived green">
+            <span id="bondCostDerived">공채 할인 부담 80,000원 = 800,000원 × 10.0%</span>
+            <span>할인 부담 <b id="bondCostQuick">80,000원</b></span>
+          </div>
+          <p class="sub"><b>공채</b>는 도시철도법 시행령 별표 2와 시·도 조례가 정한 매입률(취득세 과세표준 기준, 5,000원 단위 절사)로 삽니다. 서울은 신규 1,600~2,000cc 미만 12%·2,000cc 이상 20%(1,000~1,600cc 미만은 2028.12.31까지 면제, 이전 6%), 경기·울산은 8%·12%, 인천·부산·대구는 한시 면제와 부분 매입입니다. 경형자동차는 매입 대상이 아니고, 전기·수소차는 서울에서 규격별 9·12·20%(다목적 5%)에서 250만 원 감면(2026.12.31까지), 하이브리드는 140만 원 감면입니다. <b>즉시 매도 할인율은 법정 고시가 아니라 채권 시세에 따라 매일 달라지므로</b> 기본값 10%를 등록 당일 은행 창구 값으로 바꿔 넣으세요. <b>만기 보유</b>를 고르면 할인 부담 없이 매입액만 표시합니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>등록 실비 · 매매대행 · 제시 견적</h2>
+          <span class="hint">번호판대·인지·증지와<br>딜러 제시 총액</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>번호판대 (신차 · 번호 변경 시)</span><select id="in-plateType" aria-label="번호판대"></select></label>
+            <label class="field"><span>증지대 (원 · 신규 2,000 / 이전 1,000)</span><input type="number" id="in-stampFee" min="0" step="100" inputmode="numeric" value="1000" aria-label="증지대"></label>
+          </div>
+          <div class="row3" style="margin-top:9px">
+            <label class="field"><span>상사 매도비 (원)</span><input type="number" id="in-dealerFee" min="0" step="10000" inputmode="numeric" value="300000" aria-label="상사 매도비"></label>
+            <label class="field"><span>성능보험료 (원)</span><input type="number" id="in-warrantyFee" min="0" step="10000" inputmode="numeric" value="100000" aria-label="성능·상태점검 책임보험료"></label>
+            <label class="field"><span>등록대행료 (원)</span><input type="number" id="in-agencyFee" min="0" step="10000" inputmode="numeric" value="100000" aria-label="등록대행료"></label>
+          </div>
+          <div class="row1" style="margin-top:9px">
+            <label class="field"><span>딜러·대행사 제시 총 부대비용 (원 · 비교할 견적 총액)</span><input type="number" id="in-quoteTotal" min="0" step="10000" inputmode="numeric" value="1950000" aria-label="제시 총 부대비용"></label>
+          </div>
+          <div class="derived">
+            <span id="standardDerived">표준 실비용 1,984,000원</span>
+            <span>표준 실비용 <b id="standardQuick">1,984,000원</b></span>
+          </div>
+          <p class="sub"><b>등록 실비</b> — 수입인지 3,000원(고정), 증지대 신규 2,000원·이전 1,000원(타 시·도 +500원), 번호판대금 일반 7,500원·대형 9,000원·필름 21,000원·전기 21,700원(지자체·제작소마다 다름). 중고차 이전등록은 번호를 바꿀 때만 번호판대 + 등록면허세 15,000원이 붙습니다. <b>상사 매도비</b>는 업계 평균 약 30만 원(상사마다 다름), <b>성능·상태점검 책임보험료</b>는 매매업자 의무, <b>등록대행료</b>는 직접 등록 시 0원입니다. <b>판정</b>은 제시 총액 ÷ 표준 실비용 — 100% 이하 적정 · 100~110% 주의 · 110% 초과 과다청구 의심</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">입력 대기</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-ratio">0</b><span>표준 대비</span></div>
+          <div><b id="v-diff">0</b><span>초과·여유</span></div>
+          <div><b id="v-quote">0</b><span>제시 총액</span></div>
+        </div>
+      </div>
+      <div class="vreasons" id="vReasons"></div>
+
+      <div class="print-head">
+        <h1>자동차 등록 실비용 검증 리포트 — <span id="p-title">—</span></h1>
+        <p>판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi hl" id="kpi-standard"><span>표준 실비용</span><b><span id="k-standard">0</span><i>원</i></b><em id="k-standard-s">—</em></div>
+        <div class="kpi" id="kpi-tax"><span>취득세</span><b><span id="k-tax">0</span><i>원</i></b><em id="k-tax-s">—</em></div>
+        <div class="kpi" id="kpi-bond"><span>공채 할인 부담</span><b><span id="k-bond">0</span><i>원</i></b><em id="k-bond-s">—</em></div>
+        <div class="kpi" id="kpi-legal"><span>등록 실비</span><b><span id="k-legal">0</span><i>원</i></b><em id="k-legal-s">—</em></div>
+        <div class="kpi" id="kpi-service"><span>매매·대행 비용</span><b><span id="k-service">0</span><i>원</i></b><em id="k-service-s">—</em></div>
+        <div class="kpi" id="kpi-quote"><span>제시 총 부대비용</span><b><span id="k-quote">0</span><i>원</i></b><em id="k-quote-s">—</em></div>
+        <div class="kpi" id="kpi-ratio"><span>표준 대비</span><b><span id="k-ratio">0</span><i>%</i></b><em id="k-ratio-s">—</em></div>
+        <div class="kpi" id="kpi-diff"><span>초과 · 여유 차액</span><b><span id="k-diff">0</span><i>원</i></b><em id="k-diff-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>판정 요약</h2>
+          <span class="hint">거래·과세표준·취득세·공채<br>표준 실비용·판정을 한눈에</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>거래 유형 · 차종 · 연료</span><b id="b-deal">—</b></div>
+            <div class="basis-cell"><span>과세표준</span><b id="b-taxable">—</b></div>
+            <div class="basis-cell"><span>취득세</span><b id="b-tax">—</b></div>
+            <div class="basis-cell"><span>공채 할인 부담</span><b id="b-bond">—</b></div>
+            <div class="basis-cell"><span>표준 실비용</span><b id="b-standard">—</b></div>
+            <div class="basis-cell"><span>판정</span><b id="b-verdict">—</b></div>
+          </div>
+          <p class="basis-reason" id="b-note">—</p>
+          <p class="basis-rule" id="b-rule">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="chartPanel">
+        <div class="panel-head">
+          <h2>표준 실비용 대비 위치 · 항목별 구성 차트 (SVG)</h2>
+          <span class="hint">위: 제시 총액이 표준 실비용의 어디인지<br>아래: 표준 실비용 항목 + 초과분 구성</span>
+        </div>
+        <div class="panel-body">
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">표준 실비용 대비 제시 총액 위치 — 100% 이하 적정 · 100~110% 주의 · 110% 초과 과다청구 의심</h3>
+              <div class="judge-scale" id="judgeScale">
+                <span data-zone="good">100% 이하 · 적정</span>
+                <span data-zone="caution">100~110% · 주의</span>
+                <span data-zone="over">110% 초과 · 과다청구 의심</span>
+              </div>
+              <div id="gaugeChart"></div>
+              <div class="chart-legend" id="gaugeLegend"></div>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">항목별 구성 vs 표준 실비용 — 취득세 · 공채 할인 · 등록 실비 · 매매·대행 + 초과분 (점선 = 표준 실비용)</h3>
+              <div id="costChart"></div>
+              <div class="chart-legend" id="costLegend"></div>
+            </div>
+          </div>
+          <p class="chart-note" id="chartNote">위 게이지는 제시 총액 ÷ 표준 실비용(100%)을 0~150% 눈금에 표시합니다. 아래 막대는 제시 총액을 취득세·공채 할인·등록 실비·매매·대행 비용과 표준 초과분으로 나눈 구성이고, 점선은 표준 실비용입니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>견적 대조표 (항목별 상세 비교)</h2>
+          <span class="hint">과세표준·취득세·공채·수수료<br>표준 실비용·제시액·차액</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="cmpTable">
+              <thead><tr><th>항목</th><th>금액 · 값</th><th>기준 · 메모</th></tr></thead>
+              <tbody id="cmpBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="cmpNote"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide" id="refPanel">
+        <div class="panel-head">
+          <h2>취득세 세율·감면 기준표 / 지역별 공채 매입률표</h2>
+          <span class="hint">지방세법·지방세특례제한법<br>도시철도법 시행령·시·도 조례</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap" style="margin-bottom:12px">
+            <table class="ch-table" id="taxRefTable">
+              <thead><tr><th>구분 · 차종</th><th>세율</th><th>감면</th><th>비고</th></tr></thead>
+              <tbody id="taxRefBody"></tbody>
+            </table>
+          </div>
+          <div class="tbl-wrap">
+            <table class="ch-table" id="bondRefTable">
+              <thead><tr><th>등록 지역 · 채권</th><th>신규 (비영업용 승용)</th><th>이전등록</th><th>면제 · 감면</th></tr></thead>
+              <tbody id="bondRefBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="refNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과</h2>
+          <span class="hint">과세표준·세율·감면·공채·수수료<br>판정을 근거와 금액으로</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 차량 저장</button>
+            <button class="btn" id="btnSummary" type="button">검증 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 차량은 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 차량·금액·견적 입력으로 바로 계산합니다 (최대 8건)</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 자동차 취득세·공채 매입/할인·등록 실비용을 「지방세법」 제12조·제10조의3·제10조의5, 「지방세특례제한법」 제66조·제67조, 「도시철도법」 시행령 별표 2와 시·도 조례에 비추어 시뮬레이션하는 참고용 도구이며 법률·세무 자문이 아닙니다. 공채 즉시 매도 할인율은 채권 시세에 따라 매일 변하고, 번호판대·상사 매도비·등록대행료는 지자체·업체마다 다릅니다 · CarReg Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 차량 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 기준일 2026-12-29 — 취득세율은 「지방세법」 제12조(2026.7.1 시행), 감면은 「지방세특례제한법」 제66조·제67조(경차 75만 원 2027.12.31까지 · 전기차 140만 원 2026.12.31 취득분까지 · 수소차 140만 원 2027.12.31까지 · 하이브리드 감면 2024.12.31 종료), 공채는 「도시철도법」 시행령 별표 2(2026.7.7 시행본)와 시·도 조례(서울 2026.1.1 · 부산 2025.12.31 · 대구 2026.6.25 시행 등) 기준입니다. 공채 매입률·면제 기한·할인율·번호판대·수수료·상사 비용은 화면에서 고칠 수 있으며, 등록 전 관할 차량등록 부서와 시금고 은행에서 최종 확인하세요
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 43종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 43종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.CRG;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'carreg-guard.slots.v1';
+  var S = { preset: 'fair', input: null, res: null, slots: [], lastDeal: 'used' };
+  var TODAY = M.todayISO();
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  var ZONE = { good: '#cfeedd', caution: '#fbe8c2', over: '#f6d2ce' };
+  var ZONE_TXT = { good: '#0b5439', caution: '#8a5a06', over: '#a8231c' };
+  var SEG_COL = { tax: '#157a52', bond: '#2f5f8f', legal: '#a67c28', service: '#7a5ea8', excess: '#cf463b' };
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-dealType').innerHTML = M.DEAL_TYPES.map(function (d) { return '<option value="' + d.id + '">' + esc(d.label) + '</option>'; }).join('');
+    $('#in-vehicleType').innerHTML = M.VEHICLE_TYPES.map(function (v) { return '<option value="' + v.id + '">' + esc(v.label) + '</option>'; }).join('');
+    $('#in-fuel').innerHTML = M.FUELS.map(function (v) { return '<option value="' + v.id + '">' + esc(v.label) + '</option>'; }).join('');
+    $('#in-region').innerHTML = M.REGIONS.map(function (r) { return '<option value="' + r.id + '">' + esc(r.name + ' — ' + r.bondName) + '</option>'; }).join('');
+    $('#in-evSize').innerHTML = M.EV_SIZES.map(function (v) { return '<option value="' + v.id + '">' + esc(v.label) + '</option>'; }).join('');
+    $('#in-plateType').innerHTML = M.PLATES.map(function (p) { return '<option value="' + p.id + '">' + esc(p.label) + '</option>'; }).join('');
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 거래 유형·연료에 따른 행 표시 ── */
+  function syncRows() {
+    var dt = $('#in-dealType').value;
+    var fuel = $('#in-fuel').value;
+    var isCancel = dt === 'cancel';
+    var isUsed = dt === 'used';
+    var isNew = dt === 'new';
+    var eco = fuel === 'ev' || fuel === 'hydrogen';
+    $('#rowStdWrap').hidden = !isUsed;
+    $('#priceModeWrap').hidden = !isNew;
+    $('#evSizeWrap').hidden = !eco;
+    $('#ccWrap').hidden = eco;
+    $('#in-cc').disabled = eco;
+    $('#lbl-price').textContent = isNew ? '차량 가격 (원 · 부가세 포함 출고가)' : (isUsed ? '중고차 취득가액 (원 · 실거래가)' : '차량 가격 (말소 참고 · 계산 미사용)');
+    $('#in-price').setAttribute('aria-label', isNew ? '신차 출고가' : (isUsed ? '중고차 취득가액' : '차량 가격'));
+    $('#in-plateType').disabled = isCancel;
+    $('#in-stampFee').disabled = isCancel;
+    $('#in-dealerFee').disabled = isCancel;
+    $('#in-warrantyFee').disabled = isCancel;
+    $('#in-discountPct').disabled = isCancel;
+    $('#in-bondMode').disabled = isCancel;
+    $('#in-bondFaceOverride').disabled = isCancel;
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    $('#in-name').value = inp.name === '차량' ? '' : inp.name;
+    $('#in-dealType').value = inp.dealType;
+    $('#in-vehicleType').value = inp.vehicleType;
+    $('#in-fuel').value = inp.fuel;
+    $('#in-region').value = inp.region;
+    $('#in-cc').value = inp.cc;
+    $('#in-evSize').value = inp.evSize;
+    $('#in-price').value = inp.price;
+    $('#in-priceMode').value = inp.priceMode;
+    $('#in-stdValue').value = inp.stdValue;
+    $('#in-discountPct').value = inp.discountPct;
+    $('#in-bondMode').value = inp.bondMode;
+    $('#in-bondFaceOverride').value = inp.bondFaceOverride == null ? '' : inp.bondFaceOverride;
+    $('#in-plateType').value = inp.plateType;
+    $('#in-stampFee').value = inp.stampFee;
+    $('#in-dealerFee').value = inp.dealerFee;
+    $('#in-warrantyFee').value = inp.warrantyFee;
+    $('#in-agencyFee').value = inp.agencyFee;
+    $('#in-quoteTotal').value = inp.quoteTotal;
+    S.lastDeal = inp.dealType;
+    syncRows();
+  }
+  function readInput() {
+    return {
+      preset: S.preset, today: TODAY,
+      name: $('#in-name').value,
+      dealType: $('#in-dealType').value,
+      vehicleType: $('#in-vehicleType').value,
+      fuel: $('#in-fuel').value,
+      region: $('#in-region').value,
+      cc: M.num($('#in-cc').value),
+      evSize: $('#in-evSize').value,
+      price: M.num($('#in-price').value),
+      stdValue: M.num($('#in-stdValue').value),
+      priceMode: $('#in-priceMode').value,
+      bondMode: $('#in-bondMode').value,
+      discountPct: M.num($('#in-discountPct').value),
+      bondFaceOverride: $('#in-bondFaceOverride').value === '' ? '' : M.num($('#in-bondFaceOverride').value),
+      plateType: $('#in-plateType').value,
+      stampFee: M.num($('#in-stampFee').value),
+      dealerFee: M.num($('#in-dealerFee').value),
+      warrantyFee: M.num($('#in-warrantyFee').value),
+      agencyFee: M.num($('#in-agencyFee').value),
+      quoteTotal: M.num($('#in-quoteTotal').value)
+    };
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    S.input = input; S.res = res;
+    var m = res.metrics, v = res.verdict, f = res.flags, inp = res.input;
+
+    /* 파생 표시 */
+    if (m.cancel) {
+      $('#taxableDerived').textContent = '말소·폐차 참고 — 취득세 과세표준 없음';
+      $('#taxableQuick').textContent = '—';
+      $('#taxDerived').textContent = '취득세 0원 — 말소는 취득세가 없습니다';
+      $('#taxQuick').textContent = '0원';
+    } else if (!(m.taxable > 0)) {
+      $('#taxableDerived').textContent = inp.dealType === 'used' ? '중고차 취득가액(실거래가·시가표준액)을 입력하면 과세표준을 계산합니다' : '출고가를 입력하면 부가세 제외 과세표준(÷1.1)을 계산합니다';
+      $('#taxableQuick').textContent = '—';
+      $('#taxDerived').textContent = '과세표준을 입력하면 취득세를 계산합니다';
+      $('#taxQuick').textContent = '—';
+    } else {
+      $('#taxableDerived').textContent = '과세표준 ' + nf(m.taxable) + '원 = ' + M.taxableExplain(m);
+      $('#taxableQuick').textContent = nf(m.taxable) + '원';
+      $('#taxDerived').textContent = '취득세 ' + nf(m.tax) + '원 = ' + nf(m.taxable) + '원 × ' + M.fmtDec(m.taxRatePct, 0) + '% = ' + nf(m.grossTax) + '원 − 감면 ' + nf(m.exemptionAmount) + '원' + (m.exemptionAmount > 0 ? ' (' + m.exemptionLabel + ')' : '');
+      $('#taxQuick').textContent = nf(m.tax) + '원';
+    }
+    if (m.cancel) {
+      $('#bondDerived').textContent = '말소·폐차 — 공채 매입 없음';
+      $('#bondQuick').textContent = '0원';
+      $('#bondCostDerived').textContent = '공채 할인 부담 없음';
+      $('#bondCostQuick').textContent = '0원';
+    } else if (m.bondExempt) {
+      $('#bondDerived').textContent = '공채 매입 면제 — ' + m.bondReason;
+      $('#bondQuick').textContent = '면제';
+      $('#bondCostDerived').textContent = '공채 할인 부담 0원 (매입 면제)';
+      $('#bondCostQuick').textContent = '0원';
+    } else if (m.bondOverridden) {
+      $('#bondDerived').textContent = '공채 매입액 ' + nf(m.bondFace) + '원 (직접 입력)';
+      $('#bondQuick').textContent = nf(m.bondFace) + '원';
+      $('#bondCostDerived').textContent = m.bondHold ? ('공채 만기 보유 — 매입액 ' + nf(m.bondFace) + '원 (할인 부담 0원)') : ('공채 할인 부담 ' + nf(m.bondCost) + '원 = ' + nf(m.bondFace) + '원 × ' + M.fmtDec(m.discountPct, 1) + '%');
+      $('#bondCostQuick').textContent = nf(m.bondCost) + '원';
+    } else {
+      $('#bondDerived').textContent = '공채 매입액 ' + nf(m.bondFace) + '원 = ' + m.regionName + ' ' + m.bondName + ' ' + M.fmtDec(m.bondRatePct, 0) + '% (' + (m.bondBand === 'ev' ? m.bondBandLabel : m.bondBandLabel) + ')' + (m.bondDeduction > 0 ? ' − 감면 ' + nf(m.bondDeduction) + '원' : '');
+      $('#bondQuick').textContent = nf(m.bondFace) + '원';
+      $('#bondCostDerived').textContent = m.bondHold ? ('공채 만기 보유 — 매입액 ' + nf(m.bondFace) + '원 (할인 부담 0원)') : ('공채 할인 부담 ' + nf(m.bondCost) + '원 = ' + nf(m.bondFace) + '원 × ' + M.fmtDec(m.discountPct, 1) + '%');
+      $('#bondCostQuick').textContent = nf(m.bondCost) + '원';
+    }
+    $('#standardDerived').textContent = '표준 실비용 ' + nf(m.standard) + '원 = 취득세 ' + nf(m.tax) + '원 + 공채 ' + nf(m.bondCost) + '원 + 등록 실비 ' + nf(m.legalFees) + '원 + 매매·대행 ' + nf(m.serviceFees) + '원';
+    $('#standardQuick').textContent = nf(m.standard) + '원';
+
+    /* hero */
+    $('#h-verdict').textContent = v.label;
+    $('#h-ratio').innerHTML = (f.hasQuote && m.standard > 0) ? (M.fmtDec(m.ratioPct, 1) + '<i>%</i>') : '—';
+    $('#h-diff').innerHTML = f.hasQuote ? (M.signed(m.diff) + '<i>원</i>') : '—';
+    $('#h-standard').innerHTML = nf(m.standard) + '<i>원</i>';
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + v.level;
+    $('#vbadgeText').textContent = v.label;
+    $('#vtitle').textContent = v.title;
+    $('#vsub').textContent = v.sub;
+    $('#v-ratio').textContent = (f.hasQuote && m.standard > 0) ? M.pct(m.ratio, 1) : '—';
+    $('#v-diff').textContent = f.hasQuote ? (M.signed(m.diff) + '원') : '—';
+    $('#v-quote').textContent = nf(m.quoteTotal) + '원';
+    var vr = $('#vReasons');
+    if (v.reasons.length) {
+      vr.style.display = '';
+      vr.innerHTML = v.reasons.map(function (r) { return '<span class="reason ' + r.level + '">' + esc(r.text) + '</span>'; }).join('');
+    } else {
+      vr.style.display = 'none';
+      vr.innerHTML = '';
+    }
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = m.name + ' · ' + m.dealShort + ' · ' + m.vehicleShort;
+    $('#p-verdict').textContent = v.label;
+    $('#p-summary').textContent = '표준 실비용 ' + nf(m.standard) + '원 · 제시 ' + nf(m.quoteTotal) + '원 (' + M.pct(m.ratio, 1) + ') · 취득세 ' + nf(m.tax) + '원 · 공채 할인 ' + nf(m.bondCost) + '원 · 차액 ' + M.signed(m.diff) + '원';
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-standard').textContent = nf(m.standard);
+    $('#k-standard-s').textContent = '취득세 + 공채 + 등록 실비 + 매매·대행';
+    $('#k-tax').textContent = nf(m.tax);
+    $('#k-tax-s').textContent = m.cancel ? '말소 — 취득세 없음' : (m.exemptionAmount > 0 ? ('감면 ' + nf(m.exemptionAmount) + '원 · 세율 ' + M.fmtDec(m.taxRatePct, 0) + '%') : ('세율 ' + M.fmtDec(m.taxRatePct, 0) + '% · 과세표준 ' + nf(m.taxable) + '원'));
+    $('#k-bond').textContent = nf(m.bondCost);
+    $('#k-bond-s').textContent = m.bondExempt ? ('매입 면제' + (m.bondReason ? '' : '')) : (m.bondHold ? ('만기 보유 · 매입액 ' + nf(m.bondFace) + '원') : ('매입액 ' + nf(m.bondFace) + '원 × ' + M.fmtDec(m.discountPct, 1) + '%'));
+    $('#k-legal').textContent = nf(m.legalFees);
+    $('#k-legal-s').textContent = '인지 ' + nf(m.inji) + ' · 증지 ' + nf(m.stamp) + ' · 번호판 ' + nf(m.plateAmt) + (m.licenseFee > 0 ? ' · 면허세 ' + nf(m.licenseFee) : '');
+    $('#k-service').textContent = nf(m.serviceFees);
+    $('#k-service-s').textContent = '매도비 ' + nf(m.dealerFee) + ' · 보험 ' + nf(m.warrantyFee) + ' · 대행 ' + nf(m.agencyFee);
+    $('#k-quote').textContent = nf(m.quoteTotal);
+    $('#k-quote-s').textContent = f.hasQuote ? ('표준 대비 ' + M.pct(m.ratio, 1)) : '견적을 입력하세요';
+    $('#k-ratio').textContent = (f.hasQuote && m.standard > 0) ? M.fmtDec(m.ratioPct, 1) : '—';
+    $('#k-ratio-s').textContent = '100% 이하 적정 · 110%↑ 과다';
+    $('#k-diff').textContent = f.hasQuote ? M.signed(m.diff) : '—';
+    $('#k-diff-s').textContent = f.hasQuote ? (m.diff > 0 ? '표준 초과' : '표준 여유') : '—';
+
+    $('#kpi-standard').className = 'kpi' + (f.over ? ' bad' : (f.caution ? ' warn' : (f.good ? ' hl' : ' hl')));
+    $('#kpi-quote').className = 'kpi' + (f.over ? ' bad' : (f.caution ? ' warn' : ''));
+    $('#kpi-ratio').className = 'kpi' + (f.over ? ' bad' : (f.caution ? ' warn' : (f.good ? ' hl' : '')));
+    $('#kpi-diff').className = 'kpi' + (f.over ? ' bad' : (f.caution ? ' warn' : ''));
+
+    /* 판정 요약 */
+    $('#b-deal').textContent = m.dealShort + ' · ' + m.vehicleShort + ' · ' + m.fuelShort;
+    $('#b-taxable').textContent = m.cancel ? '—' : (f.hasTaxable ? nf(m.taxable) + '원' : '—');
+    $('#b-tax').textContent = m.cancel ? '0원' : (nf(m.tax) + '원' + (m.exemptionAmount > 0 ? ' (감면 ' + nf(m.exemptionAmount) + ')' : ''));
+    $('#b-bond').textContent = m.cancel ? '—' : (m.bondExempt ? '면제' : (m.bondHold ? '만기 보유' : nf(m.bondCost) + '원'));
+    $('#b-standard').textContent = nf(m.standard) + '원';
+    $('#b-verdict').textContent = v.label + (f.hasQuote && m.standard > 0 ? ' · 표준의 ' + M.pct(m.ratio, 1) : '');
+    $('#b-note').textContent = m.name + ' · ' + m.dealLabel + ' · ' + m.vehicleLabel + ' · ' + m.fuelLabel + ' · ' + m.regionName + ' ' + m.bondName;
+    if (m.cancel) {
+      $('#b-rule').innerHTML = '말소등록 = 수수료 <b>' + nf(m.stamp) + '원</b> + 등록면허세 <b>' + nf(m.licenseFee) + '원</b> = <b>' + nf(m.standard) + '원</b>' +
+        (m.agencyFee > 0 ? ' + 대행료 ' + nf(m.agencyFee) + '원' : '') +
+        (f.hasQuote ? ' · 제시 ' + nf(m.quoteTotal) + '원 ÷ 표준 ' + nf(m.standard) + '원 = <b>' + M.pct(m.ratio, 1) + '</b> → ' + esc(v.label) : ' · 제시액을 넣으면 적정·주의·과다청구 의심을 판정합니다');
+    } else if (f.hasTaxable && f.hasQuote) {
+      var rule = '';
+      rule += '과세표준 <b>' + nf(m.taxable) + '원</b> (' + (m.dealType === 'new' ? (m.priceMode === 'included' ? '출고가 ÷ 1.1' : '공급가액') : '실거래가·시가표준액 중 큰 금액') + ')';
+      rule += ' · ' + nf(m.taxable) + '원 × ' + M.fmtDec(m.taxRatePct, 0) + '% = ' + nf(m.grossTax) + '원 − 감면 ' + nf(m.exemptionAmount) + '원 → 취득세 <b>' + nf(m.tax) + '원</b>';
+      rule += ' · 공채 ' + (m.bondExempt ? '면제' : (m.bondHold ? '만기 보유' : ('매입액 ' + nf(m.bondFace) + '원 × ' + M.fmtDec(m.discountPct, 1) + '% = <b>' + nf(m.bondCost) + '원</b>')));
+      rule += ' · 등록 실비 ' + nf(m.legalFees) + '원 + 매매·대행 ' + nf(m.serviceFees) + '원 → 표준 실비용 <b>' + nf(m.standard) + '원</b>';
+      rule += ' · 제시 ' + nf(m.quoteTotal) + '원 ÷ 표준 ' + nf(m.standard) + '원 = <b>' + M.pct(m.ratio, 1) + '</b> → ' + esc(v.label);
+      rule += ' · 차액 = ' + nf(m.quoteTotal) + ' − ' + nf(m.standard) + ' = <b>' + M.signed(m.diff) + '원</b>';
+      $('#b-rule').innerHTML = rule;
+    } else {
+      $('#b-rule').innerHTML = '차량 가격과 제시 총 부대비용을 입력하면 취득세·공채·등록 실비를 합한 표준 실비용과 판정·차액을 계산합니다';
+    }
+
+    renderCharts(res);
+    renderCmpTable(res);
+    renderRefTables(res);
+    renderFindings(res);
+  }
+
+  /* ── SVG 차트 1: 표준 실비용 대비 위치 게이지 (0~150%) ── */
+  function gaugeChartSvg(res) {
+    var m = res.metrics, f = res.flags;
+    if (!(m.standard > 0)) {
+      return '<div class="slot-empty">차량 가격을 입력하면 표준 실비용 대비 위치 게이지가 그려집니다</div>';
+    }
+    if (!(m.quoteTotal > 0)) {
+      return '<div class="slot-empty">제시 총 부대비용을 입력하면 표준 실비용 대비 위치 게이지가 그려집니다</div>';
+    }
+    var x0 = 70, x1 = 970, W = x1 - x0, MAXP = 150;
+    var sx = function (p) { return x0 + Math.min(MAXP, Math.max(0, p)) * W / MAXP; };
+    var barY = 60, barH = 36;
+    var df = function (v) { return v.toFixed(1); };
+    var out = [];
+    out.push('<svg class="chart-svg" id="gaugeSvg" viewBox="0 0 1000 174" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="표준 실비용 대비 제시 총액 위치 게이지" preserveAspectRatio="xMidYMid meet" data-ratio="' + M.round1(m.ratioPct) + '">');
+    out.push('<defs><clipPath id="gaugeClip"><rect x="' + x0 + '" y="' + barY + '" width="' + W + '" height="' + barH + '" rx="9"/></clipPath></defs>');
+    out.push('<text x="0" y="18" font-size="15.5" font-weight="800" fill="#33463d">' + esc(m.dealShort + ' · 표준 실비용 ' + nf(m.standard) + '원 · 제시 ' + nf(m.quoteTotal) + '원 = ' + M.pct(m.ratio, 1)) + '</text>');
+    out.push('<g clip-path="url(#gaugeClip)">');
+    out.push('<rect x="' + df(sx(0)) + '" y="' + barY + '" width="' + df(sx(100) - sx(0)) + '" height="' + barH + '" fill="' + ZONE.good + '"/>');
+    out.push('<rect x="' + df(sx(100)) + '" y="' + barY + '" width="' + df(sx(110) - sx(100)) + '" height="' + barH + '" fill="' + ZONE.caution + '"/>');
+    out.push('<rect x="' + df(sx(110)) + '" y="' + barY + '" width="' + df(sx(150) - sx(110)) + '" height="' + barH + '" fill="' + ZONE.over + '"/>');
+    out.push('</g>');
+    out.push('<text x="' + df((sx(0) + sx(100)) / 2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' + ZONE_TXT.good + '">적정 (100% 이하)</text>');
+    out.push('<text x="' + df((sx(100) + sx(110)) / 2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="' + ZONE_TXT.caution + '">주의</text>');
+    out.push('<text x="' + df((sx(110) + sx(150)) / 2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' + ZONE_TXT.over + '">과다청구 의심</text>');
+    out.push('<line x1="' + df(sx(100)) + '" y1="' + (barY - 5) + '" x2="' + df(sx(100)) + '" y2="' + (barY + barH + 5) + '" stroke="#0b1f17" stroke-width="2" stroke-dasharray="5 3"/>');
+    var xm = sx(m.ratioPct);
+    var col = f.over ? '#a8231c' : (f.caution ? '#8a5a06' : '#0b6f4d');
+    out.push('<line x1="' + df(xm) + '" y1="' + (barY - 10) + '" x2="' + df(xm) + '" y2="' + (barY + barH) + '" stroke="' + col + '" stroke-width="3"/>');
+    out.push('<polygon points="' + df(xm - 9) + ',' + (barY - 17) + ' ' + df(xm + 9) + ',' + (barY - 17) + ' ' + df(xm) + ',' + (barY - 3) + '" fill="' + col + '"/>');
+    var label = '제시 ' + nf(m.quoteTotal) + '원 · ' + M.pct(m.ratio, 1) + (m.ratioPct > 150 ? ' (150% 초과)' : '');
+    var anchor = xm < 240 ? 'start' : (xm > 800 ? 'end' : 'middle');
+    var lx = xm < 240 ? Math.max(0, xm - 12) : (xm > 800 ? Math.min(1000, xm + 12) : xm);
+    out.push('<text x="' + df(lx) + '" y="' + (barY - 24) + '" text-anchor="' + anchor + '" font-size="14.5" font-weight="800" fill="' + col + '">' + esc(label) + '</text>');
+    [[0, '0%', 'start'], [100, '100%', 'middle'], [110, '110%', 'middle'], [150, '150%', 'end']].forEach(function (t) {
+      var tx = sx(t[0]);
+      out.push('<line x1="' + df(tx) + '" y1="' + (barY + barH) + '" x2="' + df(tx) + '" y2="' + (barY + barH + 6) + '" stroke="#6b8077" stroke-width="1.5"/>');
+      out.push('<text x="' + df(tx) + '" y="' + (barY + barH + 22) + '" text-anchor="' + t[2] + '" font-size="12.5" font-weight="700" fill="#6b8077">' + t[1] + '</text>');
+    });
+    out.push('<text x="0" y="170" font-size="12.5" font-weight="600" fill="#6b8077">점선 = 표준 실비용 100% (' + esc(nf(m.standard) + '원') + ') · 눈금 0~150% · 판정 기준 100% / 110%</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ── SVG 차트 2: 항목별 구성 (취득세 · 공채 할인 · 등록 실비 · 매매·대행 + 표준 초과분) ── */
+  function segsOf(res) {
+    var m = res.metrics;
+    var segs = [];
+    if (m.tax > 0) segs.push({ key: 'tax', label: '취득세', val: m.tax });
+    if (m.bondCost > 0) segs.push({ key: 'bond', label: '공채 할인', val: m.bondCost });
+    if (m.legalFees > 0) segs.push({ key: 'legal', label: '등록 실비', val: m.legalFees });
+    if (m.serviceFees > 0) segs.push({ key: 'service', label: '매매·대행', val: m.serviceFees });
+    var excess = Math.max(0, m.quoteTotal - m.standard);
+    if (excess > 0) segs.push({ key: 'excess', label: '표준 초과분', val: excess });
+    return segs;
+  }
+  function costChartSvg(res) {
+    var m = res.metrics, f = res.flags;
+    if (!(m.standard > 0)) {
+      return '<div class="slot-empty">차량 가격을 입력하면 항목별 구성 막대가 그려집니다</div>';
+    }
+    if (!(m.quoteTotal > 0)) {
+      return '<div class="slot-empty">제시 총 부대비용을 입력하면 항목별 구성 막대가 그려집니다</div>';
+    }
+    var segs = segsOf(res);
+    var total = 0;
+    segs.forEach(function (s) { total += Math.max(0, s.val); });
+    if (total <= 0) total = 1;
+    var scaleMax = Math.max(total, m.standard, 1);
+    var scale = 1000 / scaleMax;
+    var barY = 38, barH = 46;
+    var out = [];
+    out.push('<svg class="chart-svg" id="costSvg" viewBox="0 0 1000 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="항목별 구성 가로 막대" preserveAspectRatio="xMidYMid meet">');
+    var head = '제시 총액 ' + nf(m.quoteTotal) + '원 = ' + segs.filter(function (s) { return s.key !== 'excess'; }).map(function (s) { return s.label + ' ' + nf(s.val) + '원'; }).join(' + ') +
+      (segs.some(function (s) { return s.key === 'excess'; }) ? ' + 초과분 ' + nf(Math.max(0, m.quoteTotal - m.standard)) + '원' : '') +
+      ' · 표준 실비용 ' + nf(m.standard) + '원 대비 ' + M.pct(m.ratio, 1);
+    out.push('<text x="0" y="18" font-size="15.5" font-weight="800" fill="#33463d">' + esc(head) + '</text>');
+    var x = 0;
+    segs.forEach(function (s) {
+      if (s.val <= 0) return;
+      var w = s.val * scale;
+      out.push('<rect class="cost-seg" data-seg="' + s.key + '" x="' + x.toFixed(2) + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" fill="' + SEG_COL[s.key] + '" stroke="#ffffff" stroke-width="1.5"><title>' +
+        esc(s.label + ' ' + nf(s.val) + '원' + (m.quoteTotal > 0 ? ' · 제시 총액의 ' + M.pct(s.val / m.quoteTotal, 1) : '')) + '</title></rect>');
+      if (w >= 92) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 20) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff" pointer-events="none">' + esc(s.label) + '</text>');
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 38) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff" pointer-events="none">' + nf(s.val) + '원</text>');
+      } else if (w >= 44) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 29) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff" pointer-events="none">' + nf(s.val) + '</text>');
+      }
+      x += w;
+    });
+    var xStd = Math.min(1000, m.standard * scale);
+    out.push('<line x1="' + xStd.toFixed(2) + '" y1="32" x2="' + xStd.toFixed(2) + '" y2="' + (barY + barH + 6) + '" stroke="#0b1f17" stroke-width="1.8" stroke-dasharray="4 3"/>');
+    out.push('<text x="' + Math.max(90, xStd - 4).toFixed(2) + '" y="' + (barY + barH + 20) + '" text-anchor="end" font-size="12.5" font-weight="800" fill="#0b1f17">표준 실비용 ' + nf(m.standard) + '원</text>');
+    out.push('<text x="0" y="' + (barY + barH + 20) + '" font-size="13" font-weight="700" fill="#6b8077">0원</text>');
+    if (xStd <= 880) out.push('<text x="1000" y="' + (barY + barH + 20) + '" text-anchor="end" font-size="13" font-weight="700" fill="#6b8077">' + nf(scaleMax) + '원</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function renderCharts(res) {
+    var m = res.metrics, f = res.flags;
+    $('#gaugeChart').innerHTML = gaugeChartSvg(res);
+    $('#costChart').innerHTML = costChartSvg(res);
+    if (f.hasQuote && m.standard > 0) {
+      var z = f.over ? 'over' : (f.caution ? 'caution' : 'good');
+      $$('#judgeScale span').forEach(function (s) {
+        var zone = s.getAttribute('data-zone');
+        s.className = zone === z ? ('on' + (z === 'caution' ? ' warn' : (z === 'over' ? ' bad' : ''))) : '';
+      });
+      $('#gaugeLegend').innerHTML =
+        '<span class="lg"><i style="background:#0b6f4d"></i>제시 <b>' + nf(m.quoteTotal) + '원 · ' + M.pct(m.ratio, 1) + '</b></span>' +
+        '<span class="lg"><i style="background:#0b1f17"></i>표준 실비용 <b>' + nf(m.standard) + '원 = 100%</b></span>' +
+        '<span class="lg"><i style="background:' + ZONE.good + '"></i>적정 <b>100% 이하</b></span>' +
+        '<span class="lg"><i style="background:' + ZONE.caution + '"></i>주의 <b>100~110%</b></span>' +
+        '<span class="lg"><i style="background:' + ZONE.over + '"></i>과다청구 의심 <b>110% 초과</b></span>';
+    } else {
+      $$('#judgeScale span').forEach(function (s) { s.className = ''; });
+      $('#gaugeLegend').innerHTML = '';
+    }
+    var segs = segsOf(res);
+    $('#costLegend').innerHTML = segs.map(function (s) {
+      return '<span class="lg"><i style="background:' + SEG_COL[s.key] + '"></i>' + esc(s.label) + ' <b>' + nf(s.val) + '원' + (m.quoteTotal > 0 ? ' · ' + M.pct(s.val / m.quoteTotal, 1) : '') + '</b></span>';
+    }).join('') +
+      '<span class="lg"><i style="background:#0b1f17"></i>표준 실비용 <b>' + nf(m.standard) + '원</b></span>' +
+      (f.over ? ' <span class="lg"><b style="color:#a8231c">표준 초과 ' + nf(m.diff) + '원</b></span>' : '');
+    if (!f.hasQuote || !(m.standard > 0)) {
+      $('#chartNote').textContent = '차량 가격과 제시 총 부대비용을 입력하면 표준 실비용 대비 위치 게이지와 항목별 구성 막대가 그려집니다';
+      return;
+    }
+    $('#chartNote').textContent = '위 게이지는 제시 총액 ' + nf(m.quoteTotal) + '원을 표준 실비용 ' + nf(m.standard) + '원(100%)과 비교한 위치입니다(0~150% 눈금, 점선 = 100%). ' +
+      '아래 막대는 제시 총액을 취득세 ' + nf(m.tax) + '원 · 공채 할인 ' + nf(m.bondCost) + '원 · 등록 실비 ' + nf(m.legalFees) + '원 · 매매·대행 ' + nf(m.serviceFees) + '원' +
+      (f.over ? ' + 표준 초과분 ' + nf(m.diff) + '원' : '') + '으로 나눈 구성이고, 점선은 표준 실비용 ' + nf(m.standard) + '원입니다' +
+      (f.over ? ' — 제시 총액이 표준을 ' + nf(m.diff) + '원 넘어 초과분이 빨갛게 표시됩니다' : '') + '.';
+  }
+
+  /* ── 견적 대조표 ── */
+  function renderCmpTable(res) {
+    var m = res.metrics, f = res.flags;
+    function row(id, label, amount, note, cls) {
+      return '<tr class="res-row' + (cls ? ' ' + cls : '') + '" data-row="' + id + '">' +
+        '<td><b>' + esc(label) + '</b></td>' +
+        '<td id="t-' + id + '">' + amount + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(note) + '</span></td>' +
+        '</tr>';
+    }
+    var rows = '';
+    rows += row('deal', '거래 유형 · 차종', esc(m.dealShort) + ' · ' + esc(m.vehicleShort), m.dealLabel + ' · ' + m.vehicleLabel);
+    rows += row('taxable', '과세표준', f.hasTaxable ? (nf(m.taxable) + '원') : (m.cancel ? '—' : '—'), m.cancel ? '말소 — 과세표준 없음' : M.taxableExplain(m));
+    rows += row('taxrate', '취득세율', m.cancel ? '—' : (M.fmtDec(m.taxRatePct, 0) + '%'), m.vehicleShort + ' · 지방세법 제12조 제1항 제2호');
+    rows += row('grosstax', '산출세액 (과세표준 × 세율)', f.hasTaxable ? (nf(m.grossTax) + '원') : '—', '10원 미만 절사');
+    rows += row('exemption', '취득세 감면', m.cancel ? '—' : ('−' + nf(m.exemptionAmount) + '원'), m.exemptionAmount > 0 ? m.exemptionLabel : (f.hybridFuel ? '하이브리드 — 취득세 감면 없음 (2024.12.31 종료)' : '감면 없음'));
+    rows += row('tax', '취득세', nf(m.tax) + '원', '산출세액 − 감면 · 취득일부터 60일 내 신고납부', 'totalrow');
+    rows += row('bondface', '공채 채권 매입액', m.bondExempt ? '면제' : (nf(m.bondFace) + '원'), m.bondExempt ? (m.bondReason || '매입 면제') : (m.regionName + ' ' + m.bondName + ' · ' + (m.bondOverridden ? '직접 입력' : (m.bondBand === 'ev' ? m.bondBandLabel : (m.bondBandLabel + ' ' + M.fmtDec(m.bondRatePct, 0) + '%'))) + ' · 5,000원 단위 절사'));
+    rows += row('bonddeduct', '공채 매입 감면', m.bondDeduction > 0 ? ('−' + nf(m.bondDeduction) + '원') : '—', m.bondDeduction > 0 ? m.bondDeductionLabel : '해당 없음');
+    rows += row('discount', '즉시 매도 할인율', m.bondExempt || m.bondHold ? '—' : (M.fmtDec(m.discountPct, 1) + '%'), '당일 채권 시세 — 법정 고시 아님 (조정 가능)');
+    rows += row('bondcost', '공채 할인 부담', nf(m.bondCost) + '원', m.bondHold ? '만기 보유 — 할인 부담 없음 (원금 묶임)' : (m.bondExempt ? '매입 면제 — 0원' : ('매입액 × 할인율 ' + M.fmtDec(m.discountPct, 1) + '%')), 'totalrow');
+    rows += row('inji', '수입인지', nf(m.inji) + '원', m.cancel ? '말소 — 0원' : '고정 3,000원');
+    rows += row('stamp', '증지대 (등록 수수료)', nf(m.stamp) + '원', m.dealType === 'new' ? '신규 2,000원 · 타 시·도 2,500원' : (m.cancel ? '말소 수수료 1,000원' : '이전 1,000원 · 타 시·도 1,500원'));
+    rows += row('plate', '번호판대', nf(m.plateAmt) + '원', m.cancel ? '말소 — 0원' : m.plateLabel);
+    rows += row('license', '등록면허세', nf(m.licenseFee) + '원', m.cancel ? '말소 등록면허세 15,000원' : (m.licenseFee > 0 ? '번호 변경 시 건당 15,000원' : '번호 유지 / 취득 시 없음 (2011년 통합)'));
+    rows += row('dealer', '상사 매도비 (관리비용)', nf(m.dealerFee) + '원', m.dealerFee > 0 ? '업계 평균 약 30만 원 · 상사·지역마다 다름' : '없음');
+    rows += row('warranty', '성능·상태점검 책임보험료', nf(m.warrantyFee) + '원', m.warrantyFee > 0 ? '매매업자 의무 가입' : '없음');
+    rows += row('agency', '등록대행료', nf(m.agencyFee) + '원', m.agencyFee > 0 ? '직접 등록 시 0원 · 딜러·행정사 3~15만 원 사례' : '없음 (직접 등록)');
+    rows += row('legal', '등록 실비 합계', nf(m.legalFees) + '원', '수입인지 + 증지대 + 번호판대 + 등록면허세');
+    rows += row('service', '매매·대행 합계', nf(m.serviceFees) + '원', '상사 매도비 + 성능보험료 + 등록대행료');
+    rows += row('standard', '표준 실비용', nf(m.standard) + '원', '취득세 + 공채 할인 + 등록 실비 + 매매·대행', 'totalrow');
+    rows += row('quote', '제시 총 부대비용', nf(m.quoteTotal) + '원', '딜러·대행사가 제시한 총액');
+    rows += row('ratio', '표준 대비', (f.hasQuote && m.standard > 0) ? M.pct(m.ratio, 1) : '—', '100% 이하 적정 · 100~110% 주의 · 110% 초과 과다청구 의심');
+    rows += row('diff', '차액', f.hasQuote ? (M.signed(m.diff) + '원') : '—', '제시 총액 − 표준 실비용 (+ 초과 / − 여유)', 'totalrow');
+    $('#cmpBody').innerHTML = rows;
+    var note = '';
+    if (m.cancel) {
+      note = '말소등록 표준 실비 <b>' + nf(m.standard) + '원</b> (수수료 ' + nf(m.stamp) + '원 + 등록면허세 ' + nf(m.licenseFee) + '원' + (m.agencyFee > 0 ? ' + 대행료 ' + nf(m.agencyFee) + '원' : '') + ')' +
+        (f.hasQuote ? ' · 제시 <b>' + nf(m.quoteTotal) + '원</b> = 표준의 <b>' + M.pct(m.ratio, 1) + '</b> → <b>' + esc(res.verdict.label) + '</b>' : ' · 제시액을 넣으면 적정·주의·과다청구 의심을 판정합니다');
+    } else if (f.hasTaxable && f.hasQuote) {
+      note = '과세표준 <b>' + nf(m.taxable) + '원</b> × <b>' + M.fmtDec(m.taxRatePct, 0) + '%</b> = ' + nf(m.grossTax) + '원 − 감면 ' + nf(m.exemptionAmount) + '원 → 취득세 <b>' + nf(m.tax) + '원</b>' +
+        ' · 공채 ' + (m.bondExempt ? '면제' : (m.bondHold ? '만기 보유' : ('매입액 <b>' + nf(m.bondFace) + '원</b> × ' + M.fmtDec(m.discountPct, 1) + '% = <b>' + nf(m.bondCost) + '원</b>'))) +
+        ' · 등록 실비 <b>' + nf(m.legalFees) + '원</b> + 매매·대행 <b>' + nf(m.serviceFees) + '원</b> → 표준 실비용 <b>' + nf(m.standard) + '원</b>' +
+        ' · 제시 <b>' + nf(m.quoteTotal) + '원</b> = 표준의 <b>' + M.pct(m.ratio, 1) + '</b> → <b>' + esc(res.verdict.label) + '</b>' +
+        ' · 차액 <b>' + M.signed(m.diff) + '원</b>';
+    } else {
+      note = '차량 가격과 제시 총 부대비용을 입력하면 과세표준·취득세·공채·수수료·표준 실비용·차액을 계산합니다';
+    }
+    note += ' · 취득세는 취득일부터 60일 이내(지연 가산세 20%) · 이전등록은 매매 15일·증여 20일·상속 6개월 이내(지연 과태료 최고 50만 원)';
+    $('#cmpNote').innerHTML = note;
+  }
+
+  /* ── 기준표 2종 ── */
+  function renderRefTables(res) {
+    var m = res.metrics;
+    var curV = m.cancel ? '' : m.vehicleType;
+    $('#taxRefBody').innerHTML = M.TAX_ROWS.map(function (r) {
+      var active = (r.id === curV) || (r.id === 'ev' && m.fuel === 'ev' && !m.cancel) || (r.id === 'hydrogen' && m.fuel === 'hydrogen' && !m.cancel) || (r.id === 'hybrid' && m.fuel === 'hybrid' && !m.cancel);
+      return '<tr class="optrow' + (active ? ' activeopt' : '') + '" data-row="' + r.id + '">' +
+        '<td><b>' + esc(r.kind + ' · ' + r.name) + '</b>' + (active ? ' <span class="chip warn">현재</span>' : '') + '</td>' +
+        '<td><b>' + esc(r.rate) + '</b></td>' +
+        '<td>' + esc(r.exemption) + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(r.note) + '</span></td>' +
+        '</tr>';
+    }).join('');
+    var curR = m.cancel ? '' : m.region;
+    $('#bondRefBody').innerHTML = M.BOND_ROWS.map(function (r) {
+      var active = r.id === curR;
+      return '<tr class="optrow' + (active ? ' activeopt' : '') + '" data-row="' + r.id + '">' +
+        '<td><b>' + esc(r.region + ' · ' + r.bond) + '</b>' + (active ? ' <span class="chip warn">현재</span>' : '') + '</td>' +
+        '<td>' + esc(r.newRate) + '</td>' +
+        '<td>' + esc(r.usedRate) + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(r.note) + '</span></td>' +
+        '</tr>';
+    }).join('');
+    $('#refNote').innerHTML = '출처: 「지방세법」 제12조 제1항 제2호(2026.7.1 시행) · 「지방세특례제한법」 제66조·제67조 · 「도시철도법」 시행령 별표 2(2026.7.7 시행본) · 서울특별시 도시철도공채 조례(2026.1.1 시행) · 부산광역시 도시철도채권 조례(2025.12.31 시행) · 대구광역시 도시철도채권 조례(2026.6.25 시행) · 경기·인천·울산·대전·광주·전남 지역개발기금 조례(2026.10 확인) · 2026-12-29 기준 · 공채 할인율은 채권 시세에 따라 매일 변합니다';
+  }
+
+  /* ── 진단 ── */
+  function renderFindings(res) {
+    var rank = { bad: 0, urgent: 0, warn: 1, info: 2, ok: 3 };
+    var list = res.findings.map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) {
+      return (rank[a.f.level] - rank[b.f.level]) || (a.i - b.i);
+    }).map(function (x) { return x.f; });
+    var hiddenN = 0;
+    $('#finds').innerHTML = list.map(function (f, i) {
+      var hide = i >= 6;
+      if (hide) hiddenN++;
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amountText ? '<span class="amt">' + esc(f.amountText) + '</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 상위 6건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 차량이 없습니다 — "현재 차량 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · ' + esc(s.dealShort || '') + ' · ' + esc(s.vehicleShort || '') + ' · 표준 ' + esc(s.standard) + '원 · 제시 ' + esc(s.quote) + '원 · ' + esc(s.verdict || '') + ' · 표준의 ' + esc(s.ratio || '') + '</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var now = new Date();
+    var label = (inp.name || '').trim() || '이름 없는 차량';
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      dealShort: res.metrics.dealShort, vehicleShort: res.metrics.vehicleShort,
+      standard: M.fmt(res.metrics.standard), quote: M.fmt(res.metrics.quoteTotal),
+      verdict: res.verdict.label, ratio: res.metrics.standard > 0 ? M.pct(res.metrics.ratio, 1) : '—', input: inp
+    });
+    if (S.slots.length > M.MAX_SLOTS) S.slots = S.slots.slice(0, M.MAX_SLOTS);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 차량을 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'fair');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 차량</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 차량을 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 차량을 삭제했습니다');
+    }
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.res), '검증 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('carreg-guard_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  $('#in-dealType').addEventListener('change', function () {
+    var dt = $('#in-dealType').value;
+    if (dt === 'new') {
+      $('#in-stampFee').value = 2000;
+      if ($('#in-plateType').value === 'none') $('#in-plateType').value = 'general';
+      if (S.lastDeal !== 'new') { $('#in-dealerFee').value = 0; $('#in-warrantyFee').value = 0; $('#in-priceMode').value = 'included'; }
+    } else {
+      $('#in-stampFee').value = 1000;
+      if (dt === 'used' && $('#in-plateType').value === 'general') $('#in-plateType').value = 'none';
+      if (dt === 'cancel') $('#in-plateType').value = 'none';
+      if (S.lastDeal !== dt) {
+        if (dt === 'used') { $('#in-dealerFee').value = 300000; $('#in-warrantyFee').value = 100000; $('#in-agencyFee').value = 100000; }
+        else { $('#in-dealerFee').value = 0; $('#in-warrantyFee').value = 0; $('#in-agencyFee').value = 0; }
+      }
+    }
+    S.lastDeal = dt;
+    syncRows();
+    render();
+  });
+  $('#in-fuel').addEventListener('change', function () {
+    var fuel = $('#in-fuel').value;
+    if (fuel === 'ev' && $('#in-plateType').value === 'general') $('#in-plateType').value = 'ev';
+    syncRows();
+    render();
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.type === 'file' || e.target.type === 'checkbox')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  fillPresets();
+  loadSlots();
+  renderSlots();
+  applyPreset('fair');
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
