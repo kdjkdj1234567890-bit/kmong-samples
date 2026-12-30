@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareBill Guard — 요양병원·요양시설 본인부담금·비급여 간병비·식대·본인부담상한제 정산 검증기</title>
+<meta name="description" content="요양병원·노인요양시설 청구서 검증기 — 입원·입소 유형(요양병원 급여 입원 · 노인요양시설 장기요양 1~5등급)과 월 입원 일수, 2026 본인부담상한제 소득분위(1~10분위), 급여 본인부담금과 비급여 항목(간병비 · 식대 비급여 · 상급병실료 · 기저귀/위생소모품 · 기타)을 넣으면 월 총청구액과 일당·월당 비급여 비중을 계산합니다. 간병비·식대·상급병실·기저귀 단가를 시장 참고 범위(복지부 간병비 실태조사 · 심평원 비급여 신고 · 공단 장기요양 신고)와 대조해 적정·주의·과다로 판정하고, 2026 요양병원 정액수가·장기요양 수가 기준치로 급여 본인부담을 검증합니다. 연간 누적 급여 본인부담금 기준 본인부담상한제 예상 환급액(상한액 초과분)과 실질 최종 부담액, 상급병실료·비급여 소모품 누수 포인트를 자동 경고합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta property="og:title" content="CareBill Guard — 요양병원·요양시설 본인부담금·비급여·본인부담상한제 정산 검증기">
+<meta property="og:description" content="요양병원·요양원 청구서의 급여 본인부담을 2026 수가 기준치와 대조하고, 간병비·식대·상급병실·기저귀 단가를 시장 참고 범위로 판정하며, 2026 소득분위별 본인부담상한제(90만~843만 원 · 요양병원 120일 초과 143만~1,096만 원) 예상 환급액과 실질 최종 부담액을 계산하는 정적 웹앱">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kdjkdj1234567890-bit.github.io/kmong-samples/carebill-guard/">
+<link rel="canonical" href="https://kdjkdj1234567890-bit.github.io/kmong-samples/carebill-guard/">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#101a16; --ink2:#33463d; --mut:#6b8077; --line:#dce5e0; --line2:#edf2ef;
+  --paper:#f2f5f3; --white:#fff;
+  --navy:#0b1f17; --navy2:#123024;
+  --accent:#157a52; --accent2:#0b5439; --accent-soft:#e8f6ef; --accent-bright:#9fe8c4;
+  --brass:#a67c28; --brass-soft:#fbf4e3;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(11,31,23,.08); --shadow-sm:0 2px 10px rgba(11,31,23,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2d6cc;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#2fa473,#0b5439);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(21,122,82,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8aa79a;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#c4f0dc;background:rgba(21,122,82,.28);border:1px solid rgba(47,164,115,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#9fe8c4;box-shadow:0 0 0 3px rgba(159,232,196,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#0b1f17;background:#8fd0b1;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#0f2a1f 60%,#16382a 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(21,122,82,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#c4f0dc;border:1px solid rgba(196,240,220,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(159,232,196,.16)}
+.hero p{margin:0;color:#a9c0b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-side span{font-size:11.5px;color:#86a193;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#c4f0dc;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b3dcc9;background:#f2fbf6}
+.pill.on{background:var(--accent-soft);border-color:#9ad2b7;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f5ef;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+.option-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.option-tabs .pill{flex:0 1 auto}
+.option-tabs .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.option-tabs .pill.on span{color:#c4f0dc}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+.row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2,.row2+.row1,.row3+.row1,.checks+.row2,.row2+.checks,.derived+.row2,.checks+.checks,.row3+.derived,.row2+.derived,.row1+.row3,.row1+.derived,.row1+.row1{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input:disabled{background:#f1f3f5;color:var(--mut)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8e3cf;outline-offset:1px;border-color:#45a47e}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%237d7263' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#eef9f3;border:1px solid #c9e7d8;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.derived.blue{background:#f3f7fc;border-color:#dce8f5}
+.derived.blue b{color:#123a6a}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f2fbf6;border-color:#b3dcc9}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict.none .vbadge{background:linear-gradient(150deg,#8c8578,#575046)}
+.verdict.none b{color:var(--ink2)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:12px;flex:none;text-align:right}
+.vstat div b{font-size:14px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+.vreasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.reason{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:#fbfdfc;color:var(--ink2)}
+.reason.ok{background:var(--ok-soft);border-color:#cbe9dd;color:var(--ok)}
+.reason.warn{background:var(--warn-soft);border-color:#f0dfbd;color:var(--warn)}
+.reason.bad{background:var(--bad-soft);border-color:#f0cfcb;color:var(--bad)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#eaf8f1,#d6f0e2);border-color:#bfe3d1}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfdfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* charts */
+.charts-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.chart-box{border:1px solid var(--line2);border-radius:12px;background:#f9fbfa;padding:10px;min-width:0}
+.chart-title{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--ink2)}
+.chart-svg{display:block;width:100%;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 0;font-size:10.5px;color:var(--mut)}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chart-legend .lg i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.chart-legend .lg b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.chart-note{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.5}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfdfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:92px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f3f8f6;font-weight:800;border-top:1px solid var(--line)}
+tr.activeopt td{background:#eaf8f1!important;font-weight:700;border-top:1px solid #ecd6b1;border-bottom:1px solid #ecd6b1}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.res-table{min-width:560px}
+.ch-table{min-width:600px}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li.info .dot{background:#5d7da3}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;line-height:1.45}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.ok .amt{color:var(--ok)}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.bad .amt{color:var(--bad)}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+.finds li.warn .amt{color:var(--warn)}
+
+/* slots */
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0b1f17;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0b1f17;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(11,31,23,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#86a193;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2d6cc;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#8fd0b1;color:#0b1f17}
+.cta-bar a.main:hover{background:#a3dcc0}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.9}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.slot-list,.print-hide-print,.vreasons,.chart-legend,.chart-note,.option-tabs{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #0b1f17}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .basis-cell{padding:2px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .charts-grid{grid-template-columns:1.05fr 1fr;gap:4px}
+  .chart-box{padding:3px;border-radius:5px;background:#fff}
+  .chart-title{font-size:7.6px;margin-bottom:1px}
+  .chart-svg{max-height:34mm}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.4px}
+  th,td{padding:0.8px 3px}
+  th{font-size:6.9px}
+  td .note{display:none}
+  .res-table,.ch-table{min-width:0}
+  .checkline{font-size:7.8px;margin-top:2px}
+  .chip{font-size:7.2px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px;line-height:1.25}
+  .finds li .amt{font-size:7.8px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#6b8077}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+  .charts-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand{min-height:44px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],select{min-height:46px;font-size:16px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .res-table{min-width:600px}
+  .ch-table{min-width:820px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+  .slot-btn{min-height:44px}
+}
+
+/* ── PestQuote Guard 추가분 ── */
+[hidden]{display:none!important}
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.derived.green{background:#eef8f3;border-color:#cbe9db}
+.derived.green b{color:var(--ok)}
+.derived.red{background:#fdf1f0;border-color:#f0cfcb}
+.derived.red b{color:var(--bad)}
+.limits{display:grid;gap:11px}
+.lbar .lhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.lbar .lhead b{font-variant-numeric:tabular-nums;font-size:12.5px}
+.lbar .lhead span{color:var(--mut);font-weight:600}
+.lbar .track{height:12px;border-radius:999px;background:#eef1f4;overflow:hidden;margin-top:5px}
+.lbar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#12a06f,#0b6f4d);transition:width .25s ease}
+.lbar.near .fill{background:linear-gradient(90deg,#e0ad3a,#b07a0b)}
+.lbar.over .fill{background:linear-gradient(90deg,#cf463b,#8c1a14)}
+.lbar .lsub{font-size:10.8px;color:var(--mut);margin-top:4px;line-height:1.45}
+.limit-box{margin-top:11px;padding:10px 12px;border-radius:10px;border:1px solid #cbe9db;background:#f2faf6;font-size:12px;color:var(--ink2);line-height:1.55}
+.limit-box.near{border-color:#f0dfbd;background:#fffbf1}
+.limit-box.over{border-color:#f0cfcb;background:#fff7f6;color:var(--bad)}
+.limit-box b{font-size:13px}
+.limit-box span{display:block;color:var(--mut);margin-top:2px;font-size:11.2px}
+.limit-box.near span{color:var(--warn)}
+.limit-box.over span{color:var(--bad)}
+.taxchip{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;vertical-align:middle}
+.taxchip.exempt{background:var(--ok-soft);color:var(--ok)}
+.taxchip.taxable{background:var(--bad-soft);color:var(--bad)}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.row4 .field>span{font-size:10px}
+.ch-table th:first-child,.ch-table td:first-child{min-width:158px}
+.ch-table td:last-child,.ch-table th:last-child{text-align:left;white-space:normal;min-width:150px}
+@media(max-width:560px){.ch-table th:first-child,.ch-table td:first-child{min-width:136px}.ch-table td:last-child,.ch-table th:last-child{min-width:140px}}
+@media print{
+  .limits{gap:3px}
+  .lbar .lhead{font-size:7.4px}
+  .lbar .lhead b{font-size:7.4px}
+  .lbar .track{height:5px;margin-top:1.5px}
+  .lbar .lsub{display:none}
+  .limit-box{margin-top:3px;padding:2px 7px;font-size:7.6px;line-height:1.35}
+  .limit-box b{font-size:8.2px}
+  .limit-box span{display:none}
+  .ch-table th:last-child,.ch-table td:last-child{display:none}
+  .ch-table th:first-child,.ch-table td:first-child{min-width:0}
+  .chart-title{font-size:7.2px}
+  .panel-body{padding:1px 8px 2px}
+  .kpi em{display:none}
+  .basis-grid{gap:1.5px}
+  .foot-note{display:none}
+  .calc-rule{display:none}
+}
+
+
+/* ── PestQuote Guard 신규 ── */
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.judge-scale{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.judge-scale span{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);background:#fbfdfc}
+.judge-scale span.on{border-color:#9ad2b7;background:#e8f6ef;color:#0b5439}
+.judge-scale span.on.bad{border-color:#f0cfcb;background:#fdebea;color:#a8231c}
+.judge-scale span.on.warn{border-color:#f0dfbd;background:#fff4de;color:#8a5a06}
+.judge-scale span.on.info{border-color:#c9dbef;background:#eef4fb;color:#1d3f66}
+
+/* 인쇄: 메모 열 숨김에 맞춰 3번째 열 제거 */
+@media print{
+  .res-table th:nth-child(3), .res-table td:nth-child(3){display:none}
+  .res-table{min-width:0}
+  .charts-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ── BrokerFee Guard 추가분 ── */
+.judge-scale span.on{font-weight:800}
+@media print{.calc-rule{display:none}}
+/* ── CarReg Guard 추가분 ── */
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.derived.green{background:#eef8f3;border-color:#cbe9db}
+.derived.green b{color:var(--ok)}
+.ch-table th:first-child,.ch-table td:first-child{min-width:170px}
+.ch-table td{white-space:normal;text-align:left;vertical-align:top;line-height:1.45}
+.ch-table th:nth-child(2),.ch-table td:nth-child(2),.ch-table th:nth-child(3),.ch-table td:nth-child(3){white-space:nowrap;text-align:right}
+@media(max-width:560px){.ch-table th:first-child,.ch-table td:first-child{min-width:150px}}
+@media print{.ch-table td{white-space:normal}.ch-table th:last-child,.ch-table td:last-child{display:none}.ch-table th:nth-child(3),.ch-table td:nth-child(3){display:table-cell}}
+
+
+/* ── CareBill Guard 추가분 ── */
+.reason.info{background:#eef4fb;border-color:#d3e1f2;color:#1d3f66}
+label.chk{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.3px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.4}
+label.chk input{width:20px;height:20px;flex:none;accent-color:var(--accent);margin:0}
+label.chk b{color:var(--accent2)}
+label.chk:has(input:disabled){opacity:.55;cursor:default}
+.kpi b{white-space:nowrap}
+.kpi b span{white-space:nowrap}
+@media(max-width:1350px){.kpi b{font-size:16.5px}}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+@media(max-width:560px){label.chk{min-height:48px;font-size:12.3px}}
+@media print{.chk{display:none}.res-table th:nth-child(3),.res-table td:nth-child(3){display:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CareBill Guard — 요양병원·요양시설 본인부담금·비급여 간병비·식대·본인부담상한제 정산 검증기","url":"https://kdjkdj1234567890-bit.github.io/kmong-samples/carebill-guard/","description":"요양병원·노인요양시설 청구서 검증기 — 입원·입소 유형과 월 입원 일수, 2026 본인부담상한제 소득분위(1~10분위), 급여 본인부담금과 비급여 항목(간병비·식대 비급여·상급병실료·기저귀/위생소모품·기타)을 넣으면 월 총청구액과 비급여 비중을 계산하고, 항목별 단가를 시장 참고 범위와 대조해 적정·주의·과다로 판정합니다. 2026 요양병원 정액수가(의료최고도 71,110원~선택입원군 31,980원)·장기요양 시설급여 수가(1등급 93,070원~3~5등급 81,540원) 기준치로 급여 본인부담을 검증하고, 연간 누적 급여 본인부담금 기준 본인부담상한제 예상 환급액과 실질 최종 부담액, 상급병실료·비급여 소모품 누수 포인트를 계산합니다","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/></svg></span>
+      <span><b>CareBill Guard</b><span class="brandsub">요양병원·요양시설 본인부담금·비급여·본인부담상한제 정산 검증기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">CAREBILL GUARD · 요양병원·요양시설 본인부담금·비급여 검증 · 2026 기준 · 3초 판정</span>
+      <h1>요양 병원비·요양원 청구서, <em>급여 기준치·비급여 단가</em>로 3초 검증</h1>
+      <p>입원·입소 유형(요양병원 급여 입원 · 노인요양시설 장기요양 1~5등급)과 월 입원 일수, 2026 본인부담상한제 소득분위(1~10분위)를 고르고 청구서의 급여 본인부담금과 비급여 항목(간병비 · 식대 비급여 · 상급병실료 · 기저귀/위생소모품 · 기타)을 넣으면 월 총청구액과 비급여 비중을 계산합니다. 급여 본인부담은 2026 요양병원 정액수가(의료최고도 71,110원 · 의료고도 61,400원 · 의료중도 50,160원 · 의료경도 48,030원 · 선택입원군 31,980원, 식대 50%)와 2026 장기요양 시설급여 수가(1등급 93,070원 · 2등급 86,340원 · 3~5등급 81,540원, 본인부담 20%) 기준치와 대조합니다. 간병비·식대·상급병실·기저귀 단가는 복지부 간병비 실태조사(2026.5)·심평원 비급여 신고(2026.11)·공단 장기요양 신고(2026.12)의 시장 참고 범위와 비교해 적정·주의·과다로 판정합니다. 연간 누적 급여 본인부담금이 2026 상한액(1분위 90만 ~ 10분위 843만 원, 요양병원 120일 초과 143만 ~ 1,096만 원)을 넘으면 본인부담상한제 예상 환급액과 실질 최종 부담액을 계산하고, 상급병실료·비급여 소모품 누수 포인트를 자동으로 경고합니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-verdict">—</b><span>청구 판정</span></div>
+      <div><b id="h-share">—</b><span>비급여 비중</span></div>
+      <div><b id="h-refund">—</b><span>상한제 예상 환급</span></div>
+      <div><b id="h-total">—</b><span>월 총청구액</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>프리셋 · 입원/입소 유형 · 일수 · 소득분위</h2>
+          <span class="hint">요양병원과 요양원은<br>급여 구조가 다릅니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋 3종 — 적정(장기요양 3등급 표준) · 주의(요양병원 공동간병) · 과다청구 의심(고액 비급여·상급병실)을 고르면 값이 한 번에 채워집니다</p>
+          <div class="row1">
+            <label class="field"><span>청구서 이름</span><input type="text" id="in-name" maxlength="60" value="요양원 3등급 12월분 (적정)" placeholder="예: 어머니 12월 요양병원 청구서" aria-label="청구서 이름"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>입원·입소 유형</span><select id="in-careType" aria-label="입원·입소 유형"></select></label>
+            <label class="field"><span>월 입원 일수 (1~31일)</span><input type="number" id="in-days" min="1" max="31" step="1" inputmode="numeric" value="30" aria-label="월 입원 일수"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>건강보험 본인부담상한제 소득분위 (1~10분위)</span><select id="in-decile" aria-label="소득분위"></select></label>
+            <label class="field" id="pcWrap"><span>요양병원 환자분류군 (2026 정액수가)</span><select id="in-patientClass" aria-label="요양병원 환자분류군"></select></label>
+          </div>
+          <div class="row1" style="margin-top:9px">
+            <label class="chk" id="over120Wrap"><input type="checkbox" id="in-over120" aria-label="올해 요양병원 입원 120일 초과"><span>올해 요양병원 입원 <b>120일 초과</b> — 2026 상한액 상향(예: 4~5분위 173만 → 245만 원)</span></label>
+          </div>
+          <div class="derived">
+            <span id="copayRefDerived">2026 기준 급여 본인부담 489,240원 — 2026 장기요양 시설급여 3등급 81,540원 × 30일 × 20% = 489,240원</span>
+            <span>기준치 <b id="copayRefQuick">489,240원</b></span>
+          </div>
+          <p class="sub"><b>소득분위 참고 기준치</b> — 2026년 진료분 본인부담상한액은 1분위 90만 · 2~3분위 112만 · 4~5분위 173만 · 6~7분위 326만 · 8분위 446만 · 9분위 536만 · 10분위 843만 원(요양병원 120일 초과는 143만·181만·245만·404만·580만·698만·1,096만 원)이고, 실제 분위·환급 확정액은 국민건강보험공단 통보 기준입니다. <b>요양병원</b>은 「국민건강보험법 시행령」 별표 2에 따라 급여 본인부담이 요양급여비용 총액의 20%(선택입원군 40%) + 식대 50%이고 정액수가는 입원료 차등제(의사·간호 인력 등급)에 따라 달라집니다. <b>노인요양시설</b>은 장기요양 시설급여(본인부담 20% · 40% 감경 12% · 60% 감경 8% · 기초수급 면제)이고, 시설급여 본인부담은 건강보험 본인부담상한제 합산 대상이 아닙니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>청구서 금액 — 급여 본인부담 · 비급여 5항목</h2>
+          <span class="hint">청구서 월 금액을<br>그대로 넣습니다</span>
+        </div>
+        <div class="panel-body">
+          <div class="row1">
+            <label class="field"><span id="lbl-copay">급여 본인부담금 (월 · 청구서상 급여 합계)</span><input type="number" id="in-copay" min="0" step="1000" inputmode="numeric" value="489240" aria-label="급여 본인부담금"></label>
+          </div>
+          <div class="row3" style="margin-top:9px">
+            <label class="field"><span id="lbl-caregiver">간병비 (월)</span><input type="number" id="in-caregiver" min="0" step="10000" inputmode="numeric" value="0" aria-label="간병비"></label>
+            <label class="field"><span>식대 비급여 (월)</span><input type="number" id="in-meal" min="0" step="1000" inputmode="numeric" value="207000" aria-label="식대 비급여"></label>
+            <label class="field"><span>상급병실료 · 상급침실료 (월)</span><input type="number" id="in-room" min="0" step="10000" inputmode="numeric" value="0" aria-label="상급병실료"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>기저귀 · 위생소모품 (월)</span><input type="number" id="in-supplies" min="0" step="1000" inputmode="numeric" value="150000" aria-label="기저귀·위생소모품"></label>
+            <label class="field"><span>기타 비급여 (월 · 도수치료·검사·제증명 등)</span><input type="number" id="in-other" min="0" step="1000" inputmode="numeric" value="0" aria-label="기타 비급여"></label>
+          </div>
+          <div class="derived">
+            <span id="nbDerived">비급여 합계 357,000원 (비중 42.2% · 일당 11,900원)</span>
+            <span>비급여 합계 <b id="nbQuick">357,000원</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="totalDerived">월 총청구액 846,240원 = 급여 본인부담 489,240원 + 비급여 357,000원</span>
+            <span>월 총청구액 <b id="totalQuick">846,240원</b></span>
+          </div>
+          <p class="sub"><b>급여 본인부담금</b>은 청구서의 급여 항목 본인부담 합계(공단부담금 제외)입니다. <b>비급여</b>는 건강보험이 적용되지 않아 전액 본인이 부담하는 금액으로, 요양병원은 간병비 · 비급여 식대 · 상급병실료 · 기저귀/위생소모품 · 기타(도수치료·검사·제증명), 요양원은 식사재료비(간식비 포함) · 상급침실료 · 개인 물품입니다. 비급여는 본인부담상한제 합산에서 제외됩니다. 체온계·소변기·환의 등 의료기관 비품 사용료는 입원료에 포함되어 별도 청구할 수 없습니다(심평원 FAQ)</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span>본인부담상한제 — 연간 누적 급여 본인부담금</h2>
+          <span class="hint">올해 이미 낸 급여<br>본인부담금 합계</span>
+        </div>
+        <div class="panel-body">
+          <div class="row1">
+            <label class="field"><span>이미 납부한 누적 급여 본인부담금 (연간 · 원)</span><input type="number" id="in-annualPaid" min="0" step="10000" inputmode="numeric" value="1500000" aria-label="이미 납부한 누적 급여 본인부담금"></label>
+          </div>
+          <div class="derived">
+            <span id="eligibleDerived">연간 합산 대상 급여 본인부담 1,500,000원 = 누적 1,500,000원 (장기요양 본인부담 제외)</span>
+            <span>연간 합산 <b id="eligibleQuick">1,500,000원</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="refundDerived">2026 상한액 1,730,000원 (4~5분위) · 예상 환급 0원 (상한액의 86.7%)</span>
+            <span>예상 환급 <b id="refundQuick">0원</b></span>
+          </div>
+          <p class="sub"><b>본인부담상한제</b>는 1년(1.1~12.31) 동안 낸 건강보험 급여 본인부담금이 소득분위별 상한액을 넘으면 초과분을 국민건강보험공단이 부담하는 제도입니다. 요양병원은 사전급여 대상에서 제외되어 이듬해 상한액 확정 후 <b>사후환급</b>으로 받습니다. <b>비급여 · 선별급여 · 전액본인부담 · 상급병실(2~3인실) 입원료</b>는 합산에서 빠지고, 같은 해 요양병원 입원일수가 120일을 넘으면 더 높은 상한액이 적용됩니다. 장기요양 시설급여 본인부담금은 합산 대상이 아닙니다. 예상 환급액은 참고치이며 실제 환급 확정액은 국민건강보험공단 통보 기준입니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">입력 대기</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-share">0</b><span>비급여 비중</span></div>
+          <div><b id="v-refund">0</b><span>예상 환급</span></div>
+          <div><b id="v-total">0</b><span>월 총청구</span></div>
+        </div>
+      </div>
+      <div class="vreasons" id="vReasons"></div>
+
+      <div class="print-head">
+        <h1>요양 청구서 검증 리포트 — <span id="p-title">—</span></h1>
+        <p>판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi hl" id="kpi-total"><span>월 총청구액</span><b><span id="k-total">0</span><i>원</i></b><em id="k-total-s">—</em></div>
+        <div class="kpi" id="kpi-copay"><span>급여 본인부담금</span><b><span id="k-copay">0</span><i>원</i></b><em id="k-copay-s">—</em></div>
+        <div class="kpi" id="kpi-nb"><span>비급여 합계</span><b><span id="k-nb">0</span><i>원</i></b><em id="k-nb-s">—</em></div>
+        <div class="kpi" id="kpi-share"><span>비급여 비중</span><b><span id="k-share">0</span><i>%</i></b><em id="k-share-s">—</em></div>
+        <div class="kpi" id="kpi-eligible"><span>연간 합산 급여 본인부담</span><b><span id="k-eligible">0</span><i>원</i></b><em id="k-eligible-s">—</em></div>
+        <div class="kpi" id="kpi-cap"><span>2026 본인부담상한액</span><b><span id="k-cap">0</span><i>원</i></b><em id="k-cap-s">—</em></div>
+        <div class="kpi" id="kpi-refund"><span>상한제 예상 환급액</span><b><span id="k-refund">0</span><i>원</i></b><em id="k-refund-s">—</em></div>
+        <div class="kpi" id="kpi-final"><span>실질 최종 부담액</span><b><span id="k-final">0</span><i>원</i></b><em id="k-final-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>판정 요약</h2>
+          <span class="hint">유형·급여 기준치·비급여 비중<br>상한제·판정을 한눈에</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>입원·입소 유형</span><b id="b-type">—</b></div>
+            <div class="basis-cell"><span>급여 본인부담 (기준치 대비)</span><b id="b-copay">—</b></div>
+            <div class="basis-cell"><span>비급여 합계 · 비중</span><b id="b-nb">—</b></div>
+            <div class="basis-cell"><span>2026 상한액</span><b id="b-cap">—</b></div>
+            <div class="basis-cell"><span>상한제 예상 환급액</span><b id="b-refund">—</b></div>
+            <div class="basis-cell"><span>판정</span><b id="b-verdict">—</b></div>
+          </div>
+          <p class="basis-reason" id="b-note">—</p>
+          <p class="basis-rule" id="b-rule">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="chartPanel">
+        <div class="panel-head">
+          <h2>청구서 항목 구성 · 연간 본인부담상한제 게이지 (SVG)</h2>
+          <span class="hint">위: 급여 vs 비급여 구성과 60% 기준선<br>아래: 연간 누적 급여 부담 vs 2026 상한액</span>
+        </div>
+        <div class="panel-body">
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">청구서 항목 구성 막대 — 급여 본인부담 vs 비급여(간병비·식대·상급병실·소모품·기타) · 점선 = 비급여 60% 기준선</h3>
+              <div class="judge-scale" id="shareScale">
+                <span data-zone="good">비급여 60% 미만 · 적정</span>
+                <span data-zone="warn">비급여 60% 이상 · 주의</span>
+                <span data-zone="high">비급여 80% 이상 · 비중 높음</span>
+              </div>
+              <div id="costChart"></div>
+              <div class="chart-legend" id="costLegend"></div>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">연간 본인부담상한제 게이지 — 누적 급여 부담 vs 2026 상한액 · 초과분 = 예상 환급</h3>
+              <div id="gaugeChart"></div>
+              <div class="chart-legend" id="gaugeLegend"></div>
+            </div>
+          </div>
+          <p class="chart-note" id="chartNote">위 막대는 월 총청구액을 급여 본인부담과 비급여 항목으로 나눈 구성이고, 점선은 비급여 비중 60% 기준선입니다. 아래 게이지는 연간 합산 대상 급여 본인부담(이미 납부 + 이번 달 요양병원 급여 본인부담)을 2026 상한액과 비교해 초과분(예상 환급)을 표시합니다 · 비급여·장기요양 시설급여 본인부담은 합산 제외</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>청구서 대조표 (항목별 상세)</h2>
+          <span class="hint">급여 기준치·비급여 항목별 일당·판정<br>상한제·실질 최종 부담액</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="cmpTable">
+              <thead><tr><th>항목</th><th>금액 · 값</th><th>기준 · 메모</th></tr></thead>
+              <tbody id="cmpBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="cmpNote"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide" id="refPanel">
+        <div class="panel-head">
+          <h2>비급여 시장 참고 단가표 / 2026 소득분위별 본인부담상한액표</h2>
+          <span class="hint">복지부 실태조사 · 심평원 신고<br>공단 장기요양 신고 · 2026 상한액</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap" style="margin-bottom:12px">
+            <table class="ch-table" id="itemRefTable">
+              <thead><tr><th>항목 · 구분</th><th>시장 참고 단가</th><th>적정</th><th>주의</th><th>과다</th><th>근거</th></tr></thead>
+              <tbody id="itemRefBody"></tbody>
+            </table>
+          </div>
+          <div class="tbl-wrap">
+            <table class="ch-table" id="capRefTable">
+              <thead><tr><th>소득분위</th><th>2026 상한액</th><th>요양병원 120일 초과</th><th>비고</th></tr></thead>
+              <tbody id="capRefBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="refNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과 · 누수 포인트</h2>
+          <span class="hint">급여 기준치·항목별 단가·상한제<br>상급병실·소모품 누수 경고</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 청구서 저장</button>
+            <button class="btn" id="btnSummary" type="button">검증 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 청구서는 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 유형·일수·금액 입력으로 바로 계산합니다 (최대 8건)</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 요양병원·노인요양시설 청구서의 급여 본인부담과 비급여 항목을 「국민건강보험법 시행령」 별표 2, 2026년 요양병원 정액수가(점수당 단가 84.2원), 「노인장기요양보험법」 시설급여 2026년 수가(보건복지부고시 제2025-247호), 2026년 본인부담상한제 상한액, 복지부 간병비 실태조사(2026.5)·심평원 비급여 신고(2026.11)·공단 장기요양기관 신고(2026.12)에 비추어 시뮬레이션하는 참고용 도구이며 의료·법률 자문이 아닙니다. 실제 청구·환급 확정액은 요양기관과 국민건강보험공단 확인 기준입니다 · CareBill Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 청구서 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 기준일 2026-12-30 — 2026년 진료분 본인부담상한액(국민건강보험공단, 2026.1.1~12.31 진료분: 1분위 90만 ~ 10분위 843만 원, 요양병원 120일 초과 143만 ~ 1,096만 원), 2026년 요양병원 1일 정액수가(의료최고도 71,110 · 의료고도 61,400 · 의료중도 50,160 · 의료경도 48,030 · 선택입원군 31,980원, 식대 일반식 1식 5,150원), 2026년 장기요양 시설급여 수가(1등급 93,070 · 2등급 86,340 · 3~5등급 81,540원, 본인부담 20%), 비급여 참고 단가(복지부 간병비 실태조사 2026.5, 심평원 비급여 신고 2026.11, 공단 장기요양기관 신고 2026.12) 기준입니다. 수가·상한액·기준 단가는 매년 바뀌고 병원·시설·지역마다 달라 화면에서 금액을 고칠 수 있으며, 실제 청구 전 기관 원무과와 국민건강보험공단(1577-1000)에서 최종 확인하세요
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 44종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 44종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.CBG;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'carebill-guard.slots.v1';
+  var S = { preset: 'fair', input: null, res: null, slots: [] };
+  var TODAY = M.todayISO();
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  var SEG_COL = { copay: '#157a52', caregiver: '#a67c28', meal: '#2f5f8f', room: '#7a5ea8', supplies: '#3f8f8a', other: '#8a8f98' };
+  var SEG_LABEL = { copay: '급여 본인부담', caregiver: '간병비', meal: '식대', room: '상급병실', supplies: '기저귀·소모품', other: '기타' };
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-careType').innerHTML = M.CARE_TYPES.map(function (c) { return '<option value="' + c.id + '">' + esc(c.label) + '</option>'; }).join('');
+    $('#in-patientClass').innerHTML = M.CLASSES.map(function (c) { return '<option value="' + c.id + '">' + esc(c.label) + '</option>'; }).join('');
+    var opts = '';
+    for (var d = 1; d <= 10; d++) opts += '<option value="' + d + '">' + esc(M.decileOptionLabel(d)) + '</option>';
+    $('#in-decile').innerHTML = opts;
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 유형에 따른 행 표시 ── */
+  function syncRows() {
+    var isH = $('#in-careType').value === 'hospital';
+    $('#pcWrap').hidden = !isH;
+    $('#in-patientClass').disabled = !isH;
+    $('#over120Wrap').hidden = !isH;
+    $('#in-over120').disabled = !isH;
+    if (!isH) $('#in-over120').checked = false;
+    $('#lbl-caregiver').textContent = isH ? '간병비 (월 · 공동간병·개인간병)' : '간병비 (월 · 요양원은 원칙 없음)';
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    $('#in-name').value = inp.name === '요양 청구서' ? '' : inp.name;
+    $('#in-careType').value = inp.careType;
+    $('#in-days').value = inp.days;
+    $('#in-decile').value = inp.decile;
+    $('#in-patientClass').value = inp.patientClass;
+    $('#in-over120').checked = !!inp.over120;
+    $('#in-copay').value = inp.copay;
+    $('#in-caregiver').value = inp.caregiver;
+    $('#in-meal').value = inp.meal;
+    $('#in-room').value = inp.room;
+    $('#in-supplies').value = inp.supplies;
+    $('#in-other').value = inp.other;
+    $('#in-annualPaid').value = inp.annualPaid;
+    syncRows();
+  }
+  function readInput() {
+    return {
+      preset: S.preset, today: TODAY,
+      name: $('#in-name').value,
+      careType: $('#in-careType').value,
+      days: M.num($('#in-days').value),
+      decile: M.num($('#in-decile').value),
+      patientClass: $('#in-patientClass').value,
+      over120: $('#in-over120').checked,
+      copay: M.num($('#in-copay').value),
+      caregiver: M.num($('#in-caregiver').value),
+      meal: M.num($('#in-meal').value),
+      room: M.num($('#in-room').value),
+      supplies: M.num($('#in-supplies').value),
+      other: M.num($('#in-other').value),
+      annualPaid: M.num($('#in-annualPaid').value)
+    };
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    S.input = input; S.res = res;
+    var m = res.metrics, v = res.verdict, f = res.flags;
+
+    /* 파생 표시 */
+    $('#copayRefDerived').textContent = '2026 기준 급여 본인부담 ' + nf(m.copayRef) + '원 — ' + m.copayRefText;
+    $('#copayRefQuick').textContent = nf(m.copayRef) + '원';
+    $('#nbDerived').textContent = '비급여 합계 ' + nf(m.nonBenefit) + '원 (비중 ' + M.fmtDec(m.sharePct, 1) + '% · 일당 ' + nf(m.perDayNonBenefit) + '원)';
+    $('#nbQuick').textContent = nf(m.nonBenefit) + '원';
+    $('#totalDerived').textContent = '월 총청구액 ' + nf(m.total) + '원 = 급여 본인부담 ' + nf(m.copay) + '원 + 비급여 ' + nf(m.nonBenefit) + '원';
+    $('#totalQuick').textContent = nf(m.total) + '원';
+    if (m.isHospital) {
+      $('#eligibleDerived').textContent = '연간 합산 대상 급여 본인부담 ' + nf(m.eligibleAnnual) + '원 = 누적 ' + nf(m.annualPaid) + '원 + 이번 달 급여 ' + nf(m.copay) + '원';
+    } else {
+      $('#eligibleDerived').textContent = '연간 합산 대상 급여 본인부담 ' + nf(m.eligibleAnnual) + '원 = 누적 ' + nf(m.annualPaid) + '원 (장기요양 본인부담 ' + nf(m.copay) + '원 제외)';
+    }
+    $('#eligibleQuick').textContent = nf(m.eligibleAnnual) + '원';
+    $('#refundDerived').textContent = '2026 상한액 ' + nf(m.cap) + '원 (' + m.bandLabel + (m.over120Applied ? ' · 요양병원 120일 초과' : '') + ') · 예상 환급 ' + nf(m.refund) + '원 (상한액의 ' + M.fmtDec(m.capUsagePct, 1) + '%)';
+    $('#refundQuick').textContent = nf(m.refund) + '원';
+
+    /* hero */
+    $('#h-verdict').textContent = v.label;
+    $('#h-share').innerHTML = f.hasInput ? (M.fmtDec(m.sharePct, 1) + '<i>%</i>') : '—';
+    $('#h-refund').innerHTML = f.hasInput ? (nf(m.refund) + '<i>원</i>') : '—';
+    $('#h-total').innerHTML = nf(m.total) + '<i>원</i>';
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + v.level;
+    $('#vbadgeText').textContent = v.label;
+    $('#vtitle').textContent = v.title;
+    $('#vsub').textContent = v.sub;
+    $('#v-share').textContent = f.hasInput ? (M.fmtDec(m.sharePct, 1) + '%') : '—';
+    $('#v-refund').textContent = nf(m.refund) + '원';
+    $('#v-total').textContent = nf(m.total) + '원';
+    var vr = $('#vReasons');
+    if (v.reasons.length) {
+      vr.style.display = '';
+      vr.innerHTML = v.reasons.map(function (r) { return '<span class="reason ' + r.level + '">' + esc(r.text) + '</span>'; }).join('');
+    } else {
+      vr.style.display = 'none';
+      vr.innerHTML = '';
+    }
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = m.name + ' · ' + m.careShort + ' · ' + m.days + '일 · ' + m.decile + '분위';
+    $('#p-verdict').textContent = v.label;
+    $('#p-summary').textContent = '월 총청구액 ' + nf(m.total) + '원 (급여 ' + nf(m.copay) + ' + 비급여 ' + nf(m.nonBenefit) + ' · 비중 ' + M.fmtDec(m.sharePct, 1) + '%) · 예상 환급 ' + nf(m.refund) + '원 · 실질 최종 부담 ' + nf(m.finalBurden) + '원';
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-total').textContent = nf(m.total);
+    $('#k-total-s').textContent = '급여 ' + nf(m.copay) + ' + 비급여 ' + nf(m.nonBenefit);
+    $('#k-copay').textContent = nf(m.copay);
+    $('#k-copay-s').textContent = '2026 기준치 ' + nf(m.copayRef) + '원 (' + M.fmtDec(m.copayRatioPct, 1) + '%)';
+    $('#k-nb').textContent = nf(m.nonBenefit);
+    $('#k-nb-s').textContent = '간병 ' + nf(m.caregiver) + ' · 식대 ' + nf(m.meal) + ' · 병실 ' + nf(m.room) + ' · 소모품 ' + nf(m.supplies) + ' · 기타 ' + nf(m.other);
+    $('#k-share').textContent = M.fmtDec(m.sharePct, 1);
+    $('#k-share-s').textContent = '일당 비급여 ' + nf(m.perDayNonBenefit) + '원 · 60% 초과 시 주의';
+    $('#k-eligible').textContent = nf(m.eligibleAnnual);
+    $('#k-eligible-s').textContent = m.isHospital ? ('누적 ' + nf(m.annualPaid) + ' + 이번 달 급여 ' + nf(m.copay)) : ('누적 ' + nf(m.annualPaid) + ' · 장기요양 본인부담 제외');
+    $('#k-cap').textContent = nf(m.cap);
+    $('#k-cap-s').textContent = m.bandLabel + (m.over120Applied ? ' · 요양병원 120일 초과' : '') + ' · 2026 진료분';
+    $('#k-refund').textContent = nf(m.refund);
+    $('#k-refund-s').textContent = m.refund > 0 ? ('연간 합산의 ' + M.fmtDec(m.capUsagePct, 1) + '% — 상한액 초과분') : ('상한액의 ' + M.fmtDec(m.capUsagePct, 1) + '% — 환급 없음');
+    $('#k-final').textContent = nf(m.finalBurden);
+    $('#k-final-s').textContent = '월 청구 − 예상 환급';
+
+    $('#kpi-total').className = 'kpi hl';
+    $('#kpi-copay').className = 'kpi' + (f.copayOver ? ' warn' : '');
+    $('#kpi-share').className = 'kpi' + (m.sharePct >= 80 ? ' bad' : (f.shareHigh ? ' warn' : ''));
+    $('#kpi-refund').className = 'kpi' + (m.refund > 0 ? ' hl' : '');
+    $('#kpi-final').className = 'kpi hl';
+
+    /* 판정 요약 */
+    $('#b-type').textContent = m.careShort + ' · ' + m.days + '일' + (m.isHospital ? ' · ' + m.patientClass : '');
+    $('#b-copay').textContent = nf(m.copay) + '원 (기준치의 ' + M.fmtDec(m.copayRatioPct, 1) + '%)';
+    $('#b-nb').textContent = nf(m.nonBenefit) + '원 · ' + M.fmtDec(m.sharePct, 1) + '%';
+    $('#b-cap').textContent = nf(m.cap) + '원 (' + m.bandLabel + (m.over120Applied ? ' · 120일 초과' : '') + ')';
+    $('#b-refund').textContent = nf(m.refund) + '원';
+    $('#b-verdict').textContent = v.label + ' · 비급여 비중 ' + M.fmtDec(m.sharePct, 1) + '%';
+    $('#b-note').textContent = m.name + ' · ' + m.careLabel + (m.isHospital ? ' · ' + m.patientClassLabel : '') + ' · ' + m.decile + '분위 (' + m.bandLabel + ')' + (m.over120Applied ? ' · 요양병원 120일 초과 입원' : '');
+    if (f.hasInput) {
+      var rule = '';
+      rule += '급여 기준치 <b>' + nf(m.copayRef) + '원</b> (' + esc(m.copayRefText) + ') vs 입력 ' + nf(m.copay) + '원 (<b>' + M.fmtDec(m.copayRatioPct, 1) + '%</b>)';
+      rule += ' · 월 총청구액 <b>' + nf(m.total) + '원</b> (급여 ' + nf(m.copay) + ' + 비급여 ' + nf(m.nonBenefit) + ' · 비중 <b>' + M.fmtDec(m.sharePct, 1) + '%</b> · 일당 비급여 ' + nf(m.perDayNonBenefit) + '원)';
+      rule += ' · 연간 합산 급여 <b>' + nf(m.eligibleAnnual) + '원</b> vs 2026 상한액 <b>' + nf(m.cap) + '원</b> (' + m.bandLabel + (m.over120Applied ? ' · 요양병원 120일 초과' : '') + ') → 예상 환급 <b>' + nf(m.refund) + '원</b>';
+      rule += ' · 실질 최종 부담 <b>' + nf(m.finalBurden) + '원</b> → ' + esc(v.label);
+      $('#b-rule').innerHTML = rule;
+    } else {
+      $('#b-rule').innerHTML = '급여 본인부담금과 비급여 항목을 입력하면 2026 기준치 대조·비급여 비중·항목별 단가 판정·상한제 예상 환급액을 계산합니다';
+    }
+
+    renderCostChart(res);
+    renderGaugeChart(res);
+    renderCmpTable(res);
+    renderRefTables(res);
+    renderFindings(res);
+  }
+
+  /* ── SVG 차트 1: 청구서 항목 구성 막대 (100% 스택) ── */
+  function costSegs(res) {
+    var m = res.metrics;
+    var segs = [];
+    if (m.copay > 0) segs.push({ key: 'copay', val: m.copay });
+    for (var i = 0; i < M.ITEM_KEYS.length; i++) {
+      var k = M.ITEM_KEYS[i];
+      if (m[k] > 0) segs.push({ key: k, val: m[k] });
+    }
+    if (m.other > 0) segs.push({ key: 'other', val: m.other });
+    return segs;
+  }
+  function costChartSvg(res) {
+    var m = res.metrics, f = res.flags;
+    if (!f.hasInput || !(m.total > 0)) {
+      return '<div class="slot-empty">급여 본인부담금·비급여 항목을 입력하면 청구서 항목 구성 막대가 그려집니다</div>';
+    }
+    var segs = costSegs(res);
+    var total = m.total > 0 ? m.total : 1;
+    var barY = 56, barH = 56;
+    var out = [];
+    out.push('<svg class="chart-svg" id="costSvg" viewBox="0 0 1000 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="청구서 항목 구성 막대" preserveAspectRatio="xMidYMid meet" data-share="' + m.sharePct + '" data-total="' + m.total + '">');
+    var head = '월 총청구액 ' + nf(m.total) + '원 — 급여 본인부담 ' + nf(m.copay) + '원 (' + M.fmtDec(m.copay / total * 100, 1) + '%) · 비급여 ' + nf(m.nonBenefit) + '원 (' + M.fmtDec(m.sharePct, 1) + '%)';
+    out.push('<text x="0" y="20" font-size="15.5" font-weight="800" fill="#33463d">' + esc(head) + '</text>');
+    var x = 0;
+    for (var j = 0; j < segs.length; j++) {
+      var s2 = segs[j];
+      var w = s2.val / total * 1000;
+      out.push('<rect class="cost-seg" data-seg="' + s2.key + '" x="' + x.toFixed(2) + '" y="' + barY + '" width="' + w.toFixed(2) + '" height="' + barH + '" fill="' + SEG_COL[s2.key] + '" stroke="#ffffff" stroke-width="1.5"><title>' +
+        esc(SEG_LABEL[s2.key] + ' ' + nf(s2.val) + '원 · 월 총청구액의 ' + M.fmtDec(s2.val / total * 100, 1) + '%') + '</title></rect>');
+      if (w >= 110) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 24) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff" pointer-events="none">' + esc(SEG_LABEL[s2.key]) + '</text>');
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 43) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff" pointer-events="none">' + nf(s2.val) + '원</text>');
+      } else if (w >= 66) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (barY + 33) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff" pointer-events="none">' + nf(s2.val) + '</text>');
+      }
+      x += w;
+    }
+    /* 비급여 60% 기준선 = 급여가 총액의 40%인 지점 */
+    var xb = 400;
+    out.push('<line x1="' + xb + '" y1="' + (barY - 12) + '" x2="' + xb + '" y2="' + (barY + barH + 8) + '" stroke="#0b1f17" stroke-width="2" stroke-dasharray="5 4"/>');
+    out.push('<text x="' + xb + '" y="42" text-anchor="start" font-size="11.5" font-weight="800" fill="#0b1f17">↑ 비급여 60% 기준선 (급여 본인부담 40% 지점)</text>');
+    [[0, '0%', 'start'], [250, '25%', 'middle'], [500, '50%', 'middle'], [750, '75%', 'middle'], [1000, '100%', 'end']].forEach(function (t) {
+      out.push('<line x1="' + t[0] + '" y1="' + (barY + barH) + '" x2="' + t[0] + '" y2="' + (barY + barH + 6) + '" stroke="#6b8077" stroke-width="1.5"/>');
+      out.push('<text x="' + t[0] + '" y="' + (barY + barH + 24) + '" text-anchor="' + t[2] + '" font-size="12.5" font-weight="700" fill="#6b8077">' + t[1] + '</text>');
+    });
+    out.push('<text x="0" y="160" font-size="12.5" font-weight="600" fill="#6b8077">일당 비급여 ' + esc(nf(m.perDayNonBenefit) + '원') + ' · 일당 총청구 ' + esc(nf(m.perDayTotal) + '원') + ' · ' + m.days + '일 기준' + (f.shareHigh ? ' · 비급여 60% 이상 주의' : ' · 비급여 60% 미만 적정') + '</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ── SVG 차트 2: 연간 본인부담상한제 게이지 ── */
+  function gaugeChartSvg(res) {
+    var m = res.metrics, f = res.flags;
+    var cap = m.cap, eligible = m.eligibleAnnual, refund = m.refund;
+    var rawMax = Math.max(cap * 1.5, eligible * 1.05, 1);
+    var max = Math.ceil(rawMax / 100000) * 100000;
+    var x0 = 70, x1 = 970, W = x1 - x0;
+    var sx = function (v) { return x0 + Math.min(max, Math.max(0, v)) / max * W; };
+    var barY = 64, barH = 40;
+    var out = [];
+    out.push('<svg class="chart-svg" id="gaugeSvg" viewBox="0 0 1000 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="연간 본인부담상한제 게이지" preserveAspectRatio="xMidYMid meet" data-cap="' + cap + '" data-eligible="' + eligible + '" data-refund="' + refund + '" data-usage="' + m.capUsagePct + '">');
+    out.push('<defs><clipPath id="gaugeClip"><rect x="' + x0 + '" y="' + barY + '" width="' + W + '" height="' + barH + '" rx="9"/></clipPath></defs>');
+    var head = m.decile + '분위 · 2026 상한액 ' + nf(cap) + '원' + (m.over120Applied ? ' (요양병원 120일 초과)' : '') + ' · 연간 합산 급여 ' + nf(eligible) + '원 = 상한액의 ' + M.fmtDec(m.capUsagePct, 1) + '%' + (refund > 0 ? ' · 예상 환급 ' + nf(refund) + '원' : '');
+    out.push('<text x="0" y="18" font-size="15.5" font-weight="800" fill="#33463d">' + esc(head) + '</text>');
+    out.push('<g clip-path="url(#gaugeClip)">');
+    out.push('<rect x="' + sx(0).toFixed(2) + '" y="' + barY + '" width="' + (sx(cap) - sx(0)).toFixed(2) + '" height="' + barH + '" fill="#cfeedd"/>');
+    out.push('<rect x="' + sx(cap).toFixed(2) + '" y="' + barY + '" width="' + Math.max(0, sx(max) - sx(cap)).toFixed(2) + '" height="' + barH + '" fill="#f6d2ce"/>');
+    out.push('</g>');
+    out.push('<text x="' + ((sx(0) + sx(cap)) / 2).toFixed(2) + '" y="' + (barY + 26) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0b5439">상한액까지 본인부담</text>');
+    out.push('<text x="' + ((sx(cap) + sx(max)) / 2).toFixed(2) + '" y="' + (barY + 26) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#a8231c">초과분 = 예상 환급</text>');
+    out.push('<line x1="' + sx(cap).toFixed(2) + '" y1="' + (barY - 6) + '" x2="' + sx(cap).toFixed(2) + '" y2="' + (barY + barH + 6) + '" stroke="#0b1f17" stroke-width="2.2" stroke-dasharray="5 3"/>');
+    out.push('<text x="' + sx(cap).toFixed(2) + '" y="' + (barY + barH + 24) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0b1f17">상한액 ' + esc(nf(cap) + '원') + '</text>');
+    var xm = sx(eligible);
+    var col = refund > 0 ? '#a8231c' : '#0b6f4d';
+    out.push('<line x1="' + xm.toFixed(2) + '" y1="' + (barY - 10) + '" x2="' + xm.toFixed(2) + '" y2="' + (barY + barH) + '" stroke="' + col + '" stroke-width="3"/>');
+    out.push('<polygon points="' + (xm - 9).toFixed(2) + ',' + (barY - 17) + ' ' + (xm + 9).toFixed(2) + ',' + (barY - 17) + ' ' + xm.toFixed(2) + ',' + (barY - 3) + '" fill="' + col + '"/>');
+    var label = '연간 ' + nf(eligible) + '원 (' + M.fmtDec(m.capUsagePct, 1) + '%)' + (refund > 0 ? ' · 환급 +' + nf(refund) + '원' : '');
+    var anchor = xm < 250 ? 'start' : (xm > 760 ? 'end' : 'middle');
+    var lx = xm < 250 ? Math.max(0, xm - 12) : (xm > 760 ? Math.min(1000, xm + 12) : xm);
+    out.push('<text x="' + lx.toFixed(2) + '" y="' + (barY - 24) + '" text-anchor="' + anchor + '" font-size="14.5" font-weight="800" fill="' + col + '">' + esc(label) + '</text>');
+    [[0, '0원', 'start'], [max, nf(max) + '원', 'end']].forEach(function (t) {
+      var tx = sx(t[0]);
+      out.push('<line x1="' + tx.toFixed(2) + '" y1="' + (barY + barH) + '" x2="' + tx.toFixed(2) + '" y2="' + (barY + barH + 6) + '" stroke="#6b8077" stroke-width="1.5"/>');
+      out.push('<text x="' + tx.toFixed(2) + '" y="' + (barY + barH + 42) + '" text-anchor="' + t[2] + '" font-size="12.5" font-weight="700" fill="#6b8077">' + esc(t[1]) + '</text>');
+    });
+    out.push('<text x="0" y="186" font-size="12.5" font-weight="600" fill="#6b8077">' + esc('초록 = 상한액까지 본인부담 · 붉은 = 상한액 초과분 = 예상 환급 · 비급여 ' + nf(m.nonBenefit) + '원은 합산 제외') + '</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function renderCostChart(res) {
+    var m = res.metrics, f = res.flags;
+    $('#costChart').innerHTML = costChartSvg(res);
+    var segs = costSegs(res);
+    $('#costLegend').innerHTML = segs.map(function (s) {
+      return '<span class="lg"><i style="background:' + SEG_COL[s.key] + '"></i>' + esc(SEG_LABEL[s.key]) + ' <b>' + nf(s.val) + '원' + (m.total > 0 ? ' · ' + M.fmtDec(s.val / m.total * 100, 1) + '%' : '') + '</b></span>';
+    }).join('') + '<span class="lg"><i style="background:#0b1f17"></i>비급여 60% 기준선</span>';
+    var z = m.sharePct >= 80 ? 'high' : (f.shareHigh ? 'warn' : 'good');
+    $$('#shareScale span').forEach(function (s) {
+      var zone = s.getAttribute('data-zone');
+      s.className = f.hasInput && zone === z ? ('on' + (z === 'warn' ? ' warn' : (z === 'high' ? ' bad' : ''))) : '';
+    });
+  }
+
+  function renderGaugeChart(res) {
+    var m = res.metrics, f = res.flags;
+    $('#gaugeChart').innerHTML = gaugeChartSvg(res);
+    $('#gaugeLegend').innerHTML =
+      '<span class="lg"><i style="background:#0b6f4d"></i>연간 합산 급여 <b>' + nf(m.eligibleAnnual) + '원 · 상한액의 ' + M.fmtDec(m.capUsagePct, 1) + '%</b></span>' +
+      '<span class="lg"><i style="background:#0b1f17"></i>2026 상한액 <b>' + nf(m.cap) + '원 (' + esc(m.bandLabel) + (m.over120Applied ? ' · 120일 초과' : '') + ')</b></span>' +
+      '<span class="lg"><i style="background:#f6d2ce"></i>예상 환급 <b>' + nf(m.refund) + '원</b></span>' +
+      (m.isHospital ? '' : '<span class="lg"><b style="color:#1d3f66">장기요양 시설급여 본인부담은 합산 제외</b></span>');
+    if (f.hasInput) {
+      $('#chartNote').textContent = '위 막대는 월 총청구액 ' + nf(m.total) + '원을 급여 본인부담 ' + nf(m.copay) + '원 · 간병비 ' + nf(m.caregiver) + '원 · 식대 ' + nf(m.meal) + '원 · 상급병실료 ' + nf(m.room) + '원 · 기저귀·위생소모품 ' + nf(m.supplies) + '원 · 기타 ' + nf(m.other) + '원으로 나눈 구성이고, 점선은 비급여 비중 60% 기준선(급여 40% 지점)입니다 — 현재 비급여 비중 ' + M.fmtDec(m.sharePct, 1) + '%. ' +
+        '아래 게이지는 연간 합산 대상 급여 본인부담 ' + nf(m.eligibleAnnual) + '원' + (m.isHospital ? ('(누적 ' + nf(m.annualPaid) + '원 + 이번 달 급여 ' + nf(m.copay) + '원)') : ('(누적 ' + nf(m.annualPaid) + '원 · 장기요양 본인부담 ' + nf(m.copay) + '원 제외)')) + '을 2026 상한액 ' + nf(m.cap) + '원(' + m.bandLabel + (m.over120Applied ? ' · 요양병원 120일 초과' : '') + ')과 비교한 위치이고, 초과분 ' + nf(m.refund) + '원이 예상 환급액입니다 · 비급여 ' + nf(m.nonBenefit) + '원은 합산 제외';
+    } else {
+      $('#chartNote').textContent = '급여 본인부담금과 비급여 항목을 입력하면 항목 구성 막대와 본인부담상한제 게이지가 그려집니다';
+    }
+  }
+
+  /* ── 청구서 대조표 ── */
+  function itemCellText(it) {
+    if (it.amount <= 0) return '해당 없음';
+    return '일 ' + nf(it.daily) + '원 · ' + it.label + ' · ' + it.ref;
+  }
+  function renderCmpTable(res) {
+    var m = res.metrics, f = res.flags, v = res.verdict;
+    function row(id, label, amount, note, cls) {
+      return '<tr class="res-row' + (cls ? ' ' + cls : '') + '" data-row="' + id + '">' +
+        '<td><b>' + esc(label) + '</b></td>' +
+        '<td id="t-' + id + '">' + amount + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(note) + '</span></td>' +
+        '</tr>';
+    }
+    var rows = '';
+    rows += row('type', '입원·입소 유형', esc(m.careShort), m.careLabel);
+    rows += row('days', '월 입원 일수', m.days + '일', '1~31일 · 일당 환산 기준');
+    rows += row('decile', '소득분위', m.decile + '분위', m.bandLabel + ' · 2026 상한액 ' + nf(m.cap) + '원' + (m.over120Applied ? ' (요양병원 120일 초과)' : ''));
+    rows += row('copay', '급여 본인부담금', nf(m.copay) + '원', '청구서상 급여 합계 · 일당 ' + nf(m.perDayCopay) + '원');
+    rows += row('copayref', '2026 급여 기준치', nf(m.copayRef) + '원', m.copayRefText + ' · 입력 ' + nf(m.copay) + '원 (' + M.fmtDec(m.copayRatioPct, 1) + '%)');
+    rows += row('caregiver', '간병비', nf(m.caregiver) + '원', itemCellText(m.items.caregiver));
+    rows += row('meal', '식대 비급여', nf(m.meal) + '원', itemCellText(m.items.meal));
+    rows += row('room', '상급병실료 · 상급침실료', nf(m.room) + '원', itemCellText(m.items.room));
+    rows += row('supplies', '기저귀·위생소모품', nf(m.supplies) + '원', itemCellText(m.items.supplies));
+    rows += row('other', '기타 비급여', nf(m.other) + '원', m.other > 0 ? '도수치료·검사·제증명 등 항목별 근거 확인 (판정 제외)' : '해당 없음');
+    rows += row('nonbenefit', '비급여 합계', nf(m.nonBenefit) + '원', '간병비 + 식대 + 상급병실료 + 기저귀 + 기타', 'totalrow');
+    rows += row('total', '월 총청구액', nf(m.total) + '원', '급여 본인부담 + 비급여 합계', 'totalrow');
+    rows += row('share', '비급여 비중', M.fmtDec(m.sharePct, 1) + '%', '일당 비급여 ' + nf(m.perDayNonBenefit) + '원 · 일당 총청구 ' + nf(m.perDayTotal) + '원 · 비급여 60% 이상 주의');
+    rows += row('eligible', '연간 합산 급여 본인부담', nf(m.eligibleAnnual) + '원', m.isHospital ? ('누적 ' + nf(m.annualPaid) + '원 + 이번 달 급여 ' + nf(m.copay) + '원') : ('누적 ' + nf(m.annualPaid) + '원 (장기요양 본인부담 ' + nf(m.copay) + '원은 합산 제외)'));
+    rows += row('cap', '2026 본인부담상한액', nf(m.cap) + '원', m.bandLabel + (m.over120Applied ? (' · 요양병원 120일 초과 (일반 ' + nf(m.capBase) + '원)') : ' · 2026.1.1~12.31 진료분'));
+    rows += row('refund', '예상 환급액', nf(m.refund) + '원', m.refund > 0 ? '연간 합산 − 상한액 · 사후환급(공단 통보 기준)' : '상한액 이하 — 환급 없음');
+    rows += row('final', '실질 최종 부담액', nf(m.finalBurden) + '원', '월 총청구액 − 상한제 예상 환급액', 'totalrow');
+    rows += row('verdict', '판정', esc(v.label), v.title);
+    $('#cmpBody').innerHTML = rows;
+
+    var note = '';
+    if (f.hasInput) {
+      note = '급여 기준치 <b>' + nf(m.copayRef) + '원</b> 대비 입력 <b>' + nf(m.copay) + '원</b> (<b>' + M.fmtDec(m.copayRatioPct, 1) + '%</b>) · 월 총청구액 <b>' + nf(m.total) + '원</b> (급여 ' + nf(m.copay) + ' + 비급여 ' + nf(m.nonBenefit) + ' · 비급여 비중 <b>' + M.fmtDec(m.sharePct, 1) + '%</b> · 일당 비급여 ' + nf(m.perDayNonBenefit) + '원)' +
+        ' · 항목별 판정: ' + M.ITEM_KEYS.map(function (k) { return M.ITEM_SHORT[k] + ' ' + m.items[k].label; }).join(' · ') +
+        ' · 연간 합산 급여 <b>' + nf(m.eligibleAnnual) + '원</b> vs 2026 상한액 <b>' + nf(m.cap) + '원</b> (' + m.bandLabel + (m.over120Applied ? ' · 120일 초과' : '') + ') → 예상 환급 <b>' + nf(m.refund) + '원</b> · 실질 최종 부담 <b>' + nf(m.finalBurden) + '원</b> → <b>' + esc(v.label) + '</b>';
+    } else {
+      note = '급여 본인부담금과 비급여 항목을 입력하면 기준치 대조·비급여 비중·항목별 판정·상한제 예상 환급액을 계산합니다';
+    }
+    note += ' · 본인부담상한제는 건강보험 급여 본인부담만 합산(비급여·선별급여·전액본인부담·상급병실 2~3인실 입원료 제외) · 예상 환급은 참고치이며 실제 확정액은 국민건강보험공단 통보 기준';
+    $('#cmpNote').innerHTML = note;
+  }
+
+  /* ── 기준표 2종 ── */
+  function renderRefTables(res) {
+    var m = res.metrics;
+    $('#itemRefBody').innerHTML = M.ITEM_REF_ROWS.map(function (r) {
+      var active = (m.isHospital && r.band === '병원') || (!m.isHospital && r.band === '시설');
+      return '<tr class="optrow' + (active ? ' activeopt' : '') + '" data-row="' + r.id + '">' +
+        '<td><b>' + esc(r.item) + '</b> <span class="chip mut">' + esc(r.band) + '</span></td>' +
+        '<td style="text-align:left">' + esc(r.ref) + '</td>' +
+        '<td>' + esc(r.ok) + '</td>' +
+        '<td>' + esc(r.warn) + '</td>' +
+        '<td>' + esc(r.bad) + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(r.src) + '</span></td>' +
+        '</tr>';
+    }).join('');
+    var curBand = M.bandForDecile(m.decile).id;
+    $('#capRefBody').innerHTML = M.CAP_REF_ROWS.map(function (r) {
+      var active = r.id === curBand;
+      return '<tr class="optrow' + (active ? ' activeopt' : '') + '" data-row="' + r.id + '">' +
+        '<td><b>' + esc(r.band) + '</b>' + (active ? ' <span class="chip warn">현재</span>' : '') + '</td>' +
+        '<td>' + esc(r.cap) + '</td>' +
+        '<td>' + esc(r.over) + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(r.note) + '</span></td>' +
+        '</tr>';
+    }).join('');
+    $('#refNote').innerHTML = '출처: 국민건강보험공단 2026년 본인부담상한제(2026.1.1~12.31 진료분 · 1분위 90만~10분위 843만 원, 요양병원 120일 초과 143만~1,096만 원 · 기준보험료는 보건복지부 고시 제2026-126호(2025년 진료분)) · 「국민건강보험법 시행령」 별표 2 · 2026년 요양병원 정액수가(점수당 단가 84.2원) · 「노인장기요양보험법」 2026년 시설급여 수가(보건복지부고시 제2025-247호) · 복지부 간병비 실태조사(2026.5 언론 인용) · 건강보험심사평가원 비급여 신고(2026.11 · 요양병원 1,218곳) · 국민건강보험공단 장기요양기관 신고(2026.12 · 식재료비 4,911곳·상급침실 1,989곳) · 2026-12-30 기준';
+  }
+
+  /* ── 진단 ── */
+  function renderFindings(res) {
+    var rank = { bad: 0, urgent: 0, warn: 1, info: 2, ok: 3 };
+    var head = res.findings.length ? [res.findings[0]] : [];
+    var list = head.concat(res.findings.slice(1).map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) {
+      return (rank[a.f.level] - rank[b.f.level]) || (a.i - b.i);
+    }).map(function (x) { return x.f; }));
+    var hiddenN = 0;
+    $('#finds').innerHTML = list.map(function (f, i) {
+      var hide = i >= 6;
+      if (hide) hiddenN++;
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amountText ? '<span class="amt">' + esc(f.amountText) + '</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 상위 6건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 청구서가 없습니다 — "현재 청구서 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · ' + esc(s.careShort || '') + ' · ' + esc(s.days || '') + '일 · 총 ' + esc(s.total) + '원 · 비급여 ' + esc(s.share) + '% · 환급 ' + esc(s.refund) + '원 · ' + esc(s.verdict || '') + '</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var now = new Date();
+    var label = (inp.name || '').trim() || '이름 없는 청구서';
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      careShort: res.metrics.careShort, days: res.metrics.days,
+      total: M.fmt(res.metrics.total), share: M.fmtDec(res.metrics.sharePct, 1), refund: M.fmt(res.metrics.refund),
+      verdict: res.verdict.label, input: inp
+    });
+    if (S.slots.length > M.MAX_SLOTS) S.slots = S.slots.slice(0, M.MAX_SLOTS);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 청구서를 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'fair');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 청구서</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 청구서를 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 청구서를 삭제했습니다');
+    }
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.res), '검증 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('carebill-guard_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  $('#in-careType').addEventListener('change', function () {
+    syncRows();
+    render();
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.type === 'file')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  fillPresets();
+  loadSlots();
+  renderSlots();
+  applyPreset('fair');
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
