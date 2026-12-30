@@ -5,7 +5,7 @@
 - 샘플 허브: https://kdjkdj1234567890-bit.github.io/kmong-samples/
 - 제작 문의: https://kmong.com/gig/893254
 
-## 업무 웹앱 44종
+## 업무 웹앱 45종
 
 | # | 도구 | 데모 |
 |---|---|---|
@@ -53,6 +53,7 @@
 | 42 | BrokerFee Guard · 부동산 중개보수 법정 상한·환산보증금·부가세·손해배상 검증기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/brokerfee-guard/) |
 | 43 | CarReg Guard · 자동차 취득세·공채 매입/할인·이전·말소 실비용 검증기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/carreg-guard/) |
 | 44 | CareBill Guard · 요양병원·요양시설 본인부담금·비급여 간병비·식대·본인부담상한제 정산 검증기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/carebill-guard/) |
+| 45 | AmbulanceFee Guard · 사설 구급차·응급이송 법정 이송처치료(기본·거리추가·야간할증·대기료) 검증기 | [열기](https://kdjkdj1234567890-bit.github.io/kmong-samples/ambulancefee-guard/) |
 
 매물 안내 페이지 1건(sema-traum-84b)은 서비스 데모와 별개입니다
 

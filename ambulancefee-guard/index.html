@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmbulanceFee Guard — 사설 구급차·응급이송 법정 이송처치료(기본·거리추가·할증·대기) 검증기</title>
+<meta name="description" content="사설 구급차·응급이송 영수증 검증기 — 구급차 유형(일반 구급차·특수 구급차)과 운용 주체(의료기관·응급환자이송업자 / 비영리법인), 환자가 실제로 탑승한 편도 거리(km), 출발 시각(평일 주간·평일 야간 18:00~다음 날 09:00·토요일·일요일·공휴일 20% 할증), 병원 도착 후 대기 시간(30분 초과부터 10분 단위 6,000원)을 넣으면 2026. 8. 14. 시행 응급의료에 관한 법률 시행규칙 별표 3 이송처치료 기준으로 법정 상한을 계산합니다. 영수증에 청구된 기본요금·추가요금(10km 초과 1km당)·할증요금·대기요금과 부가세 별도·왕복 공차료·의료인 동승료·기타 명목을 항목별로 대조해 적정·주의·과다청구 의심으로 판정하고, 법정 상한 대비 초과 차액과 비율을 계산합니다. 부당청구 유형 체크리스트와 보건소 신고용 요약·CSV·1장 PDF까지 출력합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta property="og:title" content="AmbulanceFee Guard — 사설 구급차·응급이송 법정 이송처치료 검증기">
+<meta property="og:description" content="사설 구급차 영수증의 기본요금(일반 40,000원·특수 95,500원)·10km 초과 1km당 추가요금·평일 야간·휴일 20% 할증·30분 초과 대기요금(10분당 6,000원)을 2026. 8. 14. 시행 별표 3 기준으로 계산하고, 부가세 별도·왕복 공차료·의료인 동승료 등 법정 외 항목을 잡아내 과다청구 여부를 판정하는 정적 웹앱">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kdjkdj1234567890-bit.github.io/kmong-samples/ambulancefee-guard/">
+<link rel="canonical" href="https://kdjkdj1234567890-bit.github.io/kmong-samples/ambulancefee-guard/">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+
+:root{
+  --ink:#101a16; --ink2:#33463d; --mut:#6b8077; --line:#dce5e0; --line2:#edf2ef;
+  --paper:#f2f5f3; --white:#fff;
+  --navy:#0b1f17; --navy2:#123024;
+  --accent:#157a52; --accent2:#0b5439; --accent-soft:#e8f6ef; --accent-bright:#9fe8c4;
+  --brass:#a67c28; --brass-soft:#fbf4e3;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(11,31,23,.08); --shadow-sm:0 2px 10px rgba(11,31,23,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2d6cc;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#2fa473,#0b5439);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(21,122,82,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8aa79a;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#c4f0dc;background:rgba(21,122,82,.28);border:1px solid rgba(47,164,115,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#9fe8c4;box-shadow:0 0 0 3px rgba(159,232,196,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#0b1f17;background:#8fd0b1;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#0f2a1f 60%,#16382a 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(21,122,82,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#c4f0dc;border:1px solid rgba(196,240,220,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(159,232,196,.16)}
+.hero p{margin:0;color:#a9c0b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-side span{font-size:11.5px;color:#86a193;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#c4f0dc;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b3dcc9;background:#f2fbf6}
+.pill.on{background:var(--accent-soft);border-color:#9ad2b7;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f5ef;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+.option-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.option-tabs .pill{flex:0 1 auto}
+.option-tabs .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.option-tabs .pill.on span{color:#c4f0dc}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+.row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2,.row2+.row1,.row3+.row1,.checks+.row2,.row2+.checks,.derived+.row2,.checks+.checks,.row3+.derived,.row2+.derived,.row1+.row3,.row1+.derived,.row1+.row1{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input:disabled{background:#f1f3f5;color:var(--mut)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8e3cf;outline-offset:1px;border-color:#45a47e}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%237d7263' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#eef9f3;border:1px solid #c9e7d8;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.derived.blue{background:#f3f7fc;border-color:#dce8f5}
+.derived.blue b{color:#123a6a}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f2fbf6;border-color:#b3dcc9}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict.none .vbadge{background:linear-gradient(150deg,#8c8578,#575046)}
+.verdict.none b{color:var(--ink2)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:12px;flex:none;text-align:right}
+.vstat div b{font-size:14px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+.vreasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.reason{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:#fbfdfc;color:var(--ink2)}
+.reason.ok{background:var(--ok-soft);border-color:#cbe9dd;color:var(--ok)}
+.reason.warn{background:var(--warn-soft);border-color:#f0dfbd;color:var(--warn)}
+.reason.bad{background:var(--bad-soft);border-color:#f0cfcb;color:var(--bad)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#eaf8f1,#d6f0e2);border-color:#bfe3d1}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfdfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* charts */
+.charts-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.chart-box{border:1px solid var(--line2);border-radius:12px;background:#f9fbfa;padding:10px;min-width:0}
+.chart-title{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--ink2)}
+.chart-svg{display:block;width:100%;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 0;font-size:10.5px;color:var(--mut)}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chart-legend .lg i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.chart-legend .lg b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.chart-note{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.5}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfdfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:92px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f3f8f6;font-weight:800;border-top:1px solid var(--line)}
+tr.activeopt td{background:#eaf8f1!important;font-weight:700;border-top:1px solid #ecd6b1;border-bottom:1px solid #ecd6b1}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.res-table{min-width:560px}
+.ch-table{min-width:600px}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li.info .dot{background:#5d7da3}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;line-height:1.45}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.ok .amt{color:var(--ok)}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.bad .amt{color:var(--bad)}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+.finds li.warn .amt{color:var(--warn)}
+
+/* slots */
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0b1f17;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0b1f17;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(11,31,23,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#86a193;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2d6cc;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#8fd0b1;color:#0b1f17}
+.cta-bar a.main:hover{background:#a3dcc0}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.9}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.slot-list,.print-hide-print,.vreasons,.chart-legend,.chart-note,.option-tabs{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #0b1f17}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .basis-cell{padding:2px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .charts-grid{grid-template-columns:1.05fr 1fr;gap:4px}
+  .chart-box{padding:3px;border-radius:5px;background:#fff}
+  .chart-title{font-size:7.6px;margin-bottom:1px}
+  .chart-svg{max-height:34mm}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.4px}
+  th,td{padding:0.8px 3px}
+  th{font-size:6.9px}
+  td .note{display:none}
+  .res-table,.ch-table{min-width:0}
+  .checkline{font-size:7.8px;margin-top:2px}
+  .chip{font-size:7.2px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px;line-height:1.25}
+  .finds li .amt{font-size:7.8px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#6b8077}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+  .charts-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand{min-height:44px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],input[type=datetime-local],select{min-height:46px;font-size:16px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .res-table{min-width:600px}
+  .ch-table{min-width:820px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+  .slot-btn{min-height:44px}
+}
+
+/* ── PestQuote Guard 추가분 ── */
+[hidden]{display:none!important}
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.derived.green{background:#eef8f3;border-color:#cbe9db}
+.derived.green b{color:var(--ok)}
+.derived.red{background:#fdf1f0;border-color:#f0cfcb}
+.derived.red b{color:var(--bad)}
+.limits{display:grid;gap:11px}
+.lbar .lhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.lbar .lhead b{font-variant-numeric:tabular-nums;font-size:12.5px}
+.lbar .lhead span{color:var(--mut);font-weight:600}
+.lbar .track{height:12px;border-radius:999px;background:#eef1f4;overflow:hidden;margin-top:5px}
+.lbar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#12a06f,#0b6f4d);transition:width .25s ease}
+.lbar.near .fill{background:linear-gradient(90deg,#e0ad3a,#b07a0b)}
+.lbar.over .fill{background:linear-gradient(90deg,#cf463b,#8c1a14)}
+.lbar .lsub{font-size:10.8px;color:var(--mut);margin-top:4px;line-height:1.45}
+.limit-box{margin-top:11px;padding:10px 12px;border-radius:10px;border:1px solid #cbe9db;background:#f2faf6;font-size:12px;color:var(--ink2);line-height:1.55}
+.limit-box.near{border-color:#f0dfbd;background:#fffbf1}
+.limit-box.over{border-color:#f0cfcb;background:#fff7f6;color:var(--bad)}
+.limit-box b{font-size:13px}
+.limit-box span{display:block;color:var(--mut);margin-top:2px;font-size:11.2px}
+.limit-box.near span{color:var(--warn)}
+.limit-box.over span{color:var(--bad)}
+.taxchip{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;vertical-align:middle}
+.taxchip.exempt{background:var(--ok-soft);color:var(--ok)}
+.taxchip.taxable{background:var(--bad-soft);color:var(--bad)}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.row4 .field>span{font-size:10px}
+.ch-table th:first-child,.ch-table td:first-child{min-width:158px}
+.ch-table td:last-child,.ch-table th:last-child{text-align:left;white-space:normal;min-width:150px}
+@media(max-width:560px){.ch-table th:first-child,.ch-table td:first-child{min-width:136px}.ch-table td:last-child,.ch-table th:last-child{min-width:140px}}
+@media print{
+  .limits{gap:3px}
+  .lbar .lhead{font-size:7.4px}
+  .lbar .lhead b{font-size:7.4px}
+  .lbar .track{height:5px;margin-top:1.5px}
+  .lbar .lsub{display:none}
+  .limit-box{margin-top:3px;padding:2px 7px;font-size:7.6px;line-height:1.35}
+  .limit-box b{font-size:8.2px}
+  .limit-box span{display:none}
+  .ch-table th:last-child,.ch-table td:last-child{display:none}
+  .ch-table th:first-child,.ch-table td:first-child{min-width:0}
+  .chart-title{font-size:7.2px}
+  .panel-body{padding:1px 8px 2px}
+  .kpi em{display:none}
+  .basis-grid{gap:1.5px}
+  .foot-note{display:none}
+  .calc-rule{display:none}
+}
+
+
+/* ── PestQuote Guard 신규 ── */
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.judge-scale{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.judge-scale span{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);background:#fbfdfc}
+.judge-scale span.on{border-color:#9ad2b7;background:#e8f6ef;color:#0b5439}
+.judge-scale span.on.bad{border-color:#f0cfcb;background:#fdebea;color:#a8231c}
+.judge-scale span.on.warn{border-color:#f0dfbd;background:#fff4de;color:#8a5a06}
+.judge-scale span.on.info{border-color:#c9dbef;background:#eef4fb;color:#1d3f66}
+
+/* 인쇄: 메모 열 숨김에 맞춰 3번째 열 제거 */
+@media print{
+  .res-table th:nth-child(3), .res-table td:nth-child(3){display:none}
+  .res-table{min-width:0}
+  .charts-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ── BrokerFee Guard 추가분 ── */
+.judge-scale span.on{font-weight:800}
+@media print{.calc-rule{display:none}}
+/* ── CarReg Guard 추가분 ── */
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.info b{color:var(--ink2)}
+.derived.green{background:#eef8f3;border-color:#cbe9db}
+.derived.green b{color:var(--ok)}
+.ch-table th:first-child,.ch-table td:first-child{min-width:170px}
+.ch-table td{white-space:normal;text-align:left;vertical-align:top;line-height:1.45}
+.ch-table th:nth-child(2),.ch-table td:nth-child(2),.ch-table th:nth-child(3),.ch-table td:nth-child(3){white-space:nowrap;text-align:right}
+@media(max-width:560px){.ch-table th:first-child,.ch-table td:first-child{min-width:150px}}
+@media print{.ch-table td{white-space:normal}.ch-table th:last-child,.ch-table td:last-child{display:none}.ch-table th:nth-child(3),.ch-table td:nth-child(3){display:table-cell}}
+
+
+/* ── CareBill Guard 추가분 ── */
+.reason.info{background:#eef4fb;border-color:#d3e1f2;color:#1d3f66}
+label.chk{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.3px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.4}
+label.chk input{width:20px;height:20px;flex:none;accent-color:var(--accent);margin:0}
+label.chk b{color:var(--accent2)}
+label.chk:has(input:disabled){opacity:.55;cursor:default}
+.kpi b{white-space:nowrap}
+.kpi b span{white-space:nowrap}
+@media(max-width:1350px){.kpi b{font-size:16.5px}}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+@media(max-width:560px){label.chk{min-height:48px;font-size:12.3px}}
+@media print{.chk{display:none}.res-table th:nth-child(3),.res-table td:nth-child(3){display:none}}
+
+/* ── AmbulanceFee Guard 추가분 ── */
+.chart-legend .lg{white-space:normal;align-items:flex-start}
+.chart-legend .lg i{margin-top:4px}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AmbulanceFee Guard — 사설 구급차·응급이송 법정 이송처치료 검증기","url":"https://kdjkdj1234567890-bit.github.io/kmong-samples/ambulancefee-guard/","description":"사설 구급차 이송 영수증 검증기 — 구급차 유형(일반·특수 구급차)과 운용 주체(의료기관·응급환자이송업자 / 비영리법인), 실제 탑승 편도 거리, 출발 시각(평일 주간·평일 야간 18:00~09:00·토요일·일요일·공휴일 20% 할증), 병원 도착 후 대기 시간(30분 초과부터 10분 단위 6,000원)을 넣으면 2026. 8. 14. 시행 응급의료에 관한 법률 시행규칙 별표 3 이송처치료 기준으로 법정 상한을 계산합니다. 영수증에 청구된 기본요금·추가요금·할증요금·대기요금과 부가세 별도·왕복 공차료·의료인 동승료·기타 항목을 대조해 적정·주의·과다청구 의심으로 판정하고, 초과 차액과 비율을 계산합니다","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/></svg></span>
+      <span><b>AmbulanceFee Guard</b><span class="brandsub">사설 구급차·응급이송 법정 이송처치료 검증기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">AMBULANCEFEE GUARD · 사설 구급차·응급이송 이송처치료 검증 · 2026. 8. 14. 시행 별표 3 · 3초 판정</span>
+      <h1>사설 구급차 이송 영수증, <em>법정 이송처치료</em>로 3초 검증</h1>
+      <p>구급차 유형(일반·특수)과 운용 주체(의료기관·응급환자이송업자 / 비영리법인), 환자가 실제로 탑승한 편도 거리, 출발 시각(평일 18:00~다음 날 09:00·토요일·일요일·공휴일 20% 할증), 병원 도착 후 대기 시간(30분 초과부터 10분 단위 6,000원)을 넣으면 법정 상한을 계산합니다. 영수증에 청구된 기본요금·추가요금·할증요금·대기요금과 부가세 별도·왕복 공차료·의료인 동승료·기타 명목을 대조해 적정·주의·과다청구 의심으로 판정하고 초과 차액과 비율을 보여 줍니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-verdict">—</b><span>청구 판정</span></div>
+      <div><b id="h-ratio">—</b><span>법정 상한 대비</span></div>
+      <div><b id="h-excess">—</b><span>차액 (초과분)</span></div>
+      <div><b id="h-total">—</b><span>영수증 청구액</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>프리셋 · 구급차 유형 · 운용 주체 · 거리 · 출발 시각</h2>
+          <span class="hint">2026. 8. 14. 시행<br>별표 3 기준</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋 3종 — 적정(일반 구급차 8km 주간) · 주의(특수 구급차 25km 야간·대기) · 과다청구 의심(특수 15km + 공차료·동승료)을 고르면 값이 한 번에 채워집니다</p>
+          <div class="row1">
+            <label class="field"><span>영수증 이름</span><input type="text" id="in-name" maxlength="60" value="일반 구급차 8km 주간 (적정)" placeholder="예: 아버지 응급실 이송 영수증" aria-label="영수증 이름"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>구급차 유형</span><select id="in-type" aria-label="구급차 유형"></select></label>
+            <label class="field"><span>운용 주체 (별표 3 구분)</span><select id="in-operator" aria-label="운용 주체"></select></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>이송거리 — 실제 탑승 편도 (km)</span><input type="number" id="in-distance" min="0" max="500" step="0.1" inputmode="decimal" value="8" aria-label="이송거리"></label>
+            <label class="field"><span>병원 도착 후 대기 시간 (분)</span><input type="number" id="in-wait" min="0" max="240" step="1" inputmode="numeric" value="20" aria-label="대기 시간"></label>
+          </div>
+          <div class="row1" style="margin-top:9px">
+            <label class="field"><span>출발 시각 (할증 구간 자동 판정 — 평일 18:00~다음 날 09:00, 토·일 전일 20%)</span><input type="datetime-local" id="in-departure" value="2026-12-28T14:30" aria-label="출발 시각"></label>
+          </div>
+          <div class="row1" style="margin-top:9px">
+            <label class="chk" id="holidayWrap"><input type="checkbox" id="in-holiday" aria-label="공휴일 출발"><span>출발일이 <b>공휴일</b> (관공서의 공휴일에 관한 규정 제2조·제3조) — 시간대와 관계없이 하루 종일 20% 할증 · 토요일·일요일은 자동 적용</span></label>
+          </div>
+          <div class="derived">
+            <span id="surchargeDerived">출발 2026-12-28 14:30 (월) → 평일 주간 (09:00~18:00) · 할증 없음</span>
+            <span>할증 <b id="surchargeQuick">할증 없음</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="legalDerived">법정 상한 40,000원 = 기본 40,000 (10km 이내 · 추가 0) + 할증 0 + 대기 0</span>
+            <span>법정 상한 <b id="legalQuick">40,000원</b></span>
+          </div>
+          <p class="sub"><b>법정 이송처치료 (2026. 8. 14. 시행)</b> — 일반 구급차 기본 40,000원·1km당 1,500원(비영리법인 26,600원·1,000원), 특수 구급차 기본 95,500원·1km당 2,300원(비영리법인 63,600원·1,500원)이고, 10km 초과분에만 거리 추가요금을 부과합니다. <b>할증</b>은 평일 18:00~다음 날 09:00과 토요일·일요일·공휴일 전일에 기본·추가요금의 20%를 가산합니다. <b>대기요금</b>은 병원 도착 후 환자 인계까지 30분을 초과하면 30분 1초~40분 1단위, 이후 10분마다 1단위(6,000원)를 부과합니다. 이송거리는 환자가 실제로 탑승한 거리(편도) 기준이며, 119 구급차는 무료입니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>영수증에 청구된 금액 — 항목별 입력</h2>
+          <span class="hint">영수증에 찍힌 금액 그대로<br>없는 항목은 0</span>
+        </div>
+        <div class="panel-body">
+          <div class="row2">
+            <label class="field"><span>① 기본요금 (10km 이내) — 청구액</span><input type="number" id="in-billedBase" min="0" step="100" inputmode="numeric" value="40000" aria-label="영수증 기본요금"></label>
+            <label class="field"><span>② 추가요금 (10km 초과) — 청구액</span><input type="number" id="in-billedExtra" min="0" step="100" inputmode="numeric" value="0" aria-label="영수증 추가요금"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>③ 할증요금 — 청구액</span><input type="number" id="in-billedSurcharge" min="0" step="100" inputmode="numeric" value="0" aria-label="영수증 할증요금"></label>
+            <label class="field"><span>④ 대기요금 — 청구액</span><input type="number" id="in-billedWait" min="0" step="100" inputmode="numeric" value="0" aria-label="영수증 대기요금"></label>
+          </div>
+          <div class="sep"><span>법정 외 · 부당청구 의심 항목</span><b>별표 3에 없는 항목은 0으로</b></div>
+          <div class="row2">
+            <label class="field"><span>부가세 별도 (10%) — 청구액</span><input type="number" id="in-billedVat" min="0" step="100" inputmode="numeric" value="0" aria-label="부가세 별도"></label>
+            <label class="field"><span>왕복 · 공차료 — 청구액</span><input type="number" id="in-billedRoundtrip" min="0" step="1000" inputmode="numeric" value="0" aria-label="왕복·공차료"></label>
+          </div>
+          <div class="row2" style="margin-top:9px">
+            <label class="field"><span>의료인 · 응급구조사 동승료 — 청구액</span><input type="number" id="in-billedMedic" min="0" step="1000" inputmode="numeric" value="0" aria-label="의료인 동승료"></label>
+            <label class="field"><span>기타 명목 (산소·장비·소모품 등) — 청구액</span><input type="number" id="in-billedOther" min="0" step="1000" inputmode="numeric" value="0" aria-label="기타 명목"></label>
+          </div>
+          <div class="derived">
+            <span id="billedDerived">영수증 청구액 40,000원 = 기본 40,000 + 추가 0 + 할증 0 + 대기 0 + 법정 외 0원</span>
+            <span>영수증 청구액 <b id="billedQuick">40,000원</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="excessDerived">법정 상한 40,000원 대비 0원 (100.0%) → 적정</span>
+            <span>차액 <b id="excessQuick">0원</b></span>
+          </div>
+          <p class="sub"><b>부가세 별도 청구</b>는 응급환자이송업의 응급환자이송용역이 부가가치세 면세(부가가치세법 시행령 제35조 제9호)이므로 법정 요금 외 비용입니다. <b>왕복·공차료</b>는 이송거리가 환자가 실제로 탑승한 거리(편도)이므로 별도 부과할 근거가 없고, <b>의료인·응급구조사 동승료</b>는 2026. 8. 14. 개정으로 폐지됐습니다. 응급의료법 제24조②는 이송처치료 외 별도의 비용을 받는 것을 금지합니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">입력 대기</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-ratio">0</b><span>법정 상한 대비</span></div>
+          <div><b id="v-excess">0</b><span>차액</span></div>
+          <div><b id="v-total">0</b><span>영수증 청구</span></div>
+        </div>
+      </div>
+      <div class="vreasons" id="vReasons"></div>
+
+      <div class="print-head">
+        <h1>구급차 이송처리료 검증 리포트 — <span id="p-title">—</span></h1>
+        <p>판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi hl" id="kpi-total"><span>영수증 청구액</span><b><span id="k-total">0</span><i>원</i></b><em id="k-total-s">—</em></div>
+        <div class="kpi" id="kpi-legal"><span>법정 상한 (별표 3)</span><b><span id="k-legal">0</span><i>원</i></b><em id="k-legal-s">—</em></div>
+        <div class="kpi" id="kpi-excess"><span>차액 (청구 − 법정 상한)</span><b><span id="k-excess">0</span><i>원</i></b><em id="k-excess-s">—</em></div>
+        <div class="kpi" id="kpi-ratio"><span>법정 상한 대비 청구 비율</span><b><span id="k-ratio">0</span><i>%</i></b><em id="k-ratio-s">—</em></div>
+        <div class="kpi" id="kpi-base"><span>기본요금 (법정)</span><b><span id="k-base">0</span><i>원</i></b><em id="k-base-s">—</em></div>
+        <div class="kpi" id="kpi-extra"><span>거리 추가요금 (법정)</span><b><span id="k-extra">0</span><i>원</i></b><em id="k-extra-s">—</em></div>
+        <div class="kpi" id="kpi-surcharge"><span>할증요금 20% (법정)</span><b><span id="k-surcharge">0</span><i>원</i></b><em id="k-surcharge-s">—</em></div>
+        <div class="kpi" id="kpi-wait"><span>대기요금 (법정)</span><b><span id="k-wait">0</span><i>원</i></b><em id="k-wait-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>판정 요약</h2>
+          <span class="hint">유형·운용 주체·법정 상한<br>청구액·차액·판정을 한눈에</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>구급차 유형 · 이송거리</span><b id="b-type">—</b></div>
+            <div class="basis-cell"><span>운용 주체</span><b id="b-op">—</b></div>
+            <div class="basis-cell"><span>법정 상한</span><b id="b-legal">—</b></div>
+            <div class="basis-cell"><span>영수증 청구액</span><b id="b-billed">—</b></div>
+            <div class="basis-cell"><span>차액 · 법정 상한 대비</span><b id="b-excess">—</b></div>
+            <div class="basis-cell"><span>판정</span><b id="b-verdict">—</b></div>
+          </div>
+          <p class="basis-reason" id="b-note">—</p>
+          <p class="basis-rule" id="b-rule">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="chartPanel">
+        <div class="panel-head">
+          <h2>청구액 구성 vs 법정 기준 막대 · 법정 상한 대비 위치 게이지 (SVG)</h2>
+          <span class="hint">위: 법정 요금 vs 영수증 청구 구성<br>아래: 청구액이 법정 상한 위 어디인지</span>
+        </div>
+        <div class="panel-body">
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">청구액 구성 막대 — 법정 요금(기본·추가·할증·대기) vs 영수증(법정 항목 + 법정 외 항목)</h3>
+              <div class="judge-scale" id="shareScale">
+                <span data-zone="ok">법정 상한 이내 · 적정</span>
+                <span data-zone="warn">법정 상한 10% 이내 초과 · 주의</span>
+                <span data-zone="bad">10% 초과 또는 법정 외 항목 · 과다청구 의심</span>
+              </div>
+              <div id="costChart"></div>
+              <div class="chart-legend" id="costLegend"></div>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">법정 기준 대비 청구액 위치 게이지 — 법정 상한 · 초과 10% 경계</h3>
+              <div id="gaugeChart"></div>
+              <div class="chart-legend" id="gaugeLegend"></div>
+            </div>
+          </div>
+          <p class="chart-note" id="chartNote">영수증 청구 금액을 입력하면 법정 기준 막대와 위치 게이지가 그려집니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>영수증 대조표 (항목별 상세)</h2>
+          <span class="hint">유형·거리·출발 시각·대기<br>법정 vs 청구 항목별 대조</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="cmpTable">
+              <thead><tr><th>항목</th><th>금액 · 값</th><th>기준 · 메모</th></tr></thead>
+              <tbody id="cmpBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="cmpNote"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide" id="refPanel">
+        <div class="panel-head">
+          <h2>2026 법정 이송처치료 기준표 / 부당청구 흔한 유형 체크리스트</h2>
+          <span class="hint">응급의료법 시행규칙 별표 3<br>2026. 7. 13. 개정 · 8. 14. 시행</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap" style="margin-bottom:12px">
+            <table class="ch-table" id="refTable">
+              <thead><tr><th>구분</th><th>운용 주체</th><th>기본요금 (10km 이내)</th><th>추가요금 (10km 초과)</th><th>비고</th></tr></thead>
+              <tbody id="refBody"></tbody>
+            </table>
+          </div>
+          <div class="tbl-wrap">
+            <table class="ch-table" id="checkTable">
+              <thead><tr><th>부당청구 유형</th><th>이 계산기에서 잡히는 조건</th><th>근거</th></tr></thead>
+              <tbody id="checkBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="refNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과 · 과다청구 의심 항목</h2>
+          <span class="hint">항목별 법정 대조·법정 외 항목<br>할증·대기 계산 근거까지</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 영수증 저장</button>
+            <button class="btn" id="btnSummary" type="button">검증 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 영수증은 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 유형·거리·금액 입력으로 바로 계산합니다 (최대 8건)</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 사설 구급차·응급이송 영수증의 이송처치료를 「응급의료에 관한 법률 시행규칙」 별표 3 이송처치료의 기준(2026. 7. 13. 개정 · 2026. 8. 14. 이송 시작분부터 시행), 「응급의료에 관한 법률」 제24조②·제55조, 「부가가치세법 시행령」 제35조 제9호에 비추어 시뮬레이션하는 참고용 도구이며 의료·법률 자문이 아닙니다. 실제 분쟁 시 관할 보건소·응급의료포털 확인 기준입니다 · AmbulanceFee Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 영수증 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 기준일 2026-12-31 — 「응급의료에 관한 법률 시행규칙」 별표 3 이송처치료의 기준(개정 2026. 7. 13. · 시행 2026. 8. 14. 이송 시작분부터): 일반 구급차 기본 40,000원·1,500원/km(비영리법인 26,600원·1,000원/km), 특수 구급차 기본 95,500원·2,300원/km(비영리법인 63,600원·1,500원/km), 할증 평일 18:00~다음 날 09:00·토요일·일요일·공휴일 전일 기본·추가요금의 20%, 대기 병원 도착 30분 초과부터 10분 단위 6,000원. 2014년 이후 12년 만의 개정으로 일반 구급차 의료인 동승 부가요금(15,000원)은 폐지됐습니다. 법정 이송처치료는 매년·개정에 따라 바뀔 수 있으니 청구 전후 관할 보건소와 응급의료포털( 국립중앙의료원 1339 · www.e-gen.or.kr )에서 최종 확인하세요
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 45종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 45종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.AFG;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'ambulancefee-guard.slots.v1';
+  var S = { preset: 'fair', input: null, res: null, slots: [] };
+  var TODAY = M.todayISO();
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  var SEG_COL = { base: '#157a52', extra: '#2f5f8f', surcharge: '#a67c28', wait: '#3f8f8a', vat: '#cf463b', roundtrip: '#a8231c', medic: '#7a5ea8', other: '#8a8f98' };
+  var SEG_SHORT = { base: '기본', extra: '거리추가', surcharge: '할증', wait: '대기', vat: '부가세', roundtrip: '왕복·공차', medic: '동승료', other: '기타' };
+  var SEG_LABEL = { base: '기본요금', extra: '거리 추가요금', surcharge: '할증요금 20%', wait: '대기요금', vat: '부가세 별도', roundtrip: '왕복·공차료', medic: '의료인 동승료', other: '기타 명목' };
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-type').innerHTML = M.AMB_TYPES.map(function (t) { return '<option value="' + t.id + '">' + esc(t.label) + '</option>'; }).join('');
+    $('#in-operator').innerHTML = M.OPERATORS.map(function (o) { return '<option value="' + o.id + '">' + esc(o.label) + '</option>'; }).join('');
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    $('#in-name').value = inp.name === '구급차 이송 영수증' ? '' : inp.name;
+    $('#in-type').value = inp.type;
+    $('#in-operator').value = inp.operator;
+    $('#in-distance').value = inp.distance;
+    $('#in-wait').value = inp.waitMin;
+    $('#in-departure').value = inp.departure;
+    $('#in-holiday').checked = !!inp.holiday;
+    $('#in-billedBase').value = inp.billedBase;
+    $('#in-billedExtra').value = inp.billedExtra;
+    $('#in-billedSurcharge').value = inp.billedSurcharge;
+    $('#in-billedWait').value = inp.billedWait;
+    $('#in-billedVat').value = inp.billedVat;
+    $('#in-billedRoundtrip').value = inp.billedRoundtrip;
+    $('#in-billedMedic').value = inp.billedMedic;
+    $('#in-billedOther').value = inp.billedOther;
+  }
+  function readInput() {
+    return {
+      preset: S.preset, today: TODAY,
+      name: $('#in-name').value,
+      type: $('#in-type').value,
+      operator: $('#in-operator').value,
+      distance: M.num($('#in-distance').value),
+      departure: $('#in-departure').value,
+      holiday: $('#in-holiday').checked,
+      waitMin: M.num($('#in-wait').value),
+      billedBase: M.num($('#in-billedBase').value),
+      billedExtra: M.num($('#in-billedExtra').value),
+      billedSurcharge: M.num($('#in-billedSurcharge').value),
+      billedWait: M.num($('#in-billedWait').value),
+      billedVat: M.num($('#in-billedVat').value),
+      billedRoundtrip: M.num($('#in-billedRoundtrip').value),
+      billedMedic: M.num($('#in-billedMedic').value),
+      billedOther: M.num($('#in-billedOther').value)
+    };
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    S.input = input; S.res = res;
+    var m = res.metrics, v = res.verdict, f = res.flags;
+
+    /* 파생 표시 */
+    $('#surchargeDerived').textContent = '출발 ' + m.departureDisplay + ' → ' + m.zoneLabel + (m.surchargeApplies ? ' · 기본 ' + nf(m.base) + ' + 추가 ' + nf(m.extraFee) + '의 20% = ' + nf(m.surcharge) + '원' : ' · 할증요금 없음');
+    $('#surchargeQuick').textContent = m.surchargeApplies ? ('20% · +' + nf(m.surcharge) + '원') : '할증 없음';
+    $('#legalDerived').textContent = '법정 상한 ' + nf(m.legalMax) + '원 = 기본 ' + nf(m.base) + (m.extraFee > 0 ? ' + 추가 ' + nf(m.extraFee) + ' (' + m.extraKm + 'km × ' + nf(m.perKm) + '원)' : ' (10km 이내 · 추가 0)') + ' + 할증 ' + nf(m.surcharge) + ' + 대기 ' + nf(m.waitFee) + (m.waitUnits > 0 ? ' (' + m.waitUnits + '단위)' : '');
+    $('#legalQuick').textContent = nf(m.legalMax) + '원';
+    $('#billedDerived').textContent = '영수증 청구액 ' + nf(m.billedTotal) + '원 = 기본 ' + nf(m.billedBase) + ' + 추가 ' + nf(m.billedExtra) + ' + 할증 ' + nf(m.billedSurcharge) + ' + 대기 ' + nf(m.billedWait) + ' + 법정 외 ' + nf(m.forbiddenTotal) + '원';
+    $('#billedQuick').textContent = nf(m.billedTotal) + '원';
+    if (f.hasInput) {
+      $('#excessDerived').textContent = '법정 상한 ' + nf(m.legalMax) + '원 대비 ' + M.signed(m.excess) + '원 (' + M.fmtDec(m.billedPct, 1) + '%) → ' + v.label;
+      $('#excessQuick').textContent = M.signed(m.excess) + '원';
+    } else {
+      $('#excessDerived').textContent = '영수증 청구 금액을 입력하면 법정 상한과 대조합니다';
+      $('#excessQuick').textContent = '—';
+    }
+
+    /* hero */
+    $('#h-verdict').textContent = v.label;
+    $('#h-ratio').innerHTML = f.hasInput ? (M.fmtDec(m.billedPct, 1) + '<i>%</i>') : '—';
+    $('#h-excess').innerHTML = f.hasInput ? (esc(M.signed(m.excess)) + '<i>원</i>') : '—';
+    $('#h-total').innerHTML = nf(m.billedTotal) + '<i>원</i>';
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + v.level;
+    $('#vbadgeText').textContent = v.label;
+    $('#vtitle').textContent = v.title;
+    $('#vsub').textContent = v.sub;
+    $('#v-ratio').textContent = f.hasInput ? (M.fmtDec(m.billedPct, 1) + '%') : '—';
+    $('#v-excess').textContent = f.hasInput ? (M.signed(m.excess) + '원') : '—';
+    $('#v-total').textContent = nf(m.billedTotal) + '원';
+    var vr = $('#vReasons');
+    if (v.reasons.length) {
+      vr.style.display = '';
+      vr.innerHTML = v.reasons.map(function (r) { return '<span class="reason ' + r.level + '">' + esc(r.text) + '</span>'; }).join('');
+    } else {
+      vr.style.display = 'none';
+      vr.innerHTML = '';
+    }
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = m.name + ' · ' + m.typeShort + ' · ' + m.operatorShort + ' · ' + m.distance + 'km';
+    $('#p-verdict').textContent = v.label;
+    $('#p-summary').textContent = '영수증 청구액 ' + nf(m.billedTotal) + '원 vs 법정 상한 ' + nf(m.legalMax) + '원 · 차액 ' + M.signed(m.excess) + '원 (' + M.fmtDec(m.billedPct, 1) + '%) · 출발 ' + m.departureDisplay + ' (' + m.zoneLabel + ') · 대기 ' + m.waitMin + '분';
+    $('#p-today').textContent = TODAY;
+
+    /* KPI */
+    $('#k-total').textContent = nf(m.billedTotal);
+    $('#k-total-s').textContent = '기본 ' + nf(m.billedBase) + ' · 추가 ' + nf(m.billedExtra) + ' · 할증 ' + nf(m.billedSurcharge) + ' · 대기 ' + nf(m.billedWait) + (m.forbiddenTotal > 0 ? ' · 법정 외 ' + nf(m.forbiddenTotal) : '');
+    $('#k-legal').textContent = nf(m.legalMax);
+    $('#k-legal-s').textContent = '기본 ' + nf(m.base) + ' + 추가 ' + nf(m.extraFee) + ' + 할증 ' + nf(m.surcharge) + ' + 대기 ' + nf(m.waitFee);
+    $('#k-excess').textContent = M.signed(m.excess);
+    $('#k-excess-s').textContent = !f.hasInput ? '입력 대기' : (m.excess > 0 ? ('법정 상한의 ' + M.fmtDec(m.billedPct, 1) + '% — ' + (f.excessOverWarn ? '10% 초과' : '10% 이내')) : (m.excess < 0 ? ('법정 상한의 ' + M.fmtDec(m.billedPct, 1) + '% — 이하') : '법정 상한과 일치'));
+    $('#k-ratio').textContent = f.hasInput ? M.fmtDec(m.billedPct, 1) : '0';
+    $('#k-ratio-s').textContent = '100% 이하 적정 · 110% 초과 시 과다 의심';
+    $('#k-base').textContent = nf(m.base);
+    $('#k-base-s').textContent = m.typeShort + ' · ' + m.operatorShort + ' · 10km 이내';
+    $('#k-extra').textContent = nf(m.extraFee);
+    $('#k-extra-s').textContent = m.extraKm > 0 ? (m.extraKm + 'km × ' + nf(m.perKm) + '원/km (' + m.distance + 'km − 10km)') : '10km 이내 — 추가 없음';
+    $('#k-surcharge').textContent = nf(m.surcharge);
+    $('#k-surcharge-s').textContent = m.surchargeApplies ? (m.zoneLabel.replace(' · 20% 할증', '') + ' 20%') : '평일 주간 — 할증 없음';
+    $('#k-wait').textContent = nf(m.waitFee);
+    $('#k-wait-s').textContent = m.waitUnits > 0 ? (m.waitMin + '분 → ' + m.waitUnits + '단위 × 6,000원') : (m.waitMin + '분 — 30분 이내 0원');
+
+    $('#kpi-total').className = 'kpi hl';
+    $('#kpi-legal').className = 'kpi';
+    $('#kpi-excess').className = 'kpi' + (f.hasInput ? (f.over ? ' bad' : (f.warn ? ' warn' : ' hl')) : '');
+    $('#kpi-ratio').className = 'kpi' + (f.hasInput ? (f.over ? ' bad' : (f.warn ? ' warn' : '')) : '');
+    $('#kpi-surcharge').className = 'kpi' + (m.billedSurcharge > m.surcharge + M.EPS ? ' warn' : '');
+    $('#kpi-wait').className = 'kpi' + (m.billedWait > m.waitFee + M.EPS ? ' warn' : '');
+
+    /* 판정 요약 */
+    $('#b-type').textContent = m.typeShort + ' · ' + m.distance + 'km';
+    $('#b-op').textContent = m.operatorShort;
+    $('#b-legal').textContent = nf(m.legalMax) + '원';
+    $('#b-billed').textContent = nf(m.billedTotal) + '원';
+    $('#b-excess').textContent = M.signed(m.excess) + '원 · ' + M.fmtDec(m.billedPct, 1) + '%';
+    $('#b-verdict').textContent = v.label;
+    $('#b-note').textContent = m.name + ' · ' + m.typeLabel + ' · ' + m.operatorLabel + ' · 출발 ' + m.departureDisplay + ' (' + m.zoneLabel + ') · 대기 ' + m.waitMin + '분';
+    if (f.hasInput) {
+      var rule = '';
+      rule += '법정 상한 <b>' + nf(m.legalMax) + '원</b> = 기본 ' + nf(m.base) + ' + 거리 추가 ' + nf(m.extraFee) + ' (' + m.extraKm + 'km × ' + nf(m.perKm) + '원) + 할증 ' + nf(m.surcharge) + ' (' + (m.surchargeApplies ? '20%' : '평일 주간 0') + ') + 대기 ' + nf(m.waitFee) + ' (' + m.waitUnits + '단위)';
+      rule += ' · 영수증 청구 <b>' + nf(m.billedTotal) + '원</b> = 기본 ' + nf(m.billedBase) + ' + 추가 ' + nf(m.billedExtra) + ' + 할증 ' + nf(m.billedSurcharge) + ' + 대기 ' + nf(m.billedWait) + ' + 법정 외 ' + nf(m.forbiddenTotal) + '원';
+      rule += ' → 차액 <b>' + M.signed(m.excess) + '원</b> (법정 상한의 <b>' + M.fmtDec(m.billedPct, 1) + '%</b>) → ' + esc(v.label);
+      $('#b-rule').innerHTML = rule;
+    } else {
+      $('#b-rule').innerHTML = '영수증 청구 금액을 입력하면 법정 상한 대조·항목별 초과·법정 외 항목·차액을 계산합니다';
+    }
+
+    renderCostChart(res);
+    renderGaugeChart(res);
+    renderCmpTable(res);
+    renderRefTables(res);
+    renderFindings(res);
+  }
+
+  /* ── SVG 차트 1: 법정 기준 vs 영수증 청구 구성 막대 ── */
+  function legalSegs(m) {
+    var out = [];
+    if (m.base > 0) out.push({ key: 'base', val: m.base });
+    if (m.extraFee > 0) out.push({ key: 'extra', val: m.extraFee });
+    if (m.surcharge > 0) out.push({ key: 'surcharge', val: m.surcharge });
+    if (m.waitFee > 0) out.push({ key: 'wait', val: m.waitFee });
+    return out;
+  }
+  function billedSegs(m) {
+    var out = [];
+    if (m.billedBase > 0) out.push({ key: 'base', val: m.billedBase });
+    if (m.billedExtra > 0) out.push({ key: 'extra', val: m.billedExtra });
+    if (m.billedSurcharge > 0) out.push({ key: 'surcharge', val: m.billedSurcharge });
+    if (m.billedWait > 0) out.push({ key: 'wait', val: m.billedWait });
+    if (m.billedVat > 0) out.push({ key: 'vat', val: m.billedVat });
+    if (m.billedRoundtrip > 0) out.push({ key: 'roundtrip', val: m.billedRoundtrip });
+    if (m.billedMedic > 0) out.push({ key: 'medic', val: m.billedMedic });
+    if (m.billedOther > 0) out.push({ key: 'other', val: m.billedOther });
+    return out;
+  }
+  function barSegsSvg(segs, y, scale, total) {
+    var barW = 740, out = [], x = 0, barH = 54;
+    for (var i = 0; i < segs.length; i++) {
+      var s = segs[i];
+      var w = s.val / scale * barW;
+      out.push('<rect class="cost-seg" data-seg="' + s.key + '" x="' + x.toFixed(2) + '" y="' + y + '" width="' + Math.max(1.5, w).toFixed(2) + '" height="' + barH + '" fill="' + SEG_COL[s.key] + '" stroke="#ffffff" stroke-width="1.5"><title>' +
+        esc(SEG_LABEL[s.key] + ' ' + nf(s.val) + '원 · ' + (total > 0 ? M.fmtDec(s.val / total * 100, 1) + '%' : '')) + '</title></rect>');
+      if (w >= 96) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (y + 23) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff" pointer-events="none">' + esc(SEG_SHORT[s.key]) + '</text>');
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (y + 42) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff" pointer-events="none">' + nf(s.val) + '원</text>');
+      } else if (w >= 50) {
+        out.push('<text x="' + (x + w / 2).toFixed(2) + '" y="' + (y + 33) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff" pointer-events="none">' + nf(s.val) + '</text>');
+      }
+      x += w;
+    }
+    return out.join('');
+  }
+  function costChartSvg(res) {
+    var m = res.metrics, f = res.flags;
+    if (!f.hasInput) {
+      return '<div class="slot-empty">영수증 청구 금액을 입력하면 법정 기준과 청구액 구성 막대가 그려집니다</div>';
+    }
+    var scale = Math.max(m.legalMax, m.billedTotal, 1);
+    var out = [];
+    out.push('<svg class="chart-svg" id="costSvg" viewBox="0 0 1000 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="법정 기준과 영수증 청구 구성 막대" preserveAspectRatio="xMidYMid meet" data-legal="' + m.legalMax + '" data-billed="' + m.billedTotal + '" data-excess="' + Math.round(m.excess) + '" data-level="' + res.verdict.level + '">');
+    var head = '법정 상한 ' + nf(m.legalMax) + '원 vs 영수증 청구 ' + nf(m.billedTotal) + '원 — 차액 ' + M.signed(m.excess) + '원 (법정 상한의 ' + M.fmtDec(m.billedPct, 1) + '%)';
+    out.push('<text x="0" y="19" font-size="15.5" font-weight="800" fill="#33463d">' + esc(head) + '</text>');
+    out.push('<text x="0" y="48" font-size="13" font-weight="800" fill="#0b5439">법정 기준 (별표 3 · 기본 + 거리 추가 + 할증 + 대기)</text>');
+    out.push(barSegsSvg(legalSegs(m), 56, scale, m.legalMax));
+    out.push('<text x="748" y="88" font-size="15.5" font-weight="800" fill="#0b5439">' + esc(nf(m.legalMax) + '원') + '</text>');
+    out.push('<text x="0" y="138" font-size="13" font-weight="800" fill="#33463d">영수증 청구 (법정 항목' + (m.forbiddenTotal > 0 ? ' + 법정 외 ' + nf(m.forbiddenTotal) + '원' : '') + ')</text>');
+    out.push(barSegsSvg(billedSegs(m), 146, scale, m.billedTotal));
+    out.push('<text x="748" y="178" font-size="15.5" font-weight="800" fill="' + (m.excess > 0 ? '#a8231c' : '#0b5439') + '">' + esc(nf(m.billedTotal) + '원') + '</text>');
+    out.push('<text x="0" y="228" font-size="12.5" font-weight="600" fill="#6b8077">' + esc('막대 길이는 법정 상한과 청구액 중 큰 값 기준 · 법정 상한의 ' + M.fmtDec(m.billedPct, 1) + '%' + (m.forbiddenTotal > 0 ? ' · 법정 외 항목(' + m.forbiddenShort + ') ' + nf(m.forbiddenTotal) + '원' : '')) + '</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ── SVG 차트 2: 법정 상한 대비 위치 게이지 ── */
+  function gaugeChartSvg(res) {
+    var m = res.metrics, f = res.flags, v = res.verdict;
+    if (!f.hasInput) {
+      return '<div class="slot-empty">영수증 청구 금액을 입력하면 법정 상한 대비 위치 게이지가 그려집니다</div>';
+    }
+    var legal = m.legalMax, billed = m.billedTotal;
+    var rawMax = Math.max(legal * 1.5, billed * 1.05, 1);
+    var step = rawMax < 300000 ? 10000 : (rawMax < 1500000 ? 50000 : 100000);
+    var max = Math.ceil(rawMax / step) * step;
+    var x0 = 70, x1 = 970, W = x1 - x0;
+    var sx = function (val) { return x0 + Math.min(max, Math.max(0, val)) / max * W; };
+    var barY = 66, barH = 42;
+    var warnEnd = legal * (1 + M.WARN_RATIO);
+    var col = v.level === 'bad' ? '#a8231c' : (v.level === 'warn' ? '#8c5c05' : '#0b6f4d');
+    var out = [];
+    out.push('<svg class="chart-svg" id="gaugeSvg" viewBox="0 0 1000 204" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="법정 상한 대비 청구액 위치 게이지" preserveAspectRatio="xMidYMid meet" data-legal="' + legal + '" data-billed="' + billed + '" data-excess="' + Math.round(m.excess) + '" data-ratio="' + m.billedPct + '" data-level="' + v.level + '">');
+    out.push('<defs><clipPath id="gaugeClip"><rect x="' + x0 + '" y="' + barY + '" width="' + W + '" height="' + barH + '" rx="9"/></clipPath></defs>');
+    var head = m.typeShort + ' · ' + m.distance + 'km · ' + m.zoneLabel.replace(' · 20% 할증', '') + ' · 법정 상한 ' + nf(legal) + '원 · 청구 ' + nf(billed) + '원 (' + M.fmtDec(m.billedPct, 1) + '%)';
+    out.push('<text x="0" y="18" font-size="15.5" font-weight="800" fill="#33463d">' + esc(head) + '</text>');
+    out.push('<g clip-path="url(#gaugeClip)">');
+    out.push('<rect x="' + sx(0).toFixed(2) + '" y="' + barY + '" width="' + (sx(legal) - sx(0)).toFixed(2) + '" height="' + barH + '" fill="#cfeedd"/>');
+    out.push('<rect x="' + sx(legal).toFixed(2) + '" y="' + barY + '" width="' + Math.max(0, sx(warnEnd) - sx(legal)).toFixed(2) + '" height="' + barH + '" fill="#f8e3bd"/>');
+    out.push('<rect x="' + sx(warnEnd).toFixed(2) + '" y="' + barY + '" width="' + Math.max(0, sx(max) - sx(warnEnd)).toFixed(2) + '" height="' + barH + '" fill="#f6d2ce"/>');
+    out.push('</g>');
+    if (sx(legal) - sx(0) > 90) out.push('<text x="' + ((sx(0) + sx(legal)) / 2).toFixed(2) + '" y="' + (barY + 27) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0b5439">적정 구간 (법정 상한 이내)</text>');
+    if (sx(warnEnd) - sx(legal) > 54) out.push('<text x="' + ((sx(legal) + sx(warnEnd)) / 2).toFixed(2) + '" y="' + (barY + 27) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#8a5a06">주의</text>');
+    if (sx(max) - sx(warnEnd) > 80) out.push('<text x="' + ((sx(warnEnd) + sx(max)) / 2).toFixed(2) + '" y="' + (barY + 27) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#a8231c">과다청구 의심 구간</text>');
+    out.push('<line x1="' + sx(legal).toFixed(2) + '" y1="' + (barY - 6) + '" x2="' + sx(legal).toFixed(2) + '" y2="' + (barY + barH + 6) + '" stroke="#0b1f17" stroke-width="2.2" stroke-dasharray="5 3"/>');
+    out.push('<text x="' + sx(legal).toFixed(2) + '" y="' + (barY + barH + 24) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0b1f17">법정 상한 ' + esc(nf(legal) + '원') + '</text>');
+    if (warnEnd < max) {
+      out.push('<line x1="' + sx(warnEnd).toFixed(2) + '" y1="' + (barY) + '" x2="' + sx(warnEnd).toFixed(2) + '" y2="' + (barY + barH) + '" stroke="#8a5a06" stroke-width="1.6" stroke-dasharray="3 3"/>');
+      out.push('<text x="' + sx(warnEnd).toFixed(2) + '" y="' + (barY + barH + 42) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#8a5a06">+10% 경계 ' + esc(nf(Math.round(warnEnd)) + '원') + '</text>');
+    }
+    var xm = sx(billed);
+    out.push('<line x1="' + xm.toFixed(2) + '" y1="' + (barY - 12) + '" x2="' + xm.toFixed(2) + '" y2="' + (barY + barH) + '" stroke="' + col + '" stroke-width="3"/>');
+    out.push('<polygon points="' + (xm - 9).toFixed(2) + ',' + (barY - 19) + ' ' + (xm + 9).toFixed(2) + ',' + (barY - 19) + ' ' + xm.toFixed(2) + ',' + (barY - 5) + '" fill="' + col + '"/>');
+    var label = '청구 ' + nf(billed) + '원 (' + M.fmtDec(m.billedPct, 1) + '%)' + (m.excess > 0 ? ' · +' + nf(m.excess) + '원' : (m.excess < 0 ? ' · ' + nf(-m.excess) + '원 여유' : ' · 법정 상한과 일치'));
+    var anchor = xm < 300 ? 'start' : (xm > 720 ? 'end' : 'middle');
+    var lx = xm < 300 ? Math.max(0, xm) : (xm > 720 ? Math.min(1000, xm) : xm);
+    out.push('<text x="' + lx.toFixed(2) + '" y="' + (barY - 26) + '" text-anchor="' + anchor + '" font-size="14.5" font-weight="800" fill="' + col + '">' + esc(label) + '</text>');
+    out.push('<text x="' + sx(0).toFixed(2) + '" y="' + (barY + barH + 44) + '" text-anchor="start" font-size="12" font-weight="700" fill="#6b8077">0원</text>');
+    out.push('<text x="' + sx(max).toFixed(2) + '" y="' + (barY + barH + 44) + '" text-anchor="end" font-size="12" font-weight="700" fill="#6b8077">' + esc(nf(max) + '원') + '</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function renderCostChart(res) {
+    var m = res.metrics, f = res.flags, v = res.verdict;
+    $('#costChart').innerHTML = costChartSvg(res);
+    if (!f.hasInput) {
+      $('#costLegend').innerHTML = '<span class="lg">영수증 청구 금액을 입력하면 법정 요금과 청구액 구성이 표시됩니다</span>';
+    } else {
+      var segs = billedSegs(m);
+      $('#costLegend').innerHTML = segs.map(function (s) {
+        return '<span class="lg"><i style="background:' + SEG_COL[s.key] + '"></i>' + esc(SEG_LABEL[s.key]) + ' <b>' + nf(s.val) + '원 · ' + M.fmtDec(s.val / m.billedTotal * 100, 1) + '%</b></span>';
+      }).join('') + '<span class="lg"><i style="background:#cf463b"></i>법정 외 항목 = 과다청구 의심</span>';
+    }
+    var z = f.hasInput ? (f.over ? 'bad' : (f.warn ? 'warn' : 'ok')) : '';
+    $$('#shareScale span').forEach(function (s) {
+      var zone = s.getAttribute('data-zone');
+      s.className = (z && zone === z) ? ('on' + (z === 'warn' ? ' warn' : (z === 'bad' ? ' bad' : ''))) : '';
+    });
+  }
+
+  function renderGaugeChart(res) {
+    var m = res.metrics, f = res.flags, v = res.verdict;
+    $('#gaugeChart').innerHTML = gaugeChartSvg(res);
+    if (!f.hasInput) {
+      $('#gaugeLegend').innerHTML = '<span class="lg">영수증 청구 금액을 입력하면 법정 상한 대비 위치가 표시됩니다</span>';
+    } else {
+      $('#gaugeLegend').innerHTML =
+        '<span class="lg"><i style="background:#0b6f4d"></i>영수증 청구 <b>' + nf(m.billedTotal) + '원 · 법정 상한의 ' + M.fmtDec(m.billedPct, 1) + '%</b></span>' +
+        '<span class="lg"><i style="background:#0b1f17"></i>법정 상한 <b>' + nf(m.legalMax) + '원 (' + esc(m.typeShort) + ' · ' + m.distance + 'km · ' + esc(m.zoneShort) + ')</b></span>' +
+        '<span class="lg"><i style="background:#f8e3bd"></i>주의 구간 <b>법정 상한 +10% 이내 (' + nf(Math.round(m.legalMax * 1.1)) + '원) · 현재 ' + esc(v.label) + '</b></span>';
+    }
+    if (f.hasInput) {
+      $('#chartNote').textContent = '위 막대는 법정 기준(' + m.typeShort + ' ' + m.operatorShort + ' · 기본 ' + nf(m.base) + '원 + 거리 추가 ' + nf(m.extraFee) + '원 + 할증 ' + nf(m.surcharge) + '원 + 대기 ' + nf(m.waitFee) + '원 = ' + nf(m.legalMax) + '원)과 영수증 청구(' + nf(m.billedTotal) + '원' + (m.forbiddenTotal > 0 ? ' · 법정 외 ' + nf(m.forbiddenTotal) + '원 포함' : '') + ')의 구성을 같은 눈금으로 비교한 것입니다 — 영수증이 법정 상한의 ' + M.fmtDec(m.billedPct, 1) + '%이고, 초록은 법정 상한 이내, 노랑은 법정 상한 +10% 이내(주의), 붉은색은 +10% 초과(과다청구 의심) 구간입니다 · 대기 ' + m.waitMin + '분 → ' + m.waitUnits + '단위 · 출발 ' + m.departureDisplay + ' (' + m.zoneLabel + ')';
+    } else {
+      $('#chartNote').textContent = '영수증 청구 금액을 입력하면 법정 기준 막대와 위치 게이지가 그려집니다';
+    }
+  }
+
+  /* ── 영수증 대조표 ── */
+  function renderCmpTable(res) {
+    var m = res.metrics, f = res.flags, v = res.verdict;
+    function row(id, label, amount, note, cls) {
+      return '<tr class="res-row' + (cls ? ' ' + cls : '') + '" data-row="' + id + '">' +
+        '<td><b>' + esc(label) + '</b></td>' +
+        '<td id="t-' + id + '">' + amount + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(note) + '</span></td>' +
+        '</tr>';
+    }
+    function diffText(d) {
+      if (d > M.EPS) return '청구가 +' + nf(d) + '원 초과';
+      if (d < -M.EPS) return '청구가 ' + M.signed(d) + '원';
+      return '법정과 일치';
+    }
+    var rows = '';
+    rows += row('type', '구급차 유형', esc(m.typeShort), m.typeLabel);
+    rows += row('operator', '운용 주체', esc(m.operatorShort), m.operatorLabel);
+    rows += row('distance', '이송거리 (실제 탑승)', m.distance + 'km', m.extraKm > 0 ? ('10km 초과 ' + m.extraKm + 'km × ' + nf(m.perKm) + '원/km = ' + nf(m.extraFee) + '원 · 이송거리는 환자가 실제로 탑승한 거리(편도)') : '10km 이내 — 추가요금 없음');
+    rows += row('departure', '출발 시각 · 할증 구간', esc(m.departureDisplay), m.zoneLabel + ' · ' + m.zoneReason);
+    rows += row('wait', '대기 시간 (병원 도착 후)', m.waitMin + '분', '30분까지 0 · 30분 초과부터 10분 단위 6,000원 → ' + m.waitUnits + '단위 · 법정 ' + nf(m.waitFee) + '원');
+    rows += row('base', '기본요금 (10km 이내)', nf(m.billedBase) + '원', '법정 ' + nf(m.base) + '원 (' + m.typeShort + ' · ' + m.operatorShort + ') · ' + diffText(m.diffBase));
+    rows += row('extra', '거리 추가요금 (10km 초과)', nf(m.billedExtra) + '원', '법정 ' + nf(m.extraFee) + '원 (' + m.extraKm + 'km × ' + nf(m.perKm) + '원) · ' + diffText(m.diffExtra));
+    rows += row('surcharge', '할증요금 (20%)', nf(m.billedSurcharge) + '원', '법정 ' + nf(m.surcharge) + '원 (' + (m.surchargeApplies ? m.zoneLabel : '평일 주간 — 할증 없음') + ') · ' + diffText(m.diffSurcharge));
+    rows += row('waitfee', '대기요금', nf(m.billedWait) + '원', '법정 ' + nf(m.waitFee) + '원 (' + m.waitUnits + '단위 × 6,000원) · ' + diffText(m.diffWait));
+    rows += row('vat', '부가세 별도', nf(m.billedVat) + '원', m.billedVat > 0 ? '법정 외 항목 — 응급환자이송용역은 부가가치세 면세(부가가치세법 시행령 제35조 제9호)' : '해당 없음');
+    rows += row('roundtrip', '왕복 · 공차료', nf(m.billedRoundtrip) + '원', m.billedRoundtrip > 0 ? '법정 외 항목 — 이송거리는 실제 탑승 거리(편도), 별표 3 비고 1' : '해당 없음');
+    rows += row('medic', '의료인 · 응급구조사 동승료', nf(m.billedMedic) + '원', m.billedMedic > 0 ? '법정 외 항목 — 2026. 8. 14. 개정으로 폐지, 기준표에 없음' : '해당 없음');
+    rows += row('other', '기타 명목 (산소·장비·소모품)', nf(m.billedOther) + '원', m.billedOther > 0 ? '법정 외 항목 — 응급의료법 제24조② 별도 비용 금지' : '해당 없음');
+    rows += row('billed', '영수증 청구액', nf(m.billedTotal) + '원', '법정 항목(기본+추가+할증+대기) + 법정 외 항목 ' + nf(m.forbiddenTotal) + '원', 'totalrow');
+    rows += row('legal', '법정 상한', nf(m.legalMax) + '원', '기본 ' + nf(m.base) + ' + 거리 추가 ' + nf(m.extraFee) + ' + 할증 ' + nf(m.surcharge) + ' + 대기 ' + nf(m.waitFee), 'totalrow');
+    rows += row('excess', '차액 (청구 − 법정 상한)', esc(M.signed(m.excess)) + '원', '법정 상한의 ' + M.fmtDec(m.billedPct, 1) + '% · ' + (m.excess > 0 ? '초과' : (m.excess < 0 ? '이하(여유)' : '일치')), 'totalrow');
+    rows += row('ratio', '법정 상한 대비 청구 비율', M.fmtDec(m.billedPct, 1) + '%', '100% 이하 적정 · 100~110% 주의 · 110% 초과 또는 법정 외 항목 과다청구 의심');
+    rows += row('verdict', '판정', esc(v.label), v.title);
+    $('#cmpBody').innerHTML = rows;
+
+    var note = '';
+    if (f.hasInput) {
+      note = '법정 상한 <b>' + nf(m.legalMax) + '원</b> (기본 ' + nf(m.base) + ' + 거리 추가 ' + nf(m.extraFee) + ' + 할증 ' + nf(m.surcharge) + ' + 대기 ' + nf(m.waitFee) + ') vs 영수증 청구 <b>' + nf(m.billedTotal) + '원</b> → 차액 <b>' + M.signed(m.excess) + '원</b> (<b>' + M.fmtDec(m.billedPct, 1) + '%</b>) · 출발 ' + esc(m.departureDisplay) + ' = ' + esc(m.zoneLabel) + ' · 대기 ' + m.waitMin + '분 → ' + m.waitUnits + '단위' +
+        (m.forbiddenTotal > 0 ? ' · 법정 외 항목(' + esc(m.forbiddenShort) + ') <b>' + nf(m.forbiddenTotal) + '원</b>' : ' · 법정 외 항목 없음') + ' → <b>' + esc(v.label) + '</b>';
+    } else {
+      note = '영수증 청구 금액을 입력하면 법정 상한 대조·항목별 초과·법정 외 항목·차액을 계산합니다';
+    }
+    note += ' · 근거: 응급의료에 관한 법률 시행규칙 별표 3 (2026. 7. 13. 개정 · 2026. 8. 14. 시행) · 응급의료법 제24조② · 실제 분쟁 시 관할 보건소·응급의료포털 확인';
+    $('#cmpNote').innerHTML = note;
+  }
+
+  /* ── 기준표 2종 ── */
+  function renderRefTables(res) {
+    var m = res.metrics;
+    $('#refBody').innerHTML = M.REF_ROWS.map(function (r) {
+      var active = (r.typeId === m.typeId && r.opId === m.operatorId) || (r.id === 'surcharge' && m.surchargeApplies) || (r.id === 'wait' && m.waitUnits > 0);
+      return '<tr class="optrow' + (active ? ' activeopt' : '') + '" data-row="' + r.id + '">' +
+        '<td><b>' + esc(r.type) + '</b>' + (active ? ' <span class="chip warn">현재</span>' : '') + '</td>' +
+        '<td style="text-align:left;white-space:normal">' + esc(r.operator) + '</td>' +
+        '<td>' + esc(r.base) + '</td>' +
+        '<td>' + esc(r.perKm) + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(r.note) + '</span></td>' +
+        '</tr>';
+    }).join('');
+    $('#checkBody').innerHTML = M.CHECK_ROWS.map(function (r) {
+      return '<tr class="optrow" data-row="' + r.id + '">' +
+        '<td><b>' + esc(r.item) + '</b></td>' +
+        '<td style="text-align:left;white-space:normal">' + esc(r.how) + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(r.why) + '</span></td>' +
+        '</tr>';
+    }).join('');
+    $('#refNote').innerHTML = '출처: 「응급의료에 관한 법률 시행규칙」 별표 3 이송처치료의 기준 <개정 2026. 7. 13.> (2026. 8. 14. 이송 시작분부터 적용) · 「응급의료에 관한 법률」 제24조②·제44조·제55조 · 「부가가치세법 시행령」 제35조 제9호 · 대법원 2015. 9. 10. 선고 2013두25856 판결 · 「관공서의 공휴일에 관한 규정」 제2조·제3조 · 119 구급차는 무료 · 2026-12-31 기준. 법정 이송처치료는 법령 개정에 따라 바뀔 수 있으므로 청구 전후 관할 보건소·응급의료포털(1339) 확인';
+  }
+
+  /* ── 진단 ── */
+  function renderFindings(res) {
+    var rank = { bad: 0, urgent: 0, warn: 1, info: 2, ok: 3 };
+    var head = res.findings.length ? [res.findings[0]] : [];
+    var list = head.concat(res.findings.slice(1).map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) {
+      return (rank[a.f.level] - rank[b.f.level]) || (a.i - b.i);
+    }).map(function (x) { return x.f; }));
+    var hiddenN = 0;
+    $('#finds').innerHTML = list.map(function (f, i) {
+      var hide = i >= 6;
+      if (hide) hiddenN++;
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amountText ? '<span class="amt">' + esc(f.amountText) + '</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 상위 6건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 영수증이 없습니다 — "현재 영수증 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · ' + esc(s.typeShort || '') + ' · ' + esc(s.distance || '') + 'km · 청구 ' + esc(s.total) + '원 · 법정 상한의 ' + esc(s.ratio) + '% · ' + esc(s.verdict || '') + '</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var now = new Date();
+    var label = (inp.name || '').trim() || '이름 없는 영수증';
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      typeShort: res.metrics.typeShort, distance: res.metrics.distance,
+      total: M.fmt(res.metrics.billedTotal), ratio: M.fmtDec(res.metrics.billedPct, 1),
+      verdict: res.verdict.label, input: inp
+    });
+    if (S.slots.length > M.MAX_SLOTS) S.slots = S.slots.slice(0, M.MAX_SLOTS);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 영수증을 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'fair');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 영수증</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 영수증을 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 영수증을 삭제했습니다');
+    }
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.res), '검증 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('ambulancefee-guard_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.type === 'file')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  fillPresets();
+  loadSlots();
+  renderSlots();
+  applyPreset('fair');
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
