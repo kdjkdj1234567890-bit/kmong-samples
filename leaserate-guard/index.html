@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeaseRate Guard — 보증금↔월세 법정 전환율·전세보증금 반환보증료 손익분기 계산기</title>
+<meta name="description" content="2027-01-02 기준 한국은행 기준금리 3.25%(2026.11.26 인상)와 주택임대차보호법 제7조의2·시행령 제9조(기준금리+2%, 10% 한도)를 반영해 보증금↔월세 전환율이 법정 상한 이내인지 판정하고, 법정 상한 월세·적정 보증금, 월·연·계약기간 차액, 전세대출 금리 대비 유불리, HUG·HF·SGI 전세보증금 반환보증료 예상과 가입 요건, 계약 전 확인 4항목까지 계산합니다 · 모든 계산은 브라우저에서만 처리합니다">
+<meta property="og:title" content="LeaseRate Guard — 보증금↔월세 법정 전환율·전세보증금 반환보증료 손익분기 계산기">
+<meta property="og:description" content="한국은행 기준금리 3.25% + 2% = 법정 전환율 상한 5.25% — 보증금·월세 제안 전환율이 상한 초과인지 3초 판정하고, 법정 적정 월세·보증금, 대출금리 대비 손익분기, HUG 반환보증료(24칸 요율표)와 계약 체크리스트까지 계산하는 정적 웹앱">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kdjkdj1234567890-bit.github.io/kmong-samples/leaserate-guard/">
+<link rel="canonical" href="https://kdjkdj1234567890-bit.github.io/kmong-samples/leaserate-guard/">
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.type))});</script>
+<style>
+:root{
+  --ink:#101a16; --ink2:#33463d; --mut:#6b8077; --line:#dce5e0; --line2:#edf2ef;
+  --paper:#f2f5f3; --white:#fff;
+  --navy:#0b1f17; --navy2:#123024;
+  --accent:#157a52; --accent2:#0b5439; --accent-soft:#e8f6ef; --accent-bright:#9fe8c4;
+  --brass:#a67c28; --brass-soft:#fbf4e3;
+  --ok:#0b6f4d; --ok-soft:#e5f5ee; --warn:#8a5a06; --warn-soft:#fff4de;
+  --bad:#a8231c; --bad-soft:#fdebea; --urgent:#7c0f09; --urgent-soft:#fbe4e2;
+  --radius:16px; --shadow:0 18px 44px rgba(11,31,23,.08); --shadow-sm:0 2px 10px rgba(11,31,23,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;font-size:15.5px;-webkit-font-smoothing:antialiased;word-break:keep-all;padding-bottom:64px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* top */
+.top{background:var(--navy);color:#c2d6cc;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;min-width:0}
+.mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(150deg,#2fa473,#0b5439);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(21,122,82,.45)}
+.mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#8aa79a;margin-top:1px}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
+.badge-local{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#c4f0dc;background:rgba(21,122,82,.28);border:1px solid rgba(47,164,115,.55);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.badge-local i{width:6px;height:6px;border-radius:50%;background:#9fe8c4;box-shadow:0 0 0 3px rgba(159,232,196,.2)}
+.badge-local .sm{display:none}
+.badge-sample{font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#0b1f17;background:#8fd0b1;padding:6px 9px;border-radius:6px;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#0f2a1f 60%,#16382a 100%);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero:after{content:"";position:absolute;right:-150px;top:-210px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(21,122,82,.5),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#c4f0dc;border:1px solid rgba(196,240,220,.3);padding:6px 11px;border-radius:999px;margin-bottom:14px}
+.hero h1{margin:0 0 10px;font-size:clamp(23px,3.1vw,32px);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent-bright);box-shadow:inset 0 -.3em 0 rgba(159,232,196,.16)}
+.hero p{margin:0;color:#a9c0b5;font-size:14.5px;max-width:700px;overflow-wrap:break-word}
+.hero-side{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;padding:16px 20px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);flex:none}
+.hero-side b{display:block;font-size:19px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-side span{font-size:11.5px;color:#86a193;white-space:nowrap}
+.hero-side b i{font-style:normal;font-size:12px;color:#c4f0dc;font-weight:700;margin-left:2px}
+
+/* layout */
+.app{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+.grid>*{min-width:0}
+.panel,.panel-body,.tbl-wrap{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid var(--line2)}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.step{width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.hint{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.35}
+.panel-body{padding:14px 17px 16px}
+
+/* inputs */
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;min-height:38px;transition:.15s}
+.pill span{font-weight:600;color:var(--mut);font-size:11px}
+.pill:hover{border-color:#b3dcc9;background:#f2fbf6}
+.pill.on{background:var(--accent-soft);border-color:#9ad2b7;color:var(--accent2)}
+.pnote{margin:0 0 12px;font-size:11.8px;color:var(--mut);line-height:1.55;padding:8px 10px;border-radius:9px;background:#f8f5ef;border:1px solid var(--line2)}
+.pnote b{color:var(--ink2)}
+
+.row1{display:grid;grid-template-columns:1fr;gap:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row1+.row2,.row2+.row2,.row2+.row3,.row3+.row3,.row3+.row2,.row2+.row1,.row3+.row1,.checks+.row2,.row2+.checks,.derived+.row2,.checks+.checks,.row3+.derived,.row2+.derived,.row1+.row3,.row1+.derived,.row1+.row1,.row2+.row1,.row3+.row1,.sep+.row2,.sep+.row3,.sep+.row1{margin-top:9px}
+.field{display:block;margin:0;min-width:0}
+.field>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;min-height:42px;font-variant-numeric:tabular-nums}
+input:disabled{background:#f1f3f5;color:var(--mut)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8e3cf;outline-offset:1px;border-color:#45a47e}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%237d7263' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.sep{margin:12px 0 9px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sep b{font-size:12px;color:var(--ink2);letter-spacing:0;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:11.2px;color:var(--mut);line-height:1.55}
+.sub b{color:var(--ink2)}
+.derived{margin-top:9px;padding:8px 10px;border-radius:9px;background:#eef9f3;border:1px solid #c9e7d8;font-size:11.6px;color:var(--ink2);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.derived b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent2)}
+.derived.blue{background:#f3f7fc;border-color:#dce8f5}
+.derived.blue b{color:#123a6a}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;text-decoration:none}
+.btn:hover{background:#f2fbf6;border-color:#b3dcc9}
+.btn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-main:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.urgent{background:var(--urgent-soft);color:var(--urgent)}
+.chip.mut{background:#eef2f4;color:var(--mut)}
+
+/* verdict */
+.verdict{display:flex;align-items:center;gap:13px;padding:14px 17px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.vbadge{min-width:104px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:12.2px;font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap;padding:0 12px;text-align:center;line-height:1.15}
+.verdict.good .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.ok .vbadge{background:linear-gradient(150deg,#12a06f,#075c40)}
+.verdict.info .vbadge{background:linear-gradient(150deg,#3d6fa3,#1d3f66)}
+.verdict.warn .vbadge{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.verdict.bad .vbadge{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.verdict.urgent .vbadge{background:linear-gradient(150deg,#a01b12,#5e0a06)}
+.verdict.none .vbadge{background:linear-gradient(150deg,#8c8578,#575046)}
+.verdict.none b{color:var(--ink2)}
+.verdict.info b{color:var(--ink2)}
+.verdict b{display:block;font-size:16px;letter-spacing:-.02em}
+.verdict>div:nth-child(2){min-width:0}
+.verdict>div:nth-child(2) span{display:block;font-size:12.3px;color:var(--mut);margin-top:1px}
+.vstat{margin-left:auto;display:flex;gap:12px;flex:none;text-align:right}
+.vstat div b{font-size:14px;font-variant-numeric:tabular-nums}
+.vstat div span{font-size:10.5px}
+.vreasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.reason{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:#fbfdfc;color:var(--ink2)}
+.reason.ok,.reason.good{background:var(--ok-soft);border-color:#cbe9dd;color:var(--ok)}
+.reason.warn{background:var(--warn-soft);border-color:#f0dfbd;color:var(--warn)}
+.reason.bad{background:var(--bad-soft);border-color:#f0cfcb;color:var(--bad)}
+.reason.info{background:#eef4fb;border-color:#d3e1f2;color:#1d3f66}
+
+/* safety banner */
+.fake-banner{display:flex;gap:11px;align-items:flex-start;padding:11px 14px;border-radius:13px;border:1px solid #c9e7d8;background:#f2faf6;margin:0 0 14px}
+.fake-banner .fb-tag{flex:none;font-size:11px;font-weight:900;letter-spacing:-.02em;color:#fff;background:linear-gradient(150deg,#12a06f,#075c40);padding:6px 10px;border-radius:9px;white-space:nowrap;margin-top:1px}
+.fake-banner b{display:block;font-size:13.2px;letter-spacing:-.02em;color:var(--ink)}
+.fake-banner span{display:block;font-size:11.4px;color:var(--mut);line-height:1.5;margin-top:1px}
+.fake-banner.warn{border-color:#f0dfbd;background:#fffbf1}
+.fake-banner.warn .fb-tag{background:linear-gradient(150deg,#d39b26,#8c5c05)}
+.fake-banner.bad{border-color:#f0cfcb;background:#fff7f6}
+.fake-banner.bad .fb-tag{background:linear-gradient(150deg,#cf463b,#8c1a14)}
+.fake-banner.bad b{color:var(--bad)}
+.fake-banner.warn b{color:var(--warn)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.kpi{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm)}
+.kpi>span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:18px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px;white-space:nowrap}
+.kpi b span{white-space:nowrap}
+.kpi b i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}
+.kpi em{display:block;font-size:10.5px;font-style:normal;color:var(--mut);margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hl{background:linear-gradient(180deg,#eaf8f1,#d6f0e2);border-color:#bfe3d1}
+.kpi.hl b{color:var(--accent2)}
+.kpi.warn{border-color:#ecd9b6;background:#fffcf5}
+.kpi.warn b{color:var(--warn)}
+.kpi.bad{border-color:#f0cfcb;background:#fffafa}
+.kpi.bad b{color:var(--bad)}
+@media(max-width:1350px){.kpi b{font-size:16.5px}}
+
+/* basis card */
+.basis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.basis-cell{border:1px solid var(--line2);background:#fbfdfc;border-radius:10px;padding:9px 11px;min-width:0}
+.basis-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.basis-cell b{display:block;font-size:14.5px;letter-spacing:-.02em;margin-top:1px;font-variant-numeric:tabular-nums}
+.basis-reason{margin:0 0 6px;font-size:12.3px;color:var(--ink);line-height:1.55}
+.basis-rule{margin:5px 0 0;font-size:11.6px;color:var(--mut);line-height:1.55}
+.basis-rule b{color:var(--ink2)}
+
+/* charts */
+.charts-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.chart-box{border:1px solid var(--line2);border-radius:12px;background:#f9fbfa;padding:10px;min-width:0}
+.chart-title{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--ink2)}
+.chart-svg{display:block;width:100%;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 0;font-size:10.5px;color:var(--mut)}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:normal;align-items:flex-start}
+.chart-legend .lg i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none;margin-top:4px}
+.chart-legend .lg b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.chart-note{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.5}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:580px;table-layout:auto}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.03em;border-bottom:1px solid var(--line);background:#fbfdfc}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:92px}
+tbody tr:hover td{background:#faf9f7}
+tr.totalrow td{background:#f3f8f6;font-weight:800;border-top:1px solid var(--line)}
+tr.activeopt td{background:#eaf8f1!important;font-weight:700;border-top:1px solid #ecd6b1;border-bottom:1px solid #ecd6b1}
+td b{font-weight:800}
+td .note{display:block;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.42;font-weight:400;margin-top:1px}
+.res-table{min-width:560px}
+.opt-table{min-width:760px}
+.opt-table th:first-child,.opt-table td:first-child{min-width:92px}
+.hug-table{min-width:620px}
+.fee-table{min-width:620px}
+.checkline{margin:8px 0 0;font-size:11.4px;color:var(--mut);line-height:1.55}
+.checkline b{color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.finds li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:9px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;align-items:start}
+.finds li .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#b9c8d3}
+.finds li.good .dot,.finds li.ok .dot{background:#12a06f}
+.finds li.warn .dot{background:#d39b26}
+.finds li.bad .dot{background:#cf463b}
+.finds li.urgent .dot{background:#7c0f09}
+.finds li.info .dot{background:#5d7da3}
+.finds li p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.finds li em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;line-height:1.45}
+.finds li .amt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.finds li.good,.finds li.ok{background:#f7fcfa;border-color:#d8ece4}
+.finds li.good .amt,.finds li.ok .amt{color:var(--ok)}
+.finds li.bad{background:#fffafa;border-color:#f2d7d4}
+.finds li.bad .amt{color:var(--bad)}
+.finds li.urgent{background:#fdf5f4;border-color:#eec9c4}
+.finds li.warn{background:#fffdf6;border-color:#f0e2c6}
+.finds li.warn .amt{color:var(--warn)}
+
+/* checklist */
+label.chk{display:flex;align-items:center;gap:9px;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.3px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.45}
+label.chk input{width:20px;height:20px;flex:none;accent-color:var(--accent);margin:0}
+label.chk b{color:var(--accent2)}
+label.chk em{font-style:normal;font-weight:600;color:var(--mut);font-size:11px;display:block}
+.checks{display:grid;gap:8px}
+
+/* slots */
+.slot-list{display:grid;gap:6px;margin-top:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fbfdfc;flex-wrap:wrap}
+.slot .sinfo{min-width:0;flex:1 1 180px}
+.slot b{display:block;font-size:12.5px}
+.slot span{display:block;font-size:11px;color:var(--mut)}
+.slot .sbtns{display:flex;gap:6px;flex:none}
+.slot-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.slot-btn.del{color:var(--bad)}
+.slot-empty{font-size:11.5px;color:var(--mut);padding:6px 0}
+
+.foot-note{font-size:11.4px;color:var(--mut);margin-top:12px;line-height:1.65}
+.foot-note b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:#0b1f17;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-head{display:none}
+.print-legal{display:none}
+.print-more{display:none}
+
+/* 하단 전환 CTA 바 */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0b1f17;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(11,31,23,.18)}
+.cta-bar .inner{max-width:1240px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta-bar p{margin:0;font-size:11.5px;color:#86a193;line-height:1.4;min-width:0}
+.cta-bar .links{display:flex;align-items:center;gap:6px;flex:none}
+.cta-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta-bar a.ghost{color:#c2d6cc;border:1px solid rgba(255,255,255,.18)}
+.cta-bar a.ghost:hover{background:rgba(255,255,255,.07)}
+.cta-bar a.main{background:#8fd0b1;color:#0b1f17}
+.cta-bar a.main:hover{background:#a3dcc0}
+
+/* print */
+@media print{
+  @page{size:A4;margin:6mm}
+  body{background:#fff;font-size:9.5px;line-height:1.36;padding-bottom:0;zoom:.82}
+  table{line-height:1.2}
+  .top,.hero,.presets,.actions,.inputs-panel,.print-hide,.toast,.pnote,.panel-head .hint,.cta-bar,.slot-list,.print-hide-print,.vreasons,.chart-legend,.chart-note,.fake-banner{display:none!important}
+  .grid{display:block}
+  .grid>section{display:flex;flex-direction:column}
+  .print-head{order:-3;display:block;margin:0 0 4px;padding-bottom:3px;border-bottom:2px solid #0b1f17}
+  .print-head h1{margin:0;font-size:13.5px;letter-spacing:-.02em}
+  .print-head p{margin:2px 0 0;font-size:8px;color:#42525f;line-height:1.42}
+  .verdict{order:-2;box-shadow:none;margin-bottom:3px;padding:4px 9px;gap:9px;border-radius:9px}
+  .vbadge{min-width:82px;height:30px;border-radius:8px;font-size:10.5px;padding:0 8px}
+  .verdict b{font-size:12px}
+  .verdict>div:nth-child(2) span{font-size:8.8px}
+  .vstat{display:none}
+  .app{padding:0}
+  .panel{box-shadow:none;border-color:#cfd9dc;margin-bottom:2px;break-inside:avoid}
+  .panel+.panel{margin-top:2px}
+  .panel-head{padding:2px 8px;border-bottom:1px solid #e6ebed}
+  .panel-head h2{font-size:10px;gap:4px}
+  .step{width:12px;height:12px;border-radius:4px;font-size:7px}
+  .panel-body{padding:2px 8px 3px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .kpi{box-shadow:none;padding:3px 6px;border-radius:6px}
+  .kpi>span{font-size:7.6px}
+  .kpi b{font-size:11.5px;margin-top:0}
+  .kpi b i{font-size:7.5px}
+  .kpi em{display:none}
+  .basis-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .basis-cell{padding:2px 6px;border-radius:6px}
+  .basis-cell span{font-size:7.4px}
+  .basis-cell b{font-size:9.8px}
+  .basis-reason{font-size:7.8px;margin:0 0 1px;line-height:1.3}
+  .basis-rule{font-size:7.4px;margin:1px 0 0;line-height:1.3}
+  .charts-grid{grid-template-columns:1.05fr 1fr;gap:4px}
+  .chart-box{padding:3px;border-radius:5px;background:#fff}
+  .chart-title{font-size:7.6px;margin-bottom:1px}
+  .chart-svg{max-height:31mm}
+  .tbl-wrap{overflow:visible;margin:0}
+  table{min-width:0;font-size:7.4px}
+  th,td{padding:0.8px 3px}
+  th{font-size:6.9px}
+  td .note{display:none}
+  .res-table,.opt-table,.hug-table,.fee-table{min-width:0}
+  .checkline{font-size:7.8px;margin-top:2px}
+  .chip{font-size:7.2px;padding:1px 4px}
+  .finds{display:block;column-count:2;column-gap:7px}
+  .finds li{display:grid;padding:1.5px 5px;grid-template-columns:6px minmax(0,1fr) auto;gap:4px;border-radius:5px;margin-bottom:2px;break-inside:avoid}
+  .finds li .dot{width:5px;height:5px;margin-top:3px}
+  .finds li p{font-size:8.1px;line-height:1.32}
+  .finds li em{font-size:7.4px;line-height:1.25}
+  .finds li .amt{font-size:7.8px}
+  .foot-note{font-size:7.4px;line-height:1.4;margin-top:4px}
+  .print-legal{display:block;margin:3px 0 0;padding-top:2px;border-top:1px solid #cfd9dc;font-size:7px;line-height:1.4;color:#42525f}
+  .print-more.on{display:block;margin:3px 0 0;font-size:7.2px;color:#6b8077}
+}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-side{grid-template-columns:repeat(4,auto);gap:12px 20px}
+  .charts-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  body{font-size:15px;padding-bottom:70px}
+  .brand{min-height:44px}
+  .brand b{font-size:15.5px}
+  .brand span.brandsub{display:none}
+  .hero h1{font-size:21px;line-height:1.34}
+  .mark{width:33px;height:33px;border-radius:10px}
+  .badge-local{padding:5px 9px;font-size:11px}
+  .badge-local .lg{display:none}
+  .badge-local .sm{display:inline}
+  .badge-sample{font-size:9.5px;padding:5px 7px}
+  .wrap{padding:0 15px}
+  .hero{padding:26px 0 28px}
+  .hero-side{grid-template-columns:repeat(2,1fr);width:100%;gap:12px 18px}
+  .hero-side b{font-size:17px}
+  .app{padding:16px 0 6px}
+  .panel-body{padding:13px 13px 15px}
+  .panel-head{padding:12px 14px}
+  .row3{grid-template-columns:1fr 1fr}
+  .row3>.field:nth-child(3){grid-column:1/-1}
+  .vstat{display:none}
+  .verdict{flex-wrap:wrap;padding:12px 13px;gap:10px}
+  .vbadge{min-width:88px;height:46px;border-radius:13px;font-size:11.5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:17px}
+  .btn{padding:11px 12px;font-size:12.5px;min-height:46px}
+  .actions .btn{flex:1 1 30%}
+  .pill{min-height:44px}
+  input[type=text],input[type=number],input[type=date],input[type=datetime-local],select{min-height:46px;font-size:16px}
+  .basis-grid{grid-template-columns:1fr 1fr}
+  .basis-cell:nth-child(3){grid-column:1/-1}
+  .finds li{grid-template-columns:9px minmax(0,1fr);gap:8px}
+  .finds li .amt{grid-column:2;margin-top:2px}
+  table{min-width:620px}
+  .res-table{min-width:600px}
+  .opt-table{min-width:820px}
+  .hug-table{min-width:700px}
+  .fee-table{min-width:700px}
+  label.chk{min-height:48px;font-size:12.3px}
+  .cta-bar .inner{padding:8px 14px;gap:8px}
+  .cta-bar p{display:none}
+  .cta-bar .links{width:100%}
+  .cta-bar a{flex:1 1 auto;padding:9px 10px;font-size:12px}
+  .slot-btn{min-height:44px}
+  .fake-banner{flex-wrap:wrap}
+}
+
+/* ── LeaseRate Guard 추가분 ── */
+[hidden]{display:none!important}
+.mode-note{margin:-4px 0 10px;font-size:11px;color:var(--mut);line-height:1.45}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LeaseRate Guard — 보증금↔월세 법정 전환율·전세보증금 반환보증료 손익분기 계산기","url":"https://kdjkdj1234567890-bit.github.io/kmong-samples/leaserate-guard/","description":"한국은행 기준금리 3.25%(2026.11.26)와 주택임대차보호법 제7조의2·시행령 제9조(기준금리+2%, 10% 한도)로 법정 전월세전환율 상한 5.25%를 계산하고, 보증금↔월세 제안 전환율이 적정·주의·법정 상한 초과인지 판정하며, 법정 상한 월세·적정 보증금, 월·연·계약기간 차액, 전세대출 금리 대비 손익분기, HUG·HF·SGI 전세보증금 반환보증료와 가입 요건, 계약 전 확인 체크리스트까지 제공하는 참고용 계산기","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/></svg></span>
+      <span><b>LeaseRate Guard</b><span class="brandsub">보증금↔월세 법정 전환율·전세보증금 반환보증료 손익분기 계산기</span></span>
+    </a>
+    <div class="topright">
+      <span class="badge-local"><i></i><span class="lg">브라우저 계산 · 입력값 전송 없음</span><span class="sm">로컬 계산</span></span>
+      <span class="badge-sample">SAMPLE</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">LEASERATE GUARD · 한국은행 기준금리 3.25% + 2% = 법정 상한 5.25% · 보증금↔월세 전환율 판정 · 반환보증료 · 3초 검증</span>
+      <h1>보증금↔월세, <em>법정 전환율 5.25%</em> 넘는지 3초 판정</h1>
+      <p>주택임대차보호법 제7조의2와 시행령 제9조는 보증금을 월세로 바꿀 때 전환율을 min(10%, 한국은행 기준금리 + 2%)로 제한합니다. 2027-01-02 기준 기준금리 3.25%(2026.11.26 금통위 인상)로 법정 상한은 5.25%입니다. 기존·새 보증금과 월세, 기준금리, 계약기간, 주택 유형, 전세대출 금리를 넣으면 제안 전환율이 적정·주의·법정 상한 초과인지 판정하고, 법정 상한 월세·적정 보증금, 월·연·계약기간 차액, 대출금리 대비 손익분기, HUG·HF·SGI 전세보증금 반환보증료 예상, 계약 전 확인 4항목까지 보여 줍니다. 서버·유료 API 없이 브라우저에서만 처리합니다</p>
+    </div>
+    <div class="hero-side">
+      <div><b id="h-cap">—</b><span>법정 전환율 상한</span></div>
+      <div><b id="h-rate">—</b><span>제안 전환율</span></div>
+      <div><b id="h-diff">—</b><span>계약기간 총부담 차액</span></div>
+      <div><b id="h-fee">—</b><span>HUG 반환보증료</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <div class="grid">
+
+    <!-- 입력 -->
+    <section class="inputs-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">1</span>프리셋 · 보증금·월세 · 기준금리 · 기간 · 대출금리</h2>
+          <span class="hint">기준금리 3.25%<br>2026.11.26 기준</span>
+        </div>
+        <div class="panel-body">
+          <div class="presets" id="presets"></div>
+          <p class="pnote" id="presetNote">프리셋 3종 — 적정(전세 1.2억 → 보증금 9,000만·월세 10만) · 주의(보증금 +5,000만·월세 −17만) · 법정 상한 초과(원룸 전세 1억 → 보증금 7,000만·월세 15만)를 고르면 값이 한 번에 채워집니다</p>
+          <div class="row1">
+            <label class="field"><span>건 이름 (메모)</span><input type="text" id="in-name" maxlength="60" value="적정 — 전세 1.2억 → 보증금 9,000만·월세 10만" placeholder="예: 원룸 전세 → 반전세 제안" aria-label="건 이름"></label>
+          </div>
+          <div class="sep"><span>기준 조건 (기존 계약 · 전세)</span><b>보증금 · 월세</b></div>
+          <div class="row2">
+            <label class="field"><span>기준 보증금 (원)</span><input type="number" id="in-baseDeposit" min="0" step="1000000" inputmode="numeric" value="120000000" aria-label="기준 보증금"></label>
+            <label class="field"><span>기준 월세 (원/월 · 전세면 0)</span><input type="number" id="in-baseRent" min="0" step="10000" inputmode="numeric" value="0" aria-label="기준 월세"></label>
+          </div>
+          <div class="sep"><span>새 조건 (비교할 제안 · 반전세)</span><b>보증금 · 월세</b></div>
+          <div class="row2">
+            <label class="field"><span>새 보증금 (원)</span><input type="number" id="in-newDeposit" min="0" step="1000000" inputmode="numeric" value="90000000" aria-label="새 보증금"></label>
+            <label class="field"><span>새 월세 (원/월)</span><input type="number" id="in-newRent" min="0" step="10000" inputmode="numeric" value="100000" aria-label="새 월세"></label>
+          </div>
+          <div class="sep"><span>기준금리 · 계약기간 · 주택 유형</span><b>상한 자동 계산</b></div>
+          <div class="row3">
+            <label class="field"><span>한국은행 기준금리 (% 연 · 편집 가능)</span><input type="number" id="in-baseRate" min="0" max="20" step="0.05" inputmode="decimal" value="3.25" aria-label="한국은행 기준금리"></label>
+            <label class="field"><span>계약 기간</span><select id="in-term" aria-label="계약 기간"></select></label>
+            <label class="field"><span>주택 유형</span><select id="in-housing" aria-label="주택 유형"></select></label>
+          </div>
+          <div class="row1" id="termCustomBlock" hidden>
+            <label class="field"><span>직접 입력 계약 기간 (개월 · 1~60)</span><input type="number" id="in-termCustom" min="1" max="60" step="1" inputmode="numeric" value="36" aria-label="직접 입력 계약 기간"></label>
+          </div>
+          <div class="derived">
+            <span id="capDerived">법정 전환율 상한 min(10%, 기준금리 3.25% + 2%) = 5.25%</span>
+            <span>법정 상한 <b id="capQuick">5.25%</b></span>
+          </div>
+          <div class="derived blue">
+            <span id="calcDerived">보증금 −30,000,000원 · 월세 +100,000원 → 제안 전환율 4.00% (법정 상한 5.25% 이내)</span>
+            <span>판정 <b id="verdictQuick">적정</b></span>
+          </div>
+          <div class="sep"><span>전세대출 금리 · 반환보증료 입력 (선택)</span><b>HUG 보증료</b></div>
+          <div class="row3">
+            <label class="field"><span>전세대출 연이율 (% · 비우면 생략)</span><input type="number" id="in-loanRate" min="0" max="30" step="0.1" inputmode="decimal" value="4.6" aria-label="전세대출 연이율"></label>
+            <label class="field"><span>주택 시세/주택가격 (원 · HUG 계산)</span><input type="number" id="in-housePrice" min="0" step="1000000" inputmode="numeric" value="150000000" aria-label="주택 시세"></label>
+            <label class="field"><span>선순위 채권 (근저당 등 · 원)</span><input type="number" id="in-seniorDebt" min="0" step="1000000" inputmode="numeric" value="0" aria-label="선순위 채권"></label>
+          </div>
+          <p class="sub"><b>법정 전환율 상한</b> — 주택임대차보호법 제7조의2는 보증금을 월세로 바꿀 때 전환되는 금액에 <b>① 시행령 제9조① 연 1할(10%)</b>과 <b>② 한국은행 기준금리 + 시행령 제9조② 연 2%</b> 중 <b>낮은 비율</b>을 곱한 월차임을 넘을 수 없게 합니다 → min(10%, 기준금리+2%) = <b>5.25%</b>. 기준금리는 2026.11.26 금통위에서 3.00% → 3.25%로 인상됐고 다음 결정은 2027-01-14이며, 직접 바꿔 시나리오를 계산할 수 있습니다. <b>보증금↑·월세↓</b> 방향은 제7조의2의 직접 상한 대상이 아니어서 같은 비율을 참고 기준으로 유불리만 판정합니다. <b>HUG 보증료</b>는 2025.3.31 신청분부터의 24칸 요율표(연 0.097~0.211%)와 부채비율 (선순위+보증금)÷(주택가격×90%)를 쓰고, 월세가 있으면 HUG 전월세전환율 6.5%(2026.7.1 신청분부터)로 환산한 보증금으로 가입 상한을 봅니다(보증료는 실제 보증금 기준)</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="step">2</span>계약 전 확인 체크리스트 (4항목)</h2>
+          <span class="hint">전입신고·확정일자<br>선순위·특약</span>
+        </div>
+        <div class="panel-body">
+          <div class="checks">
+            <label class="chk" for="chk1"><input type="checkbox" id="chk1" aria-label="전입신고"><span><b>전입신고</b> — 입주(인도)와 전입신고를 마쳐야 다음 날 0시부터 대항력</span></label>
+            <label class="chk" for="chk2"><input type="checkbox" id="chk2" aria-label="확정일자"><span><b>확정일자</b> — 전입신고 + 확정일자로 후순위 권리자보다 우선변제권</span></label>
+            <label class="chk" for="chk3"><input type="checkbox" id="chk3" aria-label="선순위 확인"><span><b>선순위 확인</b> — 등기부등본 을구 근저당·가압류, 다가구는 다른 임차인 보증금까지</span></label>
+            <label class="chk" for="chk4"><input type="checkbox" id="chk4" aria-label="계약서 특약·영수증"><span><b>계약서 특약·영수증</b> — 임대인 본인 확인, 반환 계좌·시점 특약, 관리비 정산, 영수증 보관</span></label>
+          </div>
+          <p class="sub">대항력은 인도와 전입신고를 마친 <b>다음 날 0시</b>부터 생기고(주택임대차보호법 제3조①), 전입신고와 확정일자를 갖추면 <b>우선변제권</b>이 생깁니다(제3조의2②). 보증금 + 선순위채권이 주택가격의 90%(공시가 기준 126%)를 넘으면 깡통전세·보증 거절 위험이 큽니다</p>
+        </div>
+      </div>
+
+      <div class="actions print-hide">
+        <button class="btn btn-main" id="btnCalc" type="button">다시 계산</button>
+        <button class="btn" id="btnReset" type="button">프리셋 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section>
+      <div class="verdict none" id="verdict">
+        <div class="vbadge"><span id="vbadgeText">적정</span></div>
+        <div>
+          <b id="vtitle">—</b>
+          <span id="vsub">—</span>
+        </div>
+        <div class="vstat">
+          <div><b id="v-cap">—</b><span>법정 상한</span></div>
+          <div><b id="v-rate">—</b><span>제안 전환율</span></div>
+          <div><b id="v-diff">0원</b><span>총부담 차액</span></div>
+        </div>
+      </div>
+      <div class="vreasons" id="vReasons"></div>
+
+      <div class="print-head">
+        <h1>보증금↔월세 전환·반환보증료 검증 리포트 — <span id="p-title">—</span></h1>
+        <p>판정 <b id="p-verdict">—</b> · <span id="p-summary">—</span> · 출력 <span id="p-today">—</span></p>
+      </div>
+
+      <div class="fake-banner" id="safeBanner">
+        <span class="fb-tag" id="safeTag">보증금 안전 체크</span>
+        <div>
+          <b id="safeTitle">계약 전 확인 4/4 · HUG 반환보증 가입 가능</b>
+          <span id="safeText">전입신고·확정일자·선순위 확인·계약서 특약을 모두 확인하고 HUG 반환보증으로 보증금을 지키세요</span>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi hl" id="kpi-cap"><span>법정 전환율 상한</span><b><span id="k-cap">5.25%</span></b><em id="k-cap-s">—</em></div>
+        <div class="kpi" id="kpi-rate"><span>제안 전환율</span><b><span id="k-rate">—</span></b><em id="k-rate-s">—</em></div>
+        <div class="kpi" id="kpi-legal"><span>법정 적정 월세 · 보증금</span><b><span id="k-legal">—</span></b><em id="k-legal-s">—</em></div>
+        <div class="kpi" id="kpi-monthly"><span>월세 차액</span><b><span id="k-monthly">0</span><i>원</i></b><em id="k-monthly-s">—</em></div>
+        <div class="kpi" id="kpi-year"><span>연 월세 차액</span><b><span id="k-year">0</span><i>원</i></b><em id="k-year-s">—</em></div>
+        <div class="kpi hl" id="kpi-term"><span>계약기간 총부담 차액</span><b><span id="k-term">0</span><i>원</i></b><em id="k-term-s">—</em></div>
+        <div class="kpi" id="kpi-loan"><span>대출금리 대비</span><b><span id="k-loan">—</span></b><em id="k-loan-s">—</em></div>
+        <div class="kpi" id="kpi-fee"><span>HUG 반환보증료 (참고)</span><b><span id="k-fee">—</span></b><em id="k-fee-s">—</em></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>판정 요약</h2>
+          <span class="hint">법정 상한·제안 전환율·법정 월세<br>대출금리·총부담 차액을 한눈에</span>
+        </div>
+        <div class="panel-body">
+          <div class="basis-grid">
+            <div class="basis-cell"><span>주택 유형 · 계약기간</span><b id="b-housing">—</b></div>
+            <div class="basis-cell"><span>법정 전환율 상한</span><b id="b-cap">—</b></div>
+            <div class="basis-cell"><span>제안 전환율</span><b id="b-rate">—</b></div>
+            <div class="basis-cell"><span>법정 적정 월세 / 보증금</span><b id="b-legal">—</b></div>
+            <div class="basis-cell"><span>계약기간 총부담 차액</span><b id="b-term">—</b></div>
+            <div class="basis-cell"><span>대출금리 대비</span><b id="b-loan">—</b></div>
+          </div>
+          <p class="basis-reason" id="b-note">—</p>
+          <p class="basis-rule" id="b-rule">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="chartPanel">
+        <div class="panel-head">
+          <h2>전환율 게이지 · 옵션별 계약기간 총부담 막대 (SVG)</h2>
+          <span class="hint">위: 법정 상한 5.25% vs 제안 전환율<br>아래: 기준·새 조건·법정 기준 총부담</span>
+        </div>
+        <div class="panel-body">
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">법정 전환율 상한(5.25%) vs 제안 전환율 · 대출금리 게이지</h3>
+              <div id="rateChart"></div>
+              <div class="chart-legend" id="rateLegend"></div>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">옵션별 계약기간 총부담 막대 — 기준 조건 · 새 조건(제안) · 법정 기준</h3>
+              <div id="optChart"></div>
+              <div class="chart-legend" id="optLegend"></div>
+            </div>
+          </div>
+          <p class="chart-note" id="chartNote">보증금과 월세를 입력하면 법정 상한 대비 제안 전환율 게이지와 옵션별 계약기간 총부담 막대가 그려집니다</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>전환 조건·옵션별 계산 내역</h2>
+          <span class="hint">총부담 = 월세 합계 + 증액 대출이자<br>(보증금 원금 제외)</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="opt-table" id="optTable">
+              <thead><tr><th>구분</th><th>보증금</th><th>월세</th><th>월세 합계 (기간)</th><th>대출이자 (기간)</th><th>총부담 (기간)</th><th>비고</th></tr></thead>
+              <tbody id="optBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="optNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>계산 대조표 — 법정 상한 · 제안 전환율 · 차액 · 보증료</h2>
+          <span class="hint">항목별 값과 근거를<br>한 줄씩 대조</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="res-table" id="cmpTable">
+              <thead><tr><th>항목</th><th>값</th><th>기준 · 메모</th></tr></thead>
+              <tbody id="cmpBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="cmpNote"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide" id="hugPanel">
+        <div class="panel-head">
+          <h2>HUG 전세보증금반환보증료율표 (24칸) · HF·SGI 참고 비교</h2>
+          <span class="hint">2025.3.31 신청분부터<br>전세반환보증 · 연 %</span>
+        </div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="tbl-wrap">
+            <table class="hug-table" id="hugTable">
+              <thead><tr><th>보증금액</th><th>주택 유형</th><th>부채비율 70% 이하</th><th>부채비율 80% 이하</th><th>부채비율 80% 초과</th></tr></thead>
+              <tbody id="hugBody"></tbody>
+            </table>
+          </div>
+          <div class="tbl-wrap" style="margin-top:10px">
+            <table class="fee-table" id="feeTable">
+              <thead><tr><th>기관 · 상품</th><th>적용 요율</th><th>예상 보증료</th><th>한도 · 자격 참고</th></tr></thead>
+              <tbody id="feeBody"></tbody>
+            </table>
+          </div>
+          <p class="checkline" id="hugNote"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>진단 결과 · 판정 근거 · 계약 체크</h2>
+          <span class="hint">법정 상한·전환율·차액·대출금리<br>반환보증료·체크리스트까지</span>
+        </div>
+        <div class="panel-body">
+          <ul class="finds" id="finds"></ul>
+          <p class="print-more" id="printMore"></p>
+        </div>
+      </div>
+
+      <div class="panel print-hide">
+        <div class="panel-head">
+          <h2>저장 · 불러오기 · 내보내기</h2>
+          <span class="hint">저장은 이 브라우저에만<br>남습니다 (localStorage)</span>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-main" id="btnSaveSlot" type="button">현재 계산 저장</button>
+            <button class="btn" id="btnSummary" type="button">계산 요약 복사</button>
+            <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+            <button class="btn" id="btnPrint" type="button">인쇄 / PDF</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+          <p class="sub" id="slotNote">저장한 계산은 이 브라우저(localStorage)에만 남고 서버로 전송되지 않습니다. 불러오기를 누르면 그 보증금·월세·기준금리·기간 입력으로 바로 계산합니다 (최대 8건)</p>
+        </div>
+      </div>
+
+      <p class="print-legal">본 계산기는 주택임대차보호법 [시행 2026. 1. 2.] [법률 제21065호, 2025. 10. 1., 타법개정] 제7조의2·제10조, 주택임대차보호법 시행령 [시행 2026. 7. 1.] [대통령령 제36423호, 2026. 6. 23., 타법개정] 제9조(연 1할·연 2퍼센트), 한국은행 통화정책방향(2026.11.26, 기준금리 3.25%), HUG 전세보증금반환보증 상품안내(보증료율 2025.3.31 신청분부터, 전월세전환율 6.5% 2026.7.1 신청분부터)에 비추어 보증금↔월세 전환과 반환보증료를 시뮬레이션하는 참고용 도구이며 법률·세무 자문이 아닙니다. 개별 계약은 공인중개사·변호사 등 전문가와 HUG·HF·SGI 공식 안내로 확인하세요 · LeaseRate Guard</p>
+
+      <div class="foot-note print-hide" style="padding:0 4px">
+        조건을 저장하지 않고 계산만 하면 입력값은 브라우저 밖으로 나가지 않습니다. "현재 계산 저장"을 누른 경우에만 이 브라우저의 localStorage에 남고, 개인 식별 정보는 담기지 않습니다. 기준일 2027-01-02 — 주택임대차보호법 제7조의2(월차임 전환 시 산정률의 제한): 보증금의 전부 또는 일부를 월 단위 차임으로 전환하는 경우 그 전환되는 금액에 다음 각 호 중 낮은 비율을 곱한 월차임의 범위를 초과할 수 없다. ① 은행법에 따른 은행에서 적용하는 대출금리와 해당 지역의 경제 여건 등을 고려하여 대통령령으로 정하는 비율(시행령 제9조① 연 1할 = 10%) ② 한국은행에서 공시한 기준금리에 대통령령으로 정하는 이율을 더한 비율(시행령 제9조② 연 2%). 한국은행 기준금리는 2026. 11. 26. 금융통화위원회에서 3.00% → 3.25%로 인상(다음 결정 2027-01-14) → 2027-01-02 기준 법정 상한 = min(10%, 3.25% + 2%) = 5.25%. 제7조의2는 보증금을 월세로 전환(보증금↓·월세↑)할 때의 상한을 정한 것이며, 반대 방향(보증금↑·월세↓)은 같은 비율을 참고 기준으로 유불리만 판정합니다. 제10조에 따라 이 법에 위반된 약정으로서 임차인에게 불리한 것은 효력이 없습니다. 전세보증금 반환보증은 HUG 전세보증금반환보증(2026.10.30부터 전세반환보증)의 보증료율표(보증금 4구간 × 아파트/기타 × 부채비율 70%/80%/초과, 연 0.097~0.211%)와 부채비율 (선순위채권+전세보증금)÷(주택가격×90%), 보증한도 주택가격×90%−선순위채권, 선순위채권 ≤ 주택가액 60%, 월세가 있으면 HUG 전월세전환율 6.5%로 환산한 보증금 ≤ 수도권 7억·그 외 5억을 반영한 참고치입니다(보증료 자체는 실제 보증금 기준 · 할인·할증 전 · 선순위 > 주택가액 50%면 10% 할증). HF 일반전세지킴보증(0.04~0.18%)과 SGI 전세금보장신용보험(아파트 0.229%·기타 0.260%)은 기관 안내 자료 기준 참고치이므로 실제 가입·보증료는 각 기관 공식 심사로 확인하세요
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <div class="inner">
+    <p>업무 자동화 웹앱 48종 · 실제로 동작하는 데모</p>
+    <div class="links">
+      <a class="ghost" href="../">샘플 48종 전체 보기</a>
+      <a class="main" href="https://kmong.com/gig/893254" target="_blank" rel="noopener">크몽에서 의뢰</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.LRG;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var SLOT_KEY = 'leaserate-guard.slots.v1';
+  var S = { preset: 'adequate', input: null, res: null, slots: [] };
+  var TODAY = M.todayISO();
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function nf(v) { return M.fmt(v); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  /* ── 초기 셀렉트 ── */
+  function initSelects() {
+    $('#in-housing').innerHTML = M.HOUSING_TYPES.map(function (h) {
+      return '<option value="' + h.id + '">' + esc(h.label) + '</option>';
+    }).join('');
+    $('#in-term').innerHTML = M.TERMS.map(function (t) {
+      return '<option value="' + t.id + '">' + esc(t.label) + '</option>';
+    }).join('');
+  }
+
+  /* ── 프리셋 ── */
+  function fillPresets() {
+    $('#presets').innerHTML = M.PRESETS.map(function (p) {
+      return '<button class="pill on-off" type="button" data-preset="' + p.id + '">' + esc(p.label) + '<span>' + esc(p.sub) + '</span></button>';
+    }).join('');
+    $$('#presets .pill').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function markPill(id) {
+    $$('#presets .pill').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === id); });
+  }
+  function applyPreset(id) {
+    var p = M.presetById(id);
+    if (!p) return;
+    S.preset = id;
+    writeInput(M.presetInput(id));
+    $('#presetNote').innerHTML = '<b>' + esc(p.label) + '</b> — ' + esc(p.note);
+    markPill(id);
+    render();
+  }
+
+  /* ── 입력 쓰기·읽기 ── */
+  function syncTermBlock(term) {
+    $('#termCustomBlock').hidden = term !== 'custom';
+  }
+  function writeInput(d) {
+    var inp = M.normalize(d);
+    $('#in-name').value = inp.name === '보증금·월세 전환 건' ? '' : inp.name;
+    $('#in-baseDeposit').value = inp.baseDeposit;
+    $('#in-baseRent').value = inp.baseRent;
+    $('#in-newDeposit').value = inp.newDeposit;
+    $('#in-newRent').value = inp.newRent;
+    $('#in-baseRate').value = inp.baseRate;
+    $('#in-term').value = inp.term;
+    $('#in-termCustom').value = inp.termCustom;
+    $('#in-housing').value = inp.housing;
+    $('#in-loanRate').value = inp.loanRate == null ? '' : inp.loanRate;
+    $('#in-housePrice').value = inp.housePrice;
+    $('#in-seniorDebt').value = inp.seniorDebt;
+    $('#chk1').checked = !!inp.chk1;
+    $('#chk2').checked = !!inp.chk2;
+    $('#chk3').checked = !!inp.chk3;
+    $('#chk4').checked = !!inp.chk4;
+    syncTermBlock(inp.term);
+  }
+  function readInput() {
+    return {
+      preset: S.preset, today: TODAY,
+      name: $('#in-name').value,
+      baseDeposit: M.num($('#in-baseDeposit').value),
+      baseRent: M.num($('#in-baseRent').value),
+      newDeposit: M.num($('#in-newDeposit').value),
+      newRent: M.num($('#in-newRent').value),
+      baseRate: $('#in-baseRate').value === '' ? '' : M.num($('#in-baseRate').value),
+      term: $('#in-term').value,
+      termCustom: M.num($('#in-termCustom').value),
+      housing: $('#in-housing').value,
+      loanRate: $('#in-loanRate').value === '' ? '' : M.num($('#in-loanRate').value),
+      housePrice: M.num($('#in-housePrice').value),
+      seniorDebt: M.num($('#in-seniorDebt').value),
+      chk1: $('#chk1').checked, chk2: $('#chk2').checked, chk3: $('#chk3').checked, chk4: $('#chk4').checked
+    };
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var input = readInput();
+    var res = M.compute(input);
+    S.input = input; S.res = res;
+    var m = res.metrics, v = res.verdict, f = res.flags;
+    syncTermBlock(input.term === 'custom' ? 'custom' : input.term);
+
+    /* 파생 표시 */
+    $('#capDerived').textContent = '법정 전환율 상한 min(10%, 기준금리 ' + M.pctText(m.baseRate) + '% + 2%) = ' + m.capText + (m.ceilingBound ? ' (10% 한도 적용)' : '');
+    $('#capQuick').textContent = m.capText;
+    if (m.isConversion) {
+      var dirTxt = '보증금 ' + M.signed(m.depDelta) + '원 · 월세 ' + M.signed(m.monthlyDiff) + '원';
+      var cmpTxt;
+      if (f.overCap) cmpTxt = '법정 상한 ' + m.capText + ' 초과 ' + m.rateGapText;
+      else if (m.direction === 'down') cmpTxt = '법정 상한 ' + m.capText + ' 이내 ' + m.rateGapText;
+      else cmpTxt = '법정 기준 ' + m.capText + ' 대비 ' + m.rateGapText;
+      $('#calcDerived').textContent = dirTxt + ' → 제안 전환율 ' + m.proposedRateText + ' (' + cmpTxt + ')';
+    } else if (!f.changed) {
+      $('#calcDerived').textContent = '기준 조건과 새 조건이 같습니다 — 보증금·월세를 바꾸면 전환율을 계산합니다';
+    } else {
+      $('#calcDerived').textContent = '전환율을 계산하려면 보증금과 월세가 반대 방향으로 움직여야 합니다 (보증금 ' + M.signed(m.depDelta) + '원 · 월세 ' + M.signed(m.monthlyDiff) + '원)';
+    }
+    $('#verdictQuick').textContent = v.badge;
+
+    /* hero */
+    $('#h-cap').textContent = m.capText;
+    $('#h-rate').textContent = m.proposedRateText;
+    $('#h-diff').innerHTML = m.isConversion ? (esc(M.signed(Math.round(m.totalDiff))) + '<i>원</i>') : '—';
+    $('#h-fee').innerHTML = m.fees.available ? (esc(nf(m.fees.fee)) + '<i>원</i>') : '—';
+
+    /* 판정 */
+    $('#verdict').className = 'verdict ' + v.level;
+    $('#vbadgeText').textContent = v.badge;
+    $('#vtitle').textContent = v.title;
+    $('#vsub').textContent = v.sub;
+    $('#v-cap').textContent = m.capText;
+    $('#v-rate').textContent = m.proposedRateText;
+    $('#v-diff').textContent = m.isConversion ? (M.signed(Math.round(m.totalDiff)) + '원') : '—';
+    var vr = $('#vReasons');
+    if (v.reasons.length) {
+      vr.style.display = '';
+      vr.innerHTML = v.reasons.map(function (r) { return '<span class="reason ' + r.level + '">' + esc(r.text) + '</span>'; }).join('');
+    } else {
+      vr.style.display = 'none';
+      vr.innerHTML = '';
+    }
+
+    /* 인쇄 머리 */
+    $('#p-title').textContent = m.name + ' · ' + m.housingShort + ' · ' + m.termMonths + '개월';
+    $('#p-verdict').textContent = v.label;
+    $('#p-summary').textContent = '보증금 ' + nf(m.baseDeposit) + '→' + nf(m.newDeposit) + '원 · 월세 ' + nf(m.baseRent) + '→' + nf(m.newRent) + '원 · 법정 상한 ' + m.capText + ' · 제안 전환율 ' + m.proposedRateText + ' · 계약기간 총부담 차액 ' + M.signed(Math.round(m.totalDiff)) + '원' + (m.fees.available ? (' · HUG 보증료 ' + nf(m.fees.fee) + '원') : '');
+    $('#p-today').textContent = TODAY;
+
+    /* 안전 배너 */
+    renderBanner(m, f, v);
+
+    /* KPI */
+    $('#k-cap').textContent = m.capText;
+    $('#k-cap-s').textContent = m.capFormula;
+    $('#k-rate').textContent = m.proposedRateText;
+    $('#k-rate-s').textContent = m.isConversion ? ('법정 상한 대비 ' + m.rateGapText) : '전환율 계산 불가';
+    if (m.direction === 'down') {
+      $('#k-legal').textContent = '월 ' + nf(Math.round(m.legalMonthly)) + '원';
+      $('#k-legal-s').textContent = '법정 상한 월세 · 최대 보증금 ' + nf(Math.round(m.legalDeposit)) + '원';
+    } else if (m.direction === 'up') {
+      $('#k-legal').textContent = nf(Math.round(m.legalDeposit)) + '원';
+      $('#k-legal-s').textContent = '법정 기준 보증금(최소) · 기준 월세 ' + nf(Math.round(m.legalMonthly)) + '원';
+    } else {
+      $('#k-legal').textContent = '—';
+      $('#k-legal-s').textContent = '보증금과 월세가 반대 방향일 때 계산';
+    }
+    $('#k-monthly').textContent = M.signed(Math.round(m.monthlyDiff));
+    $('#k-monthly-s').textContent = '월세 ' + nf(m.baseRent) + ' → ' + nf(m.newRent) + '원';
+    $('#k-year').textContent = M.signed(Math.round(m.annualDiff));
+    $('#k-year-s').textContent = '월세 차액 × 12개월';
+    $('#k-term').textContent = M.signed(Math.round(m.totalDiff));
+    $('#k-term-s').textContent = '월세 합계' + (m.direction === 'up' && m.loanSet ? ' + 증액 이자' : '') + ' · ' + m.termMonths + '개월' + (m.loanSet && m.direction === 'down' ? ' (대출 대안 대비 ' + M.signed(Math.round(m.netTerm)) + '원)' : '');
+    if (m.loanSet) {
+      if (m.netAnnual > 0) $('#k-loan').textContent = '손해 ' + nf(m.netAnnual) + '원/년';
+      else if (m.netAnnual < 0) $('#k-loan').textContent = '이득 ' + nf(-m.netAnnual) + '원/년';
+      else $('#k-loan').textContent = '동일 (0원)';
+      $('#k-loan-s').textContent = '대출 ' + M.pctText(m.loanRate) + '% 대비 · 기간 ' + M.signed(Math.round(m.netTerm)) + '원';
+    } else {
+      $('#k-loan').textContent = '—';
+      $('#k-loan-s').textContent = '대출금리 미입력';
+    }
+    if (m.fees.available) {
+      $('#k-fee').textContent = nf(m.fees.fee) + '원';
+      $('#k-fee-s').textContent = 'HUG ' + m.termMonths + '개월 · 연 ' + m.fees.rate + '% · ' + m.fees.eligibleLabel;
+    } else {
+      $('#k-fee').textContent = '—';
+      $('#k-fee-s').textContent = m.fees.reason;
+    }
+
+    $('#kpi-cap').className = 'kpi' + (m.ceilingBound ? ' warn' : ' hl');
+    $('#kpi-rate').className = 'kpi' + (!m.isConversion ? '' : (f.overCap ? ' bad' : (v.level === 'warn' ? ' warn' : (v.level === 'good' ? ' hl' : ''))));
+    $('#kpi-term').className = 'kpi' + (m.isConversion ? (m.totalDiff > 0 ? ' warn' : ' hl') : '');
+    $('#kpi-loan').className = 'kpi' + (m.loanSet ? (m.netAnnual > 0 ? ' warn' : (m.netAnnual < 0 ? ' hl' : '')) : '');
+    $('#kpi-fee').className = 'kpi' + (m.fees.available ? (m.fees.eligible ? (m.fees.capLevel === 'capital' ? ' warn' : ' hl') : ' bad') : '');
+
+    /* 판정 요약 */
+    $('#b-housing').textContent = m.housingShort + ' · ' + m.termMonths + '개월';
+    $('#b-cap').textContent = m.capText + ' (' + M.pctText(m.baseRate) + '% + 2%)';
+    $('#b-rate').textContent = m.proposedRateText + (m.isConversion ? (' · ' + m.rateGapText) : '');
+    $('#b-legal').textContent = m.direction === 'down' ? ('월 ' + nf(Math.round(m.legalMonthly)) + '원')
+      : (m.direction === 'up' ? (nf(Math.round(m.legalDeposit)) + '원') : '—');
+    $('#b-term').textContent = m.isConversion ? (M.signed(Math.round(m.totalDiff)) + '원') : '—';
+    $('#b-loan').textContent = m.loanSet ? (m.netAnnual > 0 ? ('손해 ' + nf(m.netAnnual) + '원/년') : (m.netAnnual < 0 ? ('이득 ' + nf(-m.netAnnual) + '원/년') : '동일 (0원)')) : '—';
+    $('#b-note').textContent = m.name + ' · 기준 보증금 ' + nf(m.baseDeposit) + '원·월세 ' + nf(m.baseRent) + '원 → 새 보증금 ' + nf(m.newDeposit) + '원·월세 ' + nf(m.newRent) + '원 · ' + m.housingLabel + ' · 계약 ' + m.termMonths + '개월';
+    if (m.isConversion) {
+      var rule = '';
+      rule += '법정 상한 <b>' + esc(m.capText) + '</b> (' + esc(m.capFormula) + ') · 제안 전환율 <b>' + esc(m.proposedRateText) + '</b> (' + esc(m.rateGapText) + ')';
+      if (m.direction === 'down') {
+        rule += ' · 법정 상한 월세 <b>' + nf(Math.round(m.legalMonthly)) + '원</b>' + (m.excessMonthly > 0 ? (' · 초과 월 <b>' + nf(Math.round(m.excessMonthly)) + '원</b> (기간 ' + nf(Math.round(m.excessTerm)) + '원)') : (' · 여유 월 ' + nf(Math.round(Math.max(0, m.legalMonthly - m.newRent))) + '원'));
+      } else {
+        rule += ' · 법정 기준 보증금 <b>' + nf(Math.round(m.legalDeposit)) + '원</b>(최소) · 기준 월세 ' + nf(Math.round(m.legalMonthly)) + '원' + (m.depositOver > 0 ? (' · 기준보다 <b>' + nf(Math.round(m.depositOver)) + '원</b> 더 냄') : '');
+      }
+      rule += ' → 계약기간 총부담 <b>' + M.signed(Math.round(m.totalDiff)) + '원</b>' + (m.loanSet ? (' · 대출금리 ' + esc(M.pctText(m.loanRate)) + '% 대비 ' + (m.netAnnual > 0 ? ('<b>손해 ' + nf(m.netAnnual) + '원/년</b>') : (m.netAnnual < 0 ? ('<b>이득 ' + nf(-m.netAnnual) + '원/년</b>') : '동일'))) : '');
+      $('#b-rule').innerHTML = rule;
+    } else {
+      $('#b-rule').innerHTML = esc(v.sub);
+    }
+
+    renderRateChart(res);
+    renderOptChart(res);
+    renderOptTable(res);
+    renderCmpTable(res);
+    renderHugTable(res);
+    renderFeeTable(res);
+    renderFindings(res);
+  }
+
+  /* ── 안전 배너 ── */
+  function renderBanner(m, f, v) {
+    var el = $('#safeBanner'), tag = $('#safeTag'), title = $('#safeTitle'), text = $('#safeText');
+    if (f.isConversion && f.overCap) {
+      el.className = 'fake-banner bad';
+      tag.textContent = '법정 상한 초과 경고';
+      title.textContent = '법정 상한 초과 — 제안 전환율 ' + m.proposedRateText + ' > 상한 ' + m.capText + ' · 초과 월 ' + nf(Math.round(m.excessMonthly)) + '원 (기간 ' + nf(Math.round(m.excessTerm)) + '원)';
+      text.textContent = '초과 부분은 임차인에게 불리한 약정으로 효력이 없음을 다툴 수 있습니다(주택임대차보호법 제10조) · 법정 상한 월세 ' + nf(Math.round(m.legalMonthly)) + '원 이하로 낮추거나 보증금을 ' + nf(Math.round(m.legalDeposit)) + '원 이하로 조정하세요 · 계약 전 확인 ' + m.chkCount + '/4';
+      return;
+    }
+    var head = '계약 전 확인 ' + m.chkCount + '/4';
+    var hug = m.fees.available ? (' · HUG 반환보증 ' + (m.fees.eligible ? (m.fees.capLevel === 'capital' ? '수도권만 가능' : '가입 가능 (예상 ' + nf(m.fees.fee) + '원)') : '가입 불가 (' + m.fees.eligibleLabel + ')')) : '';
+    if ((f.isConversion && v.level === 'warn') || (m.fees.available && !m.fees.eligible) || !f.chkAll) {
+      el.className = 'fake-banner warn';
+      tag.textContent = '보증금 안전 주의';
+      title.textContent = (f.isConversion && v.level === 'warn' ? v.label + ' · ' : '') + head + hug;
+      text.textContent = (f.isConversion && v.level === 'warn' ? '제안 조건이 대출금리·법정 기준보다 불리합니다 — 아래 진단과 대출금리 비교를 확인하세요 · ' : '') + (!f.chkAll ? ('미확인 항목: ' + m.chkUncheckedText + ' · ') : '') + '전입신고·확정일자·선순위 확인·계약서 특약을 모두 챙기세요';
+    } else {
+      el.className = 'fake-banner';
+      tag.textContent = '보증금 안전 체크';
+      title.textContent = head + hug;
+      text.textContent = '전입신고(대항력)·확정일자(우선변제권)·선순위 확인·계약서 특약을 모두 확인하세요 · HUG 보증료는 할인·할증 전 참고치입니다';
+    }
+  }
+
+  /* ── SVG 차트 1: 전환율 게이지 ── */
+  function rateChartSvg(res) {
+    var m = res.metrics, f = res.flags;
+    if (!m.isConversion) {
+      return '<div class="slot-empty">보증금과 월세가 반대 방향으로 바뀌면 법정 상한 ' + esc(m.capText) + ' 대비 제안 전환율 게이지가 그려집니다</div>';
+    }
+    var W = 920, x0 = 40, cap = m.capRate;
+    var scaleMax = 10; /* 시행령 제10% 한도 = 게이지 끝 */
+    var sx = function (p) { return x0 + Math.max(0, Math.min(scaleMax, p)) / scaleMax * W; };
+    var r = m.proposedExact;
+    var rx = sx(r), cx = sx(cap), lx = m.loanSet ? sx(m.loanRate) : null;
+    var col = f.overCap ? '#cf463b' : (f.direction === 'down' ? (f.loanWorse ? '#d39b26' : '#12a06f') : ((f.belowCap || f.loanWorse) ? '#d39b26' : '#12a06f'));
+    var out = [];
+    out.push('<svg class="chart-svg" id="rateSvg" viewBox="0 0 1000 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="법정 전환율 상한과 제안 전환율 게이지" preserveAspectRatio="xMidYMid meet" data-cap="' + cap + '" data-rate="' + (m.proposedRate == null ? '' : m.proposedRate) + '" data-loan="' + (m.loanSet ? m.loanRate : '') + '" data-over="' + (f.overCap ? '1' : '0') + '" data-level="' + res.verdict.level + '">');
+    /* track */
+    out.push('<rect x="' + x0 + '" y="72" width="' + W + '" height="24" rx="12" fill="#e6ece9"/>');
+    out.push('<rect class="gauge-cap" data-cap-fill="1" x="' + x0 + '" y="72" width="' + Math.max(2, cx - x0).toFixed(1) + '" height="24" rx="12" fill="#bfe3d1"/>');
+    /* ticks 0,2,4,6,8,10 */
+    for (var t = 0; t <= 10; t += 2) {
+      var tx = sx(t);
+      out.push('<line x1="' + tx.toFixed(1) + '" y1="98" x2="' + tx.toFixed(1) + '" y2="104" stroke="#b9c8c0" stroke-width="1.2"/>');
+      out.push('<text x="' + tx.toFixed(1) + '" y="118" font-size="12" fill="#6b8077" text-anchor="middle">' + t + '%</text>');
+    }
+    /* cap marker */
+    out.push('<line class="gauge-cap-mark" x1="' + cx.toFixed(1) + '" y1="40" x2="' + cx.toFixed(1) + '" y2="98" stroke="#0b5439" stroke-width="2.4" stroke-dasharray="5 4"/>');
+    var capLabelX = Math.min(940, Math.max(60, cx));
+    out.push('<text x="' + capLabelX.toFixed(1) + '" y="32" font-size="13.5" font-weight="800" fill="#0b5439" text-anchor="middle">' + esc('법정 상한 ' + m.capText) + '</text>');
+    /* proposed marker (below track to avoid cap label collision) */
+    out.push('<line class="gauge-rate-mark" x1="' + rx.toFixed(1) + '" y1="52" x2="' + rx.toFixed(1) + '" y2="98" stroke="' + col + '" stroke-width="3"/>');
+    out.push('<circle class="gauge-rate-dot" cx="' + rx.toFixed(1) + '" cy="72" r="9" fill="' + col + '" stroke="#ffffff" stroke-width="2.5"/>');
+    var rateLabelX = Math.min(950, Math.max(50, rx));
+    out.push('<text x="' + rateLabelX.toFixed(1) + '" y="44" font-size="13.5" font-weight="900" fill="' + col + '" text-anchor="middle">' + esc('제안 ' + m.proposedRateText) + '</text>');
+    /* loan marker */
+    if (lx != null) {
+      out.push('<line class="gauge-loan-mark" x1="' + lx.toFixed(1) + '" y1="104" x2="' + lx.toFixed(1) + '" y2="122" stroke="#3d6fa3" stroke-width="2.4"/>');
+      out.push('<text x="' + Math.min(950, Math.max(50, lx)).toFixed(1) + '" y="138" font-size="12.5" font-weight="800" fill="#2a5488" text-anchor="middle">' + esc('대출 ' + M.pctText(m.loanRate) + '%') + '</text>');
+    }
+    /* footer */
+    var foot = '법정 상한 = min(10%, 기준금리 ' + M.pctText(m.baseRate) + '% + 2%) = ' + m.capText + ' · 제안 ' + m.proposedRateText + ' (' + m.rateGapText + ')' + (m.loanSet ? (' · 대출금리 ' + M.pctText(m.loanRate) + '%') : '');
+    out.push('<text x="' + x0 + '" y="172" font-size="12.5" font-weight="700" fill="' + (f.overCap ? '#a8231c' : '#33463d') + '">' + esc(foot) + '</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ── SVG 차트 2: 옵션별 계약기간 총부담 막대 ── */
+  function optChartSvg(res) {
+    var m = res.metrics;
+    if (!m.changed) {
+      return '<div class="slot-empty">기준 조건과 새 조건이 같아 비교할 옵션이 없습니다 — 보증금·월세를 바꾸면 옵션별 계약기간 총부담이 그려집니다</div>';
+    }
+    var rows = [
+      { key: 'base', title: '기준 조건 유지', sub: '보증금 ' + nf(m.baseDeposit) + '원 · 월세 ' + nf(m.baseRent) + '원', val: Math.round(m.totalBase), color: '#8c8578' },
+      { key: 'new', title: '새 조건 (제안)', sub: '보증금 ' + nf(m.newDeposit) + '원 · 월세 ' + nf(m.newRent) + '원' + (m.direction === 'up' && m.loanSet ? ' + 증액 이자' : ''), val: Math.round(m.totalNew), color: (m.totalDiff > 0 ? '#cf463b' : '#12a06f') }
+    ];
+    if (m.isConversion && m.legalTotal != null) {
+      rows.push({
+        key: 'legal', title: '법정 기준 조건', sub: m.direction === 'down' ? ('법정 상한 월세 ' + nf(Math.round(m.legalMonthly)) + '원 적용') : ('법정 기준 보증금 ' + nf(Math.round(m.legalDeposit)) + '원 적용'),
+        val: Math.round(m.legalTotal), color: '#3d6fa3'
+      });
+    }
+    var maxV = 0;
+    for (var i = 0; i < rows.length; i++) if (rows[i].val > maxV) maxV = rows[i].val;
+    if (maxV <= 0) maxV = 1;
+    var out = [];
+    out.push('<svg class="chart-svg" id="optSvg" viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="옵션별 계약기간 총부담 막대" preserveAspectRatio="xMidYMid meet" data-base="' + rows[0].val + '" data-new="' + rows[1].val + '" data-legal="' + (rows[2] ? rows[2].val : '') + '" data-max="' + maxV + '" data-months="' + m.termMonths + '">');
+    var x0 = 190, W = 700, barH = 30, y = 14;
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      var ty = y + r * 66;
+      out.push('<text x="0" y="' + (ty + 14) + '" font-size="13.5" font-weight="800" fill="#33463d">' + esc(row.title) + '</text>');
+      out.push('<text x="0" y="' + (ty + 32) + '" font-size="11.5" fill="#6b8077">' + esc(row.sub) + '</text>');
+      var w = Math.max(2, row.val / maxV * W);
+      out.push('<rect class="opt-bar" data-key="' + row.key + '" x="' + x0 + '" y="' + (ty + 10) + '" width="' + w.toFixed(1) + '" height="' + barH + '" rx="8" fill="' + row.color + '"/>');
+      out.push('<text x="' + (x0 + w + 8).toFixed(1) + '" y="' + (ty + 31) + '" font-size="13.5" font-weight="800" fill="#101a16">' + esc(nf(row.val) + '원') + '</text>');
+    }
+    var diff = Math.round(m.totalDiff);
+    out.push('<text x="0" y="212" font-size="12.5" font-weight="700" fill="' + (diff > 0 ? '#a8231c' : '#0b5439') + '">' + esc((rows.length < 3 ? '총부담 차액 ' : '총부담 = 월세 합계 + 증액 대출이자(보증금 원금 제외) · 새 조건 − 기준 조건 = ') + (rows.length < 3 ? M.signed(diff) + '원' : M.signed(diff) + '원 (' + m.termMonths + '개월)')) + '</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function renderRateChart(res) {
+    var m = res.metrics, f = res.flags;
+    $('#rateChart').innerHTML = rateChartSvg(res);
+    if (!m.isConversion) {
+      $('#rateLegend').innerHTML = '<span class="lg">보증금·월세가 반대 방향으로 바뀌면 제안 전환율과 법정 상한 ' + esc(m.capText) + '을 게이지로 비교합니다</span>';
+      return;
+    }
+    var chip = f.overCap ? '<span class="reason bad">법정 상한 초과 ' + esc(m.rateGapText) + '</span>' : (res.verdict.level === 'warn' ? '<span class="reason warn">주의</span>' : '<span class="reason good">적정</span>');
+    $('#rateLegend').innerHTML =
+      '<span class="lg"><i style="background:#0b5439"></i>법정 상한 <b>' + esc(m.capText) + '</b> (기준금리 ' + esc(M.pctText(m.baseRate)) + '% + 2%)</span>' +
+      '<span class="lg"><i style="background:' + (f.overCap ? '#cf463b' : '#12a06f') + '"></i>제안 전환율 <b>' + esc(m.proposedRateText) + ' (' + esc(m.rateGapText) + ')</b></span>' +
+      (m.loanSet ? '<span class="lg"><i style="background:#3d6fa3"></i>전세대출 금리 <b>' + esc(M.pctText(m.loanRate)) + '%</b></span>' : '') +
+      chip;
+  }
+
+  function renderOptChart(res) {
+    var m = res.metrics;
+    $('#optChart').innerHTML = optChartSvg(res);
+    if (!m.changed) {
+      $('#optLegend').innerHTML = '<span class="lg">보증금·월세를 바꾸면 기준 조건 · 새 조건(제안) · 법정 기준의 계약기간 총부담이 그려집니다</span>';
+    } else {
+      var lg = '<span class="lg"><i style="background:#8c8578"></i>기준 조건 <b>' + nf(Math.round(m.totalBase)) + '원</b></span>' +
+        '<span class="lg"><i style="background:' + (m.totalDiff > 0 ? '#cf463b' : '#12a06f') + '"></i>새 조건(제안) <b>' + nf(Math.round(m.totalNew)) + '원</b></span>';
+      if (m.isConversion && m.legalTotal != null) lg += '<span class="lg"><i style="background:#3d6fa3"></i>법정 기준 조건 <b>' + nf(Math.round(m.legalTotal)) + '원</b></span>';
+      lg += '<span class="lg">차액 <b>' + M.signed(Math.round(m.totalDiff)) + '원 (' + m.termMonths + '개월)</b></span>';
+      $('#optLegend').innerHTML = lg;
+    }
+    if (!m.isConversion) {
+      $('#chartNote').textContent = m.changed ? '전월세 전환이 아니어서 법정 상한 월세·기준 보증금은 계산하지 않습니다 — 월세 차액 ' + M.signed(Math.round(m.monthlyDiff)) + '원/월 · 계약기간 ' + M.signed(Math.round(m.termDiff)) + '원' : '보증금·월세를 입력하면 법정 상한 ' + m.capText + ' 대비 게이지와 옵션별 총부담 막대가 그려집니다';
+    } else {
+      $('#chartNote').textContent = '위 게이지는 0~10%(시행령 제9조① 한도) 눈금에서 법정 상한 ' + m.capText + '과 제안 전환율 ' + m.proposedRateText + (m.loanSet ? (' · 대출금리 ' + M.pctText(m.loanRate) + '%') : '') + '을 비교한 것입니다 · 총부담 막대는 월세 합계 + 보증금 증액 대출이자(보증금 원금 제외) 기준 · 새 조건 − 기준 조건 = ' + M.signed(Math.round(m.totalDiff)) + '원 (' + m.termMonths + '개월)';
+    }
+  }
+
+  /* ── 옵션별 계산 내역 표 ── */
+  function renderOptTable(res) {
+    var m = res.metrics;
+    function row(id, label, dep, rent, rentTotal, interest, total, note, cls) {
+      return '<tr class="res-row' + (cls ? ' ' + cls : '') + '" data-row="' + id + '">' +
+        '<td><b>' + esc(label) + '</b></td>' +
+        '<td id="t-' + id + '-deposit">' + dep + '</td>' +
+        '<td id="t-' + id + '-rent">' + rent + '</td>' +
+        '<td id="t-' + id + '-rentTotal">' + rentTotal + '</td>' +
+        '<td id="t-' + id + '-interest">' + interest + '</td>' +
+        '<td id="t-' + id + '-total">' + total + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(note) + '</span></td>' +
+        '</tr>';
+    }
+    var html = '';
+    html += row('base', '기준 조건', nf(m.baseDeposit) + '원', nf(m.baseRent) + '원', nf(Math.round(m.totalBase)) + '원', '0원', nf(Math.round(m.totalBase)) + '원', '기존 조건 유지 · ' + m.termMonths + '개월', '');
+    html += row('new', '새 조건 (제안)', nf(m.newDeposit) + '원', nf(m.newRent) + '원', nf(Math.round(m.newRent * m.termMonths)) + '원', nf(Math.round(m.loanInterestTerm)) + '원', nf(Math.round(m.totalNew)) + '원', '제안 전환율 ' + m.proposedRateText + (m.direction === 'up' && m.loanSet ? ' · 증액 ' + nf(m.addedDeposit) + '원 × ' + M.pctText(m.loanRate) + '%' : ''), 'activeopt');
+    if (m.isConversion && m.legalTotal != null) {
+      if (m.direction === 'down') {
+        html += row('legal', '법정 기준 (상한 월세)', nf(m.newDeposit) + '원', nf(Math.round(m.legalMonthly)) + '원', nf(Math.round(m.legalMonthly * m.termMonths)) + '원', '0원', nf(Math.round(m.legalTotal)) + '원', '법정 상한 월세 = 기존 월세 + 전환금액 ' + nf(m.freedDeposit) + '원 × ' + m.capText + ' ÷ 12', '');
+      } else {
+        html += row('legal', '법정 기준 (최소 보증금)', nf(Math.round(m.legalDeposit)) + '원', nf(m.newRent) + '원', nf(Math.round(m.newRent * m.termMonths)) + '원', nf(Math.round(m.legalLoanInterestTerm)) + '원', nf(Math.round(m.legalTotal)) + '원', '기준 전환율 ' + m.capText + ' 적용 시 최소 보증금 · 대출이자 ' + (m.loanSet ? M.pctText(m.loanRate) + '%' : '미입력'), '');
+      }
+    }
+    if (m.changed) {
+      html += row('diff', '차액 (새 − 기준)', M.signed(m.depDelta) + '원', M.signed(m.monthlyDiff) + '원', M.signed(Math.round(m.termDiff)) + '원', nf(Math.round(m.loanInterestTerm)) + '원', '<b>' + M.signed(Math.round(m.totalDiff)) + '원</b>', (m.totalDiff > 0 ? '새 조건이 계약기간 ' + nf(Math.round(m.totalDiff)) + '원 더 부담' : '새 조건이 계약기간 ' + nf(Math.round(-m.totalDiff)) + '원 덜 부담') + (m.loanSet && m.direction === 'down' ? (' · 대출 대안 대비 ' + M.signed(Math.round(m.netTerm)) + '원') : ''), 'totalrow');
+    }
+    $('#optBody').innerHTML = html;
+    $('#optNote').innerHTML = m.isConversion
+      ? ('총부담은 <b>월세 합계 + 보증금 증액 대출이자</b> 기준이며 보증금 원금(돌려받는 돈)은 제외했습니다 · 계약 ' + m.termMonths + '개월(' + m.termDays + '일) · 기준 보증금 ' + nf(m.baseDeposit) + '원 → 새 보증금 ' + nf(m.newDeposit) + '원 (' + M.signed(m.depDelta) + '원)' + (m.isConversion && m.excessMonthly > 0 ? (' · 법정 상한 초과 월세 <b>' + nf(Math.round(m.excessMonthly)) + '원/월 · 기간 ' + nf(Math.round(m.excessTerm)) + '원</b>') : ''))
+      : '보증금과 월세가 반대 방향으로 바뀌어야 법정 기준과 비교할 수 있습니다 · 월세 차액 ' + M.signed(Math.round(m.monthlyDiff)) + '원/월 · 계약기간 ' + M.signed(Math.round(m.termDiff)) + '원';
+  }
+
+  /* ── 계산 대조표 ── */
+  function renderCmpTable(res) {
+    var m = res.metrics, f = res.flags, v = res.verdict;
+    function row(id, label, amount, note, cls) {
+      return '<tr class="res-row' + (cls ? ' ' + cls : '') + '" data-row="' + id + '">' +
+        '<td><b>' + esc(label) + '</b></td>' +
+        '<td id="t-' + id + '">' + amount + '</td>' +
+        '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(note) + '</span></td>' +
+        '</tr>';
+    }
+    var rows = '';
+    rows += row('housing', '주택 유형 · 계약기간', esc(m.housingShort + ' · ' + m.termMonths + '개월'), m.housingLabel + ' · ' + m.termDays + '일');
+    rows += row('baseRate', '한국은행 기준금리', M.pctText(m.baseRate) + '%', '2026. 11. 26. 금융통화위원회 3.00% → 3.25% 인상(다음 결정 ' + m.bokNext + ') · 편집 가능');
+    rows += row('cap', '법정 전환율 상한', esc(m.capText), 'min(10% 시행령 제9조①, 기준금리+2% 시행령 제9조②) = ' + m.capFormula + ' · 주택임대차보호법 제7조의2');
+    rows += row('base', '기준 조건', '보증금 ' + nf(m.baseDeposit) + '원 · 월세 ' + nf(m.baseRent) + '원', '기존 계약·전세 조건');
+    rows += row('new', '새 조건 (제안)', '보증금 ' + nf(m.newDeposit) + '원 · 월세 ' + nf(m.newRent) + '원', '보증금 ' + M.signed(m.depDelta) + '원 · 월세 ' + M.signed(m.monthlyDiff) + '원');
+    if (m.isConversion) {
+      rows += row('rate', '제안 전환율', esc(m.proposedRateText), '|월세 차액 × 12| ÷ |보증금 차액| = ' + Math.abs(m.rentDelta) + '×12 ÷ ' + Math.abs(m.depDelta) + ' · 법정 상한 대비 ' + m.rateGapText + (m.direction === 'up' ? ' · 상향(월세→보증금)은 참고 기준' : ''), 'totalrow');
+      rows += row('legalMonthly', m.direction === 'down' ? '법정 상한 월세' : '법정 기준 월세', m.legalMonthly == null ? '—' : (nf(Math.round(m.legalMonthly)) + '원'), m.direction === 'down' ? '전환금액 ' + nf(m.freedDeposit) + '원 × ' + m.capText + ' ÷ 12 + 기존 월세 ' + nf(m.baseRent) + '원 · 이 월세가 상한 이내가 되는 최대 보증금 ' + nf(Math.round(m.legalDeposit)) + '원' : '기준 전환율 ' + m.capText + ' 적용 시 월세(감소 상한 ' + nf(Math.round(m.legalMonthlyDelta || 0)) + '원)');
+      rows += row('legalDeposit', m.direction === 'down' ? '법정 최대 보증금' : '법정 기준 보증금 (최소)', m.legalDeposit == null ? '—' : (nf(Math.round(m.legalDeposit)) + '원'), m.direction === 'down' ? '이 월세를 정당화하려면 보증금이 이 이하여야 상한 이내' : '월세 절감 ' + nf(m.rentSavingAnnual) + '원/년 ÷ ' + m.capText + ' = 필요한 증액');
+      rows += row('excess', '초과 월세', nf(Math.round(m.excessMonthly)) + '원/월', '계약기간 ' + nf(Math.round(m.excessTerm)) + '원 · ' + (m.excessMonthly > 0 ? '주택임대차보호법 제10조 — 임차인에게 불리한 약정은 효력 없음' : '초과 없음'));
+      if (m.direction === 'up') rows += row('depositOver', '기준 대비 과다 보증금', nf(Math.round(m.depositOver)) + '원', '기준 보증금(최소)보다 더 낸 금액 — 클수록 전환율이 낮아 불리');
+    }
+    rows += row('monthlyDiff', '월세 차액', M.signed(Math.round(m.monthlyDiff)) + '원/월', '새 월세 − 기준 월세');
+    rows += row('annualDiff', '연 월세 차액', M.signed(Math.round(m.annualDiff)) + '원/년', '월세 차액 × 12');
+    rows += row('termDiff', '계약기간 월세 차액', M.signed(Math.round(m.termDiff)) + '원', '월세 차액 × ' + m.termMonths + '개월');
+    rows += row('totalBase', '계약기간 총부담 (기준)', nf(Math.round(m.totalBase)) + '원', '기준 월세 ' + nf(m.baseRent) + '원 × ' + m.termMonths + '개월');
+    rows += row('totalNew', '계약기간 총부담 (새 조건)', nf(Math.round(m.totalNew)) + '원', '새 월세 합계 ' + nf(Math.round(m.newRent * m.termMonths)) + '원 + 증액 대출이자 ' + nf(Math.round(m.loanInterestTerm)) + '원');
+    rows += row('totalDiff', '계약기간 총부담 차액', M.signed(Math.round(m.totalDiff)) + '원', m.totalDiff > 0 ? '새 조건이 계약기간 ' + nf(Math.round(m.totalDiff)) + '원 더 부담' : '새 조건이 계약기간 ' + nf(Math.round(-m.totalDiff)) + '원 덜 부담', 'totalrow');
+    rows += row('loanRate', '전세대출 금리', m.loanRate == null ? '미입력' : (M.pctText(m.loanRate) + '%'), m.loanRate == null ? '대출금리를 입력하면 대출 유지 대비 손익분기를 판정합니다' : '연이율 · 보증금 증액분 이자 계산');
+    rows += row('loanDiff', '대출금리 대비 연 손익', m.netAnnual == null ? '—' : (M.signed(m.netAnnual) + '원/년'), m.netAnnual == null ? '대출금리 미입력' : (m.netAnnual > 0 ? '새 조건이 손해 — ' + (m.direction === 'down' ? '보증금 유지(대출)가 유리' : '월세 유지가 유리') : (m.netAnnual < 0 ? '새 조건이 이득 — ' + (m.direction === 'down' ? '월세 전환이 유리' : '보증금 올려 대출 이자 내는 쪽이 유리') : '동일')));
+    rows += row('loanTerm', '대출금리 대비 계약기간 손익', m.netTerm == null ? '—' : (M.signed(Math.round(m.netTerm)) + '원'), m.netTerm == null ? '대출금리 미입력' : m.termMonths + '개월 기준');
+    if (m.fees.available) {
+      rows += row('fee', 'HUG 반환보증료 예상', nf(m.fees.fee) + '원', '보증금 ' + nf(m.fees.deposit) + '원 × 연 ' + m.fees.rate + '% × ' + m.fees.days + '일 ÷ 365 · ' + m.termMonths + '개월 · ' + m.fees.discountNote);
+      rows += row('feeInfo', 'HUG 부채비율 · 구간', M.fmtDec(m.fees.debtRatio, 1) + '% · ' + m.fees.ratioBandLabel, '(' + nf(m.fees.seniorDebt) + ' + ' + nf(m.fees.deposit) + ') ÷ (주택가격 ' + nf(m.fees.housePrice) + ' × 90%) · ' + m.fees.groupLabel + ' · ' + m.fees.depositBandLabel);
+      rows += row('feeElig', 'HUG 가입 요건', esc(m.fees.eligibleLabel), '보증한도 ' + nf(Math.round(m.fees.guaranteeLimit)) + '원 · 환산보증금 ' + nf(Math.round(m.fees.convertedDeposit)) + '원(월세×12÷6.5%) · ' + (m.fees.surchargeApplied ? '선순위 50% 초과 할증 대상' : '할증 없음'));
+    } else {
+      rows += row('fee', 'HUG 반환보증료 예상', '—', m.fees.reason);
+    }
+    rows += row('chk', '계약 전 확인', m.chkCount + '/4', m.chkCount === 4 ? '전입신고·확정일자·선순위 확인·계약서 특약 모두 확인' : ('미확인: ' + m.chkUncheckedText));
+    rows += row('verdict', '적용 판정', esc(v.label), v.title);
+    $('#cmpBody').innerHTML = rows;
+
+    var note = '';
+    if (m.isConversion) {
+      note = '법정 상한 <b>' + esc(m.capText) + '</b> · 제안 전환율 <b>' + esc(m.proposedRateText) + '</b> → 판정 <b>' + esc(v.label) + '</b>';
+      if (m.direction === 'down' && m.excessMonthly > 0) note += ' · 초과 월세 <b>' + nf(Math.round(m.excessMonthly)) + '원</b> (기간 ' + nf(Math.round(m.excessTerm)) + '원)';
+      if (m.loanSet) note += ' · 대출금리 ' + M.pctText(m.loanRate) + '% 대비 ' + (m.netAnnual > 0 ? '손해 ' + nf(m.netAnnual) + '원/년' : (m.netAnnual < 0 ? '이득 ' + nf(-m.netAnnual) + '원/년' : '동일'));
+    } else {
+      note = esc(v.label) + ' — ' + esc(v.title);
+    }
+    note += ' · 근거: 주택임대차보호법 제7조의2·제10조 · 시행령 제9조(10%·2%) · 한국은행 통화정책방향(2026.11.26, 기준금리 3.25%) · HUG 전세보증금반환보증 상품안내(2025.3.31 요율 개편, 2026.6.24 전월세전환율 6.5% 공지) · 참고용 계산기이므로 개별 계약은 공인중개사·변호사 등 전문가에게 확인하세요';
+    $('#cmpNote').innerHTML = note;
+  }
+
+  /* ── HUG 24칸 요율표 ── */
+  function renderHugTable(res) {
+    var m = res.metrics, fx = m.fees;
+    var activeBand = fx.available ? fx.depositBandId : '';
+    var activeGroup = fx.available ? fx.group : '';
+    var activeRatio = fx.available ? fx.ratioBandIdx : -1;
+    $('#hugBody').innerHTML = M.HUG_RATE_ROWS.map(function (r) {
+      var isRow = fx.available && r.band === activeBand && r.group === activeGroup;
+      var cells = r.rates.map(function (rate, i) {
+        var on = isRow && i === activeRatio;
+        return '<td id="hug-' + r.band + '-' + r.group + '-' + i + '"' + (on ? ' style="background:#eaf8f1;font-weight:800;color:#0b5439"' : '') + '>' + (on ? '<span class="chip ok">현재</span> ' : '') + '연 ' + rate.toFixed(3) + '%</td>';
+      }).join('');
+      return '<tr class="' + (isRow ? 'activeopt' : '') + '" data-row="' + r.band + '-' + r.group + '">' +
+        '<td><b>' + esc(r.bandLabel) + '</b></td>' +
+        '<td>' + esc(r.groupLabel) + '</td>' + cells + '</tr>';
+    }).join('');
+    $('#hugNote').innerHTML = 'HUG 전세보증금반환보증(2026.10.30부터 전세반환보증) 보증료율표 — 2025. 3. 31. 보증 신청분부터 적용(연 0.097~0.211%) · 보증료 = 보증금액 × 보증료율 × 계약일수 ÷ 365 · 부채비율 = (선순위채권 + 전세보증금) ÷ (주택가격 × 90%) · 보증한도 = 주택가격 × 90% − 선순위채권 · 선순위채권 ≤ 주택가액 60% · 보증금 상한(월세가 있으면 HUG 전월세전환율 6.5%로 환산) 수도권 7억·그 외 5억 · 할인(무주택 저소득 60%·사회배려 40%·전자계약/모바일/일시납 각 3%)과 선순위채권 > 주택가액 50% 할증 10%는 위 예상액에 반영하지 않았습니다 · 실제 보증료·가입 가능 여부는 HUG 심사로 확정됩니다 (참고치)';
+  }
+
+  /* ── 3사 참고 비교 표 ── */
+  function renderFeeTable(res) {
+    var m = res.metrics, fx = m.fees;
+    if (!fx.available) {
+      $('#feeBody').innerHTML = '<tr><td colspan="4" style="text-align:left"><span class="note" style="margin-top:0">' + esc(fx.reason) + ' — 주택 시세와 보증금을 입력하면 HUG·HF·SGI 예상 보증료를 비교합니다</span></td></tr>';
+      return;
+    }
+    var rows = '';
+    rows += '<tr class="activeopt" data-row="hug"><td><b>HUG 전세보증금반환보증</b><span class="note" style="margin-top:0">' + esc(fx.groupLabel) + ' · ' + esc(fx.ratioBandLabel) + ' · ' + esc(fx.depositBandLabel) + '</span></td>' +
+      '<td id="fee-hug-rate">연 ' + fx.rate.toFixed(3) + '%</td>' +
+      '<td id="fee-hug-fee"><b>' + nf(fx.fee) + '원</b></td>' +
+      '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">' + esc(fx.eligibleLabel) + ' · 보증한도 ' + nf(Math.round(fx.guaranteeLimit)) + '원 · 환산보증금 ' + nf(Math.round(fx.convertedDeposit)) + '원' + (fx.surchargeApplied ? ' · 할증 후 ' + nf(fx.surchargeFee) + '원' : '') + '</span></td></tr>';
+    rows += '<tr data-row="hf"><td><b>HF 일반전세지킴보증</b><span class="note" style="margin-top:0">LTV ' + M.fmtDec(fx.hfLtv, 1) + '%' + (fx.hfRate != null ? ' → 연 ' + fx.hfRate.toFixed(2) + '%' : '') + '</span></td>' +
+      '<td id="fee-hf-rate">' + (fx.hfRate != null ? '연 ' + fx.hfRate.toFixed(2) + '%' : '대상 아님') + '</td>' +
+      '<td id="fee-hf-fee">' + (fx.hfFee != null ? nf(fx.hfFee) + '원' : '—') + '</td>' +
+      '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">HF 전세자금보증 이용자만 가입 · LTV 70%↓ 0.04% · 80%↓ 0.11% · 90%↓ 0.18% · 주택가격 12억 이하 (참고치)</span></td></tr>';
+    rows += '<tr data-row="sgi"><td><b>SGI 전세금보장신용보험</b><span class="note" style="margin-top:0">' + esc(fx.groupLabel === '아파트' ? '아파트' : '기타 주택') + ' 개인 기준</span></td>' +
+      '<td id="fee-sgi-rate">연 ' + fx.sgiRate.toFixed(3) + '%</td>' +
+      '<td id="fee-sgi-fee">' + nf(fx.sgiFee) + '원</td>' +
+      '<td style="text-align:left;white-space:normal"><span class="note" style="margin-top:0">아파트 0.229% · 기타 0.260% · LTV 등에 따라 최대 ±30% 할인·할증 · 아파트 보증금 한도 없음, 기타 10억 이하 (참고치)</span></td></tr>';
+    $('#feeBody').innerHTML = rows;
+  }
+
+  /* ── 진단 목록 ── */
+  function renderFindings(res) {
+    var rank = { bad: 0, urgent: 0, warn: 1, info: 2, good: 3, ok: 3 };
+    var head = res.findings.length ? [res.findings[0]] : [];
+    var list = head.concat(res.findings.slice(1).map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) {
+      return (rank[a.f.level] - rank[b.f.level]) || (a.i - b.i);
+    }).map(function (x) { return x.f; }));
+    var hiddenN = 0;
+    $('#finds').innerHTML = list.map(function (f, i) {
+      var hide = i >= 6;
+      if (hide) hiddenN++;
+      return '<li class="' + f.level + (hide ? ' print-hide' : '') + '"><span class="dot"></span><div><p>' + esc(f.text) + '</p>' +
+        (f.detail ? '<em>' + esc(f.detail) + '</em>' : '') + '</div>' +
+        (f.amountText ? '<span class="amt">' + esc(f.amountText) + '</span>' : '') + '</li>';
+    }).join('');
+    var pm = $('#printMore');
+    pm.className = 'print-more' + (hiddenN > 0 ? ' on' : '');
+    pm.textContent = hiddenN > 0 ? ('인쇄에는 상위 6건만 담았습니다 — 나머지 ' + hiddenN + '건은 화면·요약·CSV에 남아 있습니다') : '';
+  }
+
+  /* ── 복사·파일 ── */
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fb(text, msg); });
+    } else fb(text, msg);
+  }
+  function fb(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (e) { toast('복사할 수 없습니다'); }
+    ta.remove();
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  /* ── 저장(localStorage) ── */
+  function loadSlots() {
+    try {
+      var raw = localStorage.getItem(SLOT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      S.slots = Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.input; }) : [];
+    } catch (e) { S.slots = []; }
+  }
+  function persistSlots() {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(S.slots)); return true; } catch (e) { return false; }
+  }
+  function renderSlots() {
+    var host = $('#slotList');
+    if (!S.slots.length) {
+      host.innerHTML = '<div class="slot-empty">저장한 계산이 없습니다 — "현재 계산 저장"을 누르면 이 브라우저에 저장됩니다</div>';
+      return;
+    }
+    host.innerHTML = S.slots.map(function (s) {
+      return '<div class="slot" data-id="' + esc(s.id) + '">' +
+        '<div class="sinfo"><b>' + esc(s.label) + '</b><span>' + esc(s.savedLabel) + ' · ' + esc(s.housingShort || '') + ' · 제안 ' + esc(s.rate) + ' · 법정 상한 ' + esc(s.cap) + ' · ' + esc(s.badge || '') + ' · ' + esc(s.verdict || '') + '</span></div>' +
+        '<div class="sbtns"><button class="slot-btn" type="button" data-act="load" data-id="' + esc(s.id) + '">불러오기</button>' +
+        '<button class="slot-btn del" type="button" data-act="del" data-id="' + esc(s.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function saveSlot() {
+    var inp = readInput();
+    var res = S.res;
+    var now = new Date();
+    var label = (inp.name || '').trim() || '이름 없는 계산';
+    var savedLabel = TODAY + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    S.slots.unshift({
+      id: 's' + now.getTime(), label: label, savedLabel: savedLabel, savedAt: now.toISOString(),
+      housingShort: res.metrics.housingShort, rate: res.metrics.proposedRateText, cap: res.metrics.capText,
+      badge: res.verdict.badge, verdict: res.verdict.label, input: inp
+    });
+    if (S.slots.length > M.MAX_SLOTS) S.slots = S.slots.slice(0, M.MAX_SLOTS);
+    var okSave = persistSlots();
+    renderSlots();
+    toast(okSave ? '현재 계산을 이 브라우저에 저장했습니다' : '브라우저 저장소를 사용할 수 없습니다');
+  }
+
+  /* ── 이벤트 ── */
+  $('#btnCalc').addEventListener('click', function () { render(); toast('다시 계산했습니다'); });
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset(S.preset || 'adequate');
+    toast('프리셋 값으로 되돌렸습니다');
+  });
+  $('#btnSaveSlot').addEventListener('click', saveSlot);
+  $('#slotList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-act') === 'load') {
+      var s = null;
+      for (var i = 0; i < S.slots.length; i++) if (S.slots[i].id === id) s = S.slots[i];
+      if (!s) return;
+      S.preset = s.input.preset || null;
+      writeInput(s.input);
+      markPill(S.preset);
+      $('#presetNote').innerHTML = '<b>불러온 계산</b> — ' + esc(s.savedLabel) + '에 저장한 입력값으로 계산합니다';
+      render();
+      toast('저장한 계산을 불러왔습니다');
+    } else if (btn.getAttribute('data-act') === 'del') {
+      S.slots = S.slots.filter(function (x) { return x.id !== id; });
+      persistSlots(); renderSlots();
+      toast('저장한 계산을 삭제했습니다');
+    }
+  });
+  $('#btnSummary').addEventListener('click', function () {
+    copyText(M.summaryText(S.res), '계산 요약을 복사했습니다');
+  });
+  $('#btnCsv').addEventListener('click', function () {
+    download('leaserate-guard_' + TODAY + '.csv', '\uFEFF' + M.csvText(S.res), 'text/csv');
+    toast('CSV로 내려받았습니다');
+  });
+  $('#btnPrint').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.type === 'file')) return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type === 'file') return;
+    render();
+  });
+
+  /* ── 시작 ── */
+  initSelects();
+  fillPresets();
+  loadSlots();
+  renderSlots();
+  applyPreset('adequate');
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
